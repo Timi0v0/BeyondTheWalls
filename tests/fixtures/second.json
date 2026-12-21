@@ -1,0 +1,10 @@
+{
+  "request": { "Id": "test-potato", "ItemId": "(O)192", "Quantity": 2 },
+  "texts": {
+    "test-potato.offer": "再带 {{count}} 份{{item}}吗？",
+    "test-potato.need": "需要 {{count}} 份{{item}}。",
+    "test-potato.confirm": "交付 {{count}} 份{{item}}？",
+    "test-potato.letter": "收到了，谢谢！[#]第二次补给",
+    "test-potato.thanks": "第二次补给已经送到了。"
+  }
+}

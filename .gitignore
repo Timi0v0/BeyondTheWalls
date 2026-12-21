@@ -1,0 +1,9 @@
+.local/
+**/bin/
+**/obj/
+dist/
+.vs/
+.obsidian/
+*.user
+*.suo
+__pycache__/
