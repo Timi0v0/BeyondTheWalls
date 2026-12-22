@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十三只碗 · 第一部剧本审核</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding:24px}body{margin:0;background:#faf8f0;color:#2b372e;font:17px/1.96 "Microsoft YaHei",sans-serif}aside{position:fixed;inset:0 auto 0 0;width:270px;overflow:auto;padding:35px 22px;background:#19392f;color:#f7f4df;font:15px/1.5 "Microsoft YaHei",sans-serif}nav{margin:24px 0}nav a{display:block;text-decoration:none;color:inherit;padding:8px 9px;border-radius:5px}nav a:hover,nav a.now{background:#33594d;color:#ffe1a6}main{margin-left:270px;padding:52px 7vw 180px}#text{max-width:820px;margin:auto}article{padding:30px 0;border-bottom:1px solid #cbcdbf}small,h3 a,summary{color:#98512f}h1,h2,h3{font-family:Georgia,"Songti SC","SimSun",serif;line-height:1.45}h1{font-size:clamp(37px,5.5vw,70px);margin:12px 0 38px}h2{margin:76px 0 4px;font-size:30px;border-top:3px solid #306252;padding-top:24px}h3{font-size:22px;margin:0}h3 a{font:16px monospace;text-decoration:none;margin-right:10px}.entry{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:24px}p{margin:13px 0}.stage{font-size:15px;color:#5e7169}.pick{color:#844625}blockquote,details[open]{background:#f1ebd9;padding:18px 24px;margin:24px 0;border-left:3px solid #b08147}summary{font-size:14px;cursor:pointer}textarea{display:block;width:100%;padding:12px;border:1px solid #bcae92;font:inherit;font-size:16px;line-height:1.65;resize:vertical;margin-top:12px;border-radius:6px}button,select{font:14px "Microsoft YaHei",sans-serif;padding:7px 10px;border-radius:6px;cursor:pointer;border:1px solid #ceccba;background:#fffcf3;color:#234438}select.flag{background:#fee1bf}button{background:#f0ca84;border:none;color:#19392f;font-weight:bold;padding:11px;width:100%}aside p{font-size:13px;color:#d1dfd4}progress{width:100%;accent-color:#efc781;height:8px}#info{display:block;margin:12px 0 4px}.scroll{overflow:auto}table{border-collapse:collapse;min-width:620px;font-size:14px;line-height:1.6;width:100%}td{border:1px solid #d6d9cc;padding:10px}tr:first-child{background:#dfe9df;font-weight:bold}
+@media(max-width:850px){aside{position:static;width:auto;padding:20px}nav{display:grid;grid-template-columns:1fr 1fr;margin:12px 0;font-size:13px}main{margin:0;padding:32px 20px}body{font-size:16px}h3{font-size:19px}h2{font-size:25px}blockquote{margin:12px 0;padding:16px}select{padding:6px}}
+@media print{aside,summary,select,details:not([open]){display:none}main{margin:0;padding:0}body{background:white;font-size:11pt}h2{break-before:page;margin-top:0}h2,h3,.entry{break-after:avoid}table{min-width:0}.scroll{overflow:visible}}
+</style>
+<aside><strong>第十三只碗　·　剧本审核</strong><nav><a href="#start">卷首　阅读说明</a><a href="#g1">第一章　墙的另一边</a><a href="#g2">第二章　没有城墙的小镇</a><a href="#g3">第三章　失踪的远征队</a><a href="#g4">第四章　冬日的秘密</a><a href="#g5">第五章　自由的代价</a><a href="#g6">第六章　海的另一边</a><a href="#g7">六个结局</a><a href="#g8">片尾　农场的第二把椅子</a><a href="#g9">审核附页　分支与人物去向</a></nav><label for="jump">按场号跳转</label> <select style="max-width:100%;width:100%;margin-top:8px" id="jump"><option value="">选择场次</option></select><span id="info"></span><progress value="0" max="41"></progress><p id="save">批注仅保存在当前浏览器，请及时导出。</p>
+<button id="export">导出审核意见（Markdown）</button></aside>
+<main><div id="text"><header id="start"><small>墙外的星露谷　 /　第一部　　　审核稿 01</small><h1>第十三只碗</h1></header><p class=""><b>完整文学剧本｜审核稿 1｜含全部结局剧透</b></p>
+<p class="">正文从 01-01 读到 06-05，再读对应结局。场号可用来批注。引号中的玩家选项均有下文，方括号内为动作、音效或阅读说明。信中的「你」指农场主，性别和称呼由读者自行代入。</p>
+<p class=""><b>故事起点</b>　第 104 期的部分新兵刚加入调查兵团。一次墙外勘路改变了他们的历史。星露谷与墙外地区之间有一条穿过山腹的近路。古老矿脉把相距遥远的两地接在了一起。山两边时间同步，山路是目前唯一已知的通道。白桦驿、旧隧道和爷爷在这里的往事均为本篇新设定。故事沿用人物在这个时间点的认知。第一部写友情、乡情与战友情。</p>
+<p class=""><b>时间</b>　从一个春天到第二年冬末，尾声抵达下一个春天。季节是舞台建议，迟来的农场主不会错过故事。危险场面均可通过观察、掩护和撤离完成。第一部没有强制角色死亡。</p>
+<p class=""><b>阅读顺序</b>　01-01 至 06-03 为共同主线。走夜路读 06-04，再读 E03 或 E04。等天亮读 06-05，再读 E01、E02、E05 或 E06。所有结局最后都读 07-01。篇末附审核对照表。</p>
+<p class=""><b>关于试玩版</b>　已收到阿榆第二封信的人读 01-01 的甲段，其他人读乙段。两条路均保留阿榆支线原有进度。全文是待审文字稿，尚未装入游戏。</p>
+<h2 id="g1">第一章　墙的另一边</h2><article id="s01-01" data-title="01-01　红旗下的脚印"><div class="entry"><h3><a href="#s01-01">01-01</a> 红旗下的脚印</h3><select aria-label="审核 01-01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[春。清早。农场。第一声鸡叫被地底一声闷响截断。床边的靴子倒了一只。出门时，信箱的盖子一开一合。]</p>
+<p class=""><b>甲 · 已经收过《山路上的热汤》</b></p>
+<blockquote> 上回给你写信，说路通了。我得改一个字。<br><br> 路通到山里面去了。<br><br> 昨晚滚下来几块大石头，后头露出一道砌过的门。今早有人从里头爬出来，手心攥着半截铅笔。你带块干净布来好吗？我在红旗下等。<br><br> —— 阿榆</blockquote><p class="stage">[到北山。阿榆正用上回煮汤的锅接山泉。]</p>
+<p class=""><b>阿榆</b>　他醒过一回，问我锅里有几个人的饭。我说洗伤口用的。他居然松了口气。</p>
+<p class=""><b>乙 · 还没收过那封信</b></p>
+<p class="stage">[信箱里卡着一张从镇公告栏拆下来的便条。背面还粘着木屑。]</p>
+<blockquote> 北山有落石。木匠家车库右下方的红旗是集合点。附近有人听见呼救，请带干净的布。—— 罗宾</blockquote><p class="stage">[到北山。罗宾正把一根断梁顶回原处。]</p>
+<p class=""><b>罗宾</b>　山体后面有砖墙。我在这儿盖了这么多年房子，头一回知道自己还有个邻居。快来，他又醒了。</p>
+<p class=""><b>合流</b></p>
+<p class="stage">[一个金发少年靠在树根边。膝上摊着一张地图，毛边上沾了血。他把铅笔尖抵在图上一块空白处。]</p>
+<p class=""><b>少年</b>　我叫阿尔敏。刚刚……你从哪个方向来？</p>
+<p class=""><b>农场主</b>　南边。走过来十来分钟。</p>
+<p class=""><b>阿尔敏</b>　这十来分钟里，你见过多高的人？</p>
+<p class="pick"><b>选项 A「算上帽子吗？」</b></p>
+<p class=""><b>阿尔敏</b>　……可以不算。如果你得想一想，那我就放心了。</p>
+<p class="pick"><b>选项 B「你在找同伴？」</b></p>
+<p class=""><b>阿尔敏</b>　两位。跟我差不多高。我担心有更高的东西跟着我们。</p>
+<p class="stage">[山门里传出两记短响。停顿。又一记，拖得很长。阿尔敏用手指在膝盖上跟着敲了一遍。]</p>
+<p class=""><b>阿尔敏</b>　你也听见了吧？先别回它。刚才我一回，外面就有脚步声。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s01-02" data-title="01-02　地图上空着的地方"><div class="entry"><h3><a href="#s01-02">01-02</a> 地图上空着的地方</h3><select aria-label="审核 01-02"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[农舍。下午。哈维给阿尔敏的手缠上纱布。在门口嘱咐今天别让他握笔。门刚关，阿尔敏就把铅笔挪到了左手。]</p>
+<p class=""><b>阿尔敏</b>　我们沿墙外一条旧运粮道勘路，碰上塌方。这里应该是山腹。你能帮我画一下最近的城门吗？</p>
+<p class=""><b>农场主</b>　镇上没有城门。</p>
+<p class=""><b>阿尔敏</b>　那最外面一道墙呢？</p>
+<p class=""><b>农场主</b>　我有一截篱笆。前天让牛挤坏了。</p>
+<p class="stage">[阿尔敏望向窗外。一位背着书包的女孩独自沿小路下山。]</p>
+<p class=""><b>阿尔敏</b>　她要走多远？</p>
+<p class=""><b>农场主</b>　去镇上找潘妮。放学了自己回来。</p>
+<p class="stage">[铅笔尖折了。]</p>
+<p class=""><b>阿尔敏</b>　我小时候有一次，想从家门口走到看不见墙的地方。走到天黑还能看见。我还以为是自己腿短。</p>
+<p class="pick"><b>选项 A「我画给你看。」</b></p>
+<p class="stage">[农场主在面粉袋背面画河、小镇和一条向南的路。]</p>
+<p class=""><b>阿尔敏</b>　这条线怎么画到纸外面去了？</p>
+<p class=""><b>农场主</b>　到海了。你想画完它，得去杂货店再买一袋面粉。</p>
+<p class="pick"><b>选项 B「你来画，我说。」</b></p>
+<p class=""><b>农场主</b>　沿河过两座桥，再往南，到海边就停。</p>
+<p class=""><b>阿尔敏</b>　等一下。你刚才说的那个字……能再说一遍吗？</p>
+<p class=""><b>农场主</b>　海。</p>
+<p class="stage">[两种选择后，他把面粉袋上画过的那一面剪下来，折了四次，放在贴胸的衣袋里。]</p>
+<p class="stage">[他把自己的勘测图压到面粉袋上。两条路在同一个三角形矿坑交会，坑口左边是三个山头，另一张图上却只有一条河。]</p>
+<p class=""><b>阿尔敏</b>　我带着测绳走了不到一百步。你说那头山，一匹好马得走整天。这里好像有人把纸对折了，从背面戳了个洞。</p>
+<p class=""><b>阿尔敏</b>　先找我的朋友。要是他们没事，能请你领我们走一趟吗？</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s01-03" data-title="01-03　刀背"><div class="entry"><h3><a href="#s01-03">01-03</a> 刀背</h3><select aria-label="审核 01-03"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[黄昏。北山门口。一条绳子突然绷直，钉进树干的金属钩轻轻颤动。一个黑发女孩已经站在农场主身侧。她把刀背横在两人之间。]</p>
+<p class=""><b>三笠</b>　那块布，是谁的血？</p>
+<p class=""><b>阿尔敏</b>　我的。三笠，你先让人家把手里的鸡蛋放下。</p>
+<p class="stage">[三笠低头。篮里最后一只鸡蛋已经磕出一道裂纹。她收刀，双手接住篮子。]</p>
+<p class=""><b>艾伦</b>　阿尔敏！你为什么不沿绳子回来？我喊了你多久！</p>
+<p class="stage">[三笠看了看艾伦腕上还没解下来的绳结。]</p>
+<p class=""><b>三笠</b>　路塌以前，兵长让我们三个顺着旧粮车的车辙走到下一个路标。你走过了两个。</p>
+<p class=""><b>阿尔敏</b>　第二个就是第一个。那块石头两面都刻了字。我转回去的时候，脚下裂开了。</p>
+<p class=""><b>阿尔敏</b>　我也喊了你很久。后来我听见有人拿刀凿墙。</p>
+<p class=""><b>艾伦</b>　是我。</p>
+<p class=""><b>三笠</b>　有一半是我。</p>
+<p class="stage">[三个人同时开口，又同时停下。阿尔敏先笑起来。艾伦按住他的肩膀，几次想说话，最后只用额头碰了碰他的额头。]</p>
+<p class=""><b>艾伦</b>　回程路上有巨人。一只，走得很慢。它追到门口就停了。</p>
+<p class=""><b>农场主</b>　多高？</p>
+<p class=""><b>三笠</b>　从你家屋檐往上，再加一栋。</p>
+<p class="stage">[三笠把裂开的鸡蛋翻过来，用拇指堵住渗液的细缝。]</p>
+<p class=""><b>三笠</b>　现在煮掉，还来得及。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s01-04" data-title="01-04　三个人的晚饭"><div class="entry"><h3><a href="#s01-04">01-04</a> 三个人的晚饭</h3><select aria-label="审核 01-04"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[农舍门廊。三人打算在山口轮流守夜。桌上放着一把小刀，一块面包，三个空碟子。]</p>
+<p class=""><b>阿尔敏</b>　你能教我认认，这里哪些东西可以直接吃吗？我得留一份样子，明天带给后面的人看。</p>
+<p class=""><b>农场主的选择</b></p>
+<p class="pick"><b>「拿三份自己种的菜。」</b>　[任意可食用普通蔬菜共三份。农场主切开其中一份，留一小块带皮的。]</p>
+<p class=""><b>艾伦</b>　这块怎么不下锅？</p>
+<p class=""><b>农场主</b>　教他认。你已经吃了他前两个样品了。</p>
+<p class="pick"><b>「今天没有收成。去找格斯。」</b>　[酒吧后门。格斯把三份面包塞进干净的面粉袋。]</p>
+<p class=""><b>格斯</b>　头一天来就记账？行。账上写三个人，来还的时候也得三个人。</p>
+<p class="pick"><b>「明天再备。」</b>　[三人先分吃随身干粮。]</p>
+<p class=""><b>三笠</b>　我们带的够今晚。你先回去，明天到树下找我。</p>
+<p class="stage">[备齐后，三笠在北山压好帐篷的最后一根钉子。玩家此前建过营地时，她只把松动的旧钉子敲紧。]</p>
+<p class=""><b>阿尔敏</b>　明天还有人来。我应该怎么跟他们介绍你？</p>
+<p class="pick"><b>选项 A「这里的农场主。」</b></p>
+<p class=""><b>阿尔敏</b>　好，农场主。地图上我就把这片地涂成绿色。</p>
+<p class="pick"><b>选项 B「住在南边，愿意借锅的人。」</b></p>
+<p class=""><b>阿尔敏</b>　地图画得下锅。你家的位置，我就先不标了。</p>
+<p class="stage">[夜。三笠剥掉一只煮鸡蛋的壳，把它分了四份。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s01-05" data-title="01-05　碗架最上层"><div class="entry"><h3><a href="#s01-05">01-05</a> 碗架最上层</h3><select aria-label="审核 01-05"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[次日。农场旧棚屋。给营地找餐具。木柜里有十二只白瓷碗，最顶上一只带耳的铜碗，碗边敲出三个深浅不同的凹口。]</p>
+<p class=""><b>艾伦</b>　你爷爷一个人吃饭要用这么多碗？</p>
+<p class=""><b>农场主</b>　他最常用那个掉漆的搪瓷杯。喝牛奶，喝汤，养过半个月的蝌蚪。</p>
+<p class="stage">[艾伦取下铜碗，里面掉出一张发黄的借据。]</p>
+<blockquote> 白桦驿借碗十三只。收回十二只。<br><br> 余一只，挂在门外。有人来，先盛饭。<br><br> 经手人　爷爷那枚歪歪扭扭的萝卜印章</blockquote><p class=""><b>农场主</b>　十三只都在。谁把它送回来了？</p>
+<p class="stage">[阿尔敏用铅笔的木头一端依次轻碰三处凹口。两短，一长。北山门口那串声音又响了一遍。]</p>
+<p class=""><b>阿尔敏</b>　我们在山那边出发的地方，石碑上就写着白桦驿。</p>
+<p class="stage">[黑场。远处有一声沉闷的回应。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<h2 id="g2">第二章　没有城墙的小镇</h2><article id="s02-01" data-title="02-01　六把椅子"><div class="entry"><h3><a href="#s02-01">02-01</a> 六把椅子</h3><select aria-label="审核 02-01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[初夏。酒吧开门前。格斯往桌边搬椅子。门铃一响，萨莎、康尼和让抱着湿透的行囊进来。]</p>
+<p class=""><b>格斯</b>　我听说还有三个。谁先坐？</p>
+<p class=""><b>萨莎</b>　请问坐下才有饭吃吗？</p>
+<p class=""><b>格斯</b>　站着也有。</p>
+<p class=""><b>萨莎</b>　那先给他们坐。他们替我背了半程。</p>
+<p class=""><b>康尼</b>　她下河捡一只漂走的靴子。我们的靴子都还穿在脚上呢。</p>
+<p class=""><b>萨莎</b>　上游昨晚有人过河。靴底沾的是白桦皮，里头干的。一只脚走不远，我想找找人。</p>
+<p class="stage">[让从背包里掏出另一只靴子，搁在火炉边。]</p>
+<p class=""><b>让</b>　找到了。一个赶车的，把鞋脱了捞鱼。最后六个人帮他推车。我建议你们以后听她把话说完。</p>
+<p class=""><b>艾伦</b>　你怎么一进门就教训人？</p>
+<p class=""><b>让</b>　我在等你问，为什么是六个人。</p>
+<p class="stage">[他取出一封盖着火漆的信。]</p>
+<blockquote> 前队三人留守白桦驿，接应下一批过路的平民。新兵六名原地勘察，查明山路、饮水和退路。不得擅自引人穿越。<br><br> —— 艾尔文</blockquote><p class=""><b>让</b>　算上驿站那三位，这顿饭得做九份。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s02-02" data-title="02-02　留给谁的钥匙"><div class="entry"><h3><a href="#s02-02">02-02</a> 留给谁的钥匙</h3><select aria-label="审核 02-02"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[北山营地。罗宾把一块拆下来的门板钉成公告栏。两名镇民在树下等她说完。]</p>
+<p class=""><b>罗宾</b>　你们要仓库，我只有木料搭一间。锁装哪边？</p>
+<p class=""><b>皮埃尔</b>　上次从山里来的东西把货车都踩翻了。粮食锁好，钥匙放镇里。总得有人知道今天吃了多少。</p>
+<p class=""><b>玛妮</b>　半夜有人饿得敲门呢？先让他们翻山来求你开店？</p>
+<p class=""><b>让</b>　我来记账。别叫我猜你们一袋有多重。刚才两个袋子上都写着小袋，一个能把康尼压死。</p>
+<p class=""><b>康尼</b>　我只说了一声“哎哟”。</p>
+<p class=""><b>农场主的选择</b></p>
+<p class="pick"><b>「钥匙挂在格斯的厨房。」</b></p>
+<p class=""><b>格斯</b>　来领饭的，给我留一块写了人数的木片。不会写就画道道。夜里从后门敲。</p>
+<p class="stage">[以后厨房能看到刻痕木片。第五章由格斯主动报出避难人数。]</p>
+<p class="pick"><b>「钥匙交给让，领粮时两个人签名。」</b></p>
+<p class=""><b>让</b>　你签第一行。要是你看见我给自己多领了一份，先问一句。然后再骂。</p>
+<p class="stage">[以后仓库门边挂着双签簿。第五章由让发现漏登的人。]</p>
+<p class=""><b>合流</b></p>
+<p class="stage">[罗宾递来一把细小的备用钥匙。]</p>
+<p class=""><b>罗宾</b>　这把你留着。开门的时候别拧到底，锁芯是我从你爷爷那只旧柜子上拆的。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s02-03" data-title="02-03　可选插曲 · 一件明天还可以做的事"><div class="entry"><h3><a href="#s02-03">02-03</a> 可选插曲 · 一件明天还可以做的事</h3><select aria-label="审核 02-03"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[晴日。阿尔敏在农场门前等。此场在第二章至终章决定前均可重约。若一直没去，直接读 06-01 的初见段。]</p>
+<p class=""><b>阿尔敏</b>　你说过，南边那条路……今天还通吗？</p>
+<p class="pick"><b>「今天走吧。」</b>　[三人赶在退潮前到海滩。]</p>
+<p class="pick"><b>「等农活做完。」</b></p>
+<p class=""><b>阿尔敏</b>　好。我总觉得机会一过就没了。既然你说明天也能去，我想试着等一等。</p>
+<p class="stage">[他把已经系好的鞋带解松一扣。下一次由农场主开口。]</p>
+<p class=""><b>重约时 · 农场主</b>　今天南边的路也通。</p>
+<p class=""><b>阿尔敏</b>　我知道。我昨晚居然睡着了。</p>
+<p class="stage">[海滩。三笠捡起一块晒热的木板，搁在阿尔敏摊开的地图上。风把另一头掀了起来。艾伦脱下两只靴子，各压一角。]</p>
+<p class=""><b>威利</b>　你们这是打算把整片海包起来？</p>
+<p class=""><b>阿尔敏</b>　我想把第一眼看见的东西都记下来。可是它一直在动。</p>
+<p class=""><b>威利</b>　那就先记潮水到你脚背了。</p>
+<p class="stage">[海水浸透了三个人的袜子。艾伦先跑去抢靴子。三笠把纸高高举起来，没忍住笑。]</p>
+<p class=""><b>艾伦</b>　你也下来啊！光站在岸上告诉我们哪儿深，算怎么回事？</p>
+<p class="pick"><b>「卷起裤腿，走进水里。」</b></p>
+<p class=""><b>三笠</b>　你的左边有块石头。……没事，我拉着你了。</p>
+<p class="pick"><b>「留在岸上，替他们画这一刻。」</b></p>
+<p class=""><b>艾伦</b>　等一下，画我追上靴子的那一下！别画前面！</p>
+<p class="stage">[临走，阿尔敏在空白处画下四双袜子，旁边注了各自干湿的程度。]</p>
+<p class=""><b>阿尔敏</b>　我想把今天记得很准。明天再来，记第二张。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s02-04" data-title="02-04　第一次送粮"><div class="entry"><h3><a href="#s02-04">02-04</a> 第一次送粮</h3><select aria-label="审核 02-04"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[公告栏上别着一张手写委托。]</p>
+<blockquote> 白桦驿来回一夜。带六份面包。东边路滑，空手的人也要牵绳。回程给农场留一盏灯。<br><br> —— 让</blockquote><p class=""><b>萨莎</b>　送三个人，为什么带六份？</p>
+<p class=""><b>康尼</b>　这回我知道。还有三个替你背包的。</p>
+<p class=""><b>让</b>　另外三份交给赶路的人。谁路过驿站都可以拿。你们俩的在我这儿，别去拆封。</p>
+<p class="stage">[交付前。可自备六份面包，或在酒吧帮格斯做一炉。]</p>
+<p class="pick"><b>「我带来了。」</b>　[不足时，让数完将袋子递回。]</p>
+<p class=""><b>让</b>　差几份就先放你那儿。分两回记，我怕明天半路才想起来。</p>
+<p class="pick"><b>「我来帮格斯烤。」</b></p>
+<p class=""><b>格斯</b>　揉到手心不粘面。萨莎，麻烦你站到能看见钟、看不见烤箱的地方。</p>
+<p class="stage">[备齐。]</p>
+<p class="pick"><b>「交给送粮队。」</b>　[收下六份。让与萨莎出发。]</p>
+<p class="pick"><b>「先等等。」</b></p>
+<p class=""><b>让</b>　行。我去把绳子晾干。你来叫我再走。</p>
+<p class="stage">[出发次晨，信箱。]</p>
+<blockquote> 人和粮都到了。驿站那三位把自己的面包分了一半给赶车的。萨莎坚持从自己那份里补上。她托我写清楚，这是她自愿的。<br><br> 另有一桩怪事。空屋门口挂着一根皮绳，结头上全是铜锈。你那只带耳朵的碗，借我比一比？<br><br> —— 让</blockquote><details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s02-05" data-title="02-05　巨人停下的地方"><div class="entry"><h3><a href="#s02-05">02-05</a> 巨人停下的地方</h3><select aria-label="审核 02-05"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[夏末的最后一晚。白桦驿外。农场主沿送粮绳走到山口，第一次看见隧道另一头。桦树向两侧倾倒，树梢之间露出一个巨大的后脑。]</p>
+<p class=""><b>三笠</b>　靠山壁。手给我。慢点呼气。</p>
+<p class="stage">[巨人右手缺了两根指头。它用指节在空屋门楣上碰了两下，等了一会儿，又拖着指节划过木板。]</p>
+<p class=""><b>萨莎</b>　昨天它也是这个时候来。你看地上，那些鞋印都踩在它的脚印上头。</p>
+<p class=""><b>艾伦</b>　有人跟着它走？</p>
+<p class=""><b>萨莎</b>　或者，有人知道它什么时候会停。</p>
+<p class="stage">[林中有人打出两道短灯光。一道长光只亮到一半。巨人立刻扭头。三笠将农场主拉回石壁后。]</p>
+<p class=""><b>让</b>　那是前队往驿站撤的信号。谁看见第三个人了？</p>
+<p class="stage">[三人值守的房间里，桌上摆着三碗没动过的饭。炉灰里还有火星。]</p>
+<p class=""><b>阿尔敏</b>　有人把锅从炉子上端下来了。他们以为自己一会儿就能回来。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<h2 id="g3">第三章　失踪的远征队</h2><article id="s03-01" data-title="03-01　三张床铺"><div class="entry"><h3><a href="#s03-01">03-01</a> 三张床铺</h3><select aria-label="审核 03-01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[次日拂晓。入秋。北山。长桌上摊开地形图。一个戴眼镜的人正蹲在地上量农场主的靴印。]</p>
+<p class=""><b>韩吉</b>　先别动！从驿站带回来的泥还在鞋缝里。这个白色的……盐？</p>
+<p class=""><b>利威尔</b>　是面粉。你蹲在厨房门口。</p>
+<p class="stage">[韩吉看看手指，又看看笑出声的康尼。]</p>
+<p class=""><b>韩吉</b>　很好，至少排除了一条通往厨房的地下河。你是农场主吧？我是韩吉。坐，靴子留给我两分钟。</p>
+<p class=""><b>艾尔文</b>　前队三人失踪。两盏信号灯在屋内，一盏不见了。驿站以北有旧磨坊，以西有一条干沟。你熟悉这里的水车吗？</p>
+<p class=""><b>农场主</b>　熟悉我爷爷做的。转一圈响一下。连响两下就该给轴上油了。</p>
+<p class="stage">[众人安静下来。远处隔一段时间传来两声尖响。]</p>
+<p class=""><b>利威尔</b>　现在有两个问题。第一，谁在用一架早就烂掉的水车？第二，哪位天才把三张空床都铺好了？</p>
+<p class=""><b>三笠</b>　我。</p>
+<p class="stage">[利威尔看她一眼，把自己那件干外套放在最靠门的床脚。]</p>
+<p class=""><b>利威尔</b>　这一张漏风。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s03-02" data-title="03-02　干沟里有水声"><div class="entry"><h3><a href="#s03-02">03-02</a> 干沟里有水声</h3><select aria-label="审核 03-02"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[白桦驿。萨莎在断篱笆旁举起拳头。两串鞋印向北，第三串在篱笆外消失。]</p>
+<p class=""><b>萨莎</b>　没人光着脚跑。这儿有一道拖痕。你看，到了斜坡，两边一齐往深处陷。</p>
+<p class=""><b>让</b>　两个抬一个。去磨坊。</p>
+<p class=""><b>阿尔敏</b>　水车还在转。旧图上写的是旱沟，水从哪儿来？</p>
+<p class=""><b>农场主的选择</b></p>
+<p class="pick"><b>「先沿拖痕走。」</b></p>
+<p class="stage">[让提起篱笆，三笠从下面穿过。农场主在石阶上找到一根折断的担架横木，上面缠着带血的衬衣。]</p>
+<p class=""><b>让</b>　这结是前队那位老兵打的。他还教过我。反过来摸，手一拉就散，单手也能换绷带。</p>
+<p class=""><b>三笠</b>　磨坊正门有脚印。很大。走背面。</p>
+<p class="stage">[先抵达磨坊后窗。里面传来三下轻叩。]</p>
+<p class="pick"><b>「先顺着水声找。」</b></p>
+<p class="stage">[阿尔敏把一截草茎扔进干沟。一眨眼，草消失在石缝中。康尼趴在地上把耳朵贴过去。]</p>
+<p class=""><b>康尼</b>　有个人在骂人。听起来挺有精神。</p>
+<p class=""><b>农场主</b>　他说什么？</p>
+<p class=""><b>康尼</b>　他说，把你那只大脚从透气孔上拿开。</p>
+<p class="stage">[从石缝下递上来一截染血的担架横木。沿着水沟，众人绕到磨坊后窗。]</p>
+<p class=""><b>中途折返</b></p>
+<p class=""><b>利威尔</b>　路记住了就回去。你累到走不动，我还得多安排两只胳膊。</p>
+<p class="stage">[已找到的痕迹由同伴保管。留守队守住窗口或路口，伤势不随现实等待恶化。返回时从记录处接续。]</p>
+<p class=""><b>再次出发 · 萨莎</b>　我在岔道上挂了两条布。跟着白的走。另一条……是我拿来晾的袜子。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s03-03" data-title="03-03　听它做完"><div class="entry"><h3><a href="#s03-03">03-03</a> 听它做完</h3><select aria-label="审核 03-03"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[磨坊后窗。三名士兵挤在低矮的夹层里。其中一人腿断了，另两人轮流踩动水车的检修踏板。每响两声，就停一阵。]</p>
+<p class=""><b>前队老兵</b>　灯坏了。轮子响得比我们嗓子远。后门能出去，外头那一位隔一会儿就绕回来。</p>
+<p class="stage">[巨人在空屋门前停下。两短，一长。它俯身把右耳贴近门板。]</p>
+<p class=""><b>艾伦</b>　我把它引开。三笠，你们抬人。</p>
+<p class=""><b>三笠</b>　那边是断崖。把你往回拉，绳子要从它手边过。</p>
+<p class=""><b>萨莎</b>　从敲完到转身，够我慢慢吸三口气。前四回都一样。</p>
+<p class="pick"><b>「趁它侧耳时走。」</b></p>
+<p class="stage">[萨莎举起三根手指。第一根落下，两名士兵钻出窗。第二根落下，担架抬起。第三根落下时，农场主的鞋跟卡进一条木缝。]</p>
+<p class=""><b>艾伦</b>　鞋脱了！</p>
+<p class="stage">[艾伦拽着农场主滚入排水沟。巨人的指尖刚好擦过窗台。]</p>
+<p class=""><b>萨莎</b>　这回只有两口半。下次我会少说一点。</p>
+<p class="pick"><b>「用铜碗把声音引到空屋背后。」</b></p>
+<p class="stage">[农场主把铜碗穿上长绳。康尼将绳尾甩过空屋屋脊。碗落下，两声短响，一声长响。巨人转向屋后。]</p>
+<p class=""><b>艾伦</b>　它往那边去了。等等，它在找绳头！</p>
+<p class="stage">[巨人将皮绳捏起来，举到门边的一颗钉子上。铜碗挂稳后才松手。利威尔割断多余的绳子，最后一个跳进沟。]</p>
+<p class=""><b>利威尔</b>　碗先放那儿。你要是敢回去拿，我就跟你爷爷算一笔救人的钱。</p>
+<p class=""><b>合流</b></p>
+<p class="stage">[磨坊外第三盏灯重新亮起来。三名失踪者全部获救。走第一条路时，萨莎替农场主找回鞋。走第二条路时，次日清早哨兵趁巨人离开，带回铜碗。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s03-04" data-title="03-04　多出来的手"><div class="entry"><h3><a href="#s03-04">03-04</a> 多出来的手</h3><select aria-label="审核 03-04"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[营地。哈维用帘子隔开三张病床。康尼抱着三双靴子坐在外面，给每双鞋底补了一颗钉子。]</p>
+<p class=""><b>康尼</b>　我娘说，家里要是有人走远了，别把他的鞋收到箱底。回来的人坐在门口蹬不开鞋，会急。</p>
+<p class=""><b>让</b>　你补倒了。这颗会扎脚。</p>
+<p class=""><b>康尼</b>　……这双是你的。</p>
+<p class="stage">[帘子后有人笑。老兵递出来一个从夹层里捡到的铁皮盒。里面的相片缺了一角，背面夹着一份驿站领饭簿。]</p>
+<p class=""><b>农场主</b>　这是爷爷。他年轻的时候连照相都要站在灶边。</p>
+<p class=""><b>阿尔敏</b>　十二个人坐着。锅边还伸进来一只手，拿着铜碗。放大一点……看这里。</p>
+<p class="stage">[相片边缘，一只只剩三根指头的右手。碗耳上系着白桦皮编的绳。]</p>
+<p class=""><b>韩吉</b>　跟那只巨人缺的是同两根。谁都先别替我兴奋。照片上的人叫什么？</p>
+<p class=""><b>农场主</b>　领饭簿上只有个工种。守铃人。</p>
+<p class=""><b>艾伦</b>　你想说它以前也坐在这儿吃过饭？</p>
+<p class=""><b>韩吉</b>　我想知道那只手做过多少次同一个动作。至于你刚才问的，我现在答不出来。</p>
+<p class="stage">[艾伦看向自己的手。三笠把相片翻到背面，指给他看另一行字。]</p>
+<p class=""><b>三笠</b>　“河涨水时，去农场找第二根绳。”</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s03-05" data-title="03-05　爷爷的坏习惯"><div class="entry"><h3><a href="#s03-05">03-05</a> 爷爷的坏习惯</h3><select aria-label="审核 03-05"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[农场。罗宾卸下旧碗柜背板。灰尘落了一地，墙后露出一只没有拉手的窄抽屉。]</p>
+<p class=""><b>罗宾</b>　你爷爷跟我说，家里最值钱的东西要藏在最懒得打扫的地方。</p>
+<p class=""><b>利威尔</b>　这屋子里符合条件的地方可真多。</p>
+<p class="stage">[抽屉里是三个小东西。一本泡过水的工钱簿，一张画有水车的剖面图，一把铜钥匙。]</p>
+<p class="pick"><b>「先看工钱簿。」</b></p>
+<p class=""><b>农场主</b>　“过山十二人，车票十二张，送至祖祖城。另预存一张，明年续。”这笔钱续了十七年。</p>
+<p class=""><b>利威尔</b>　把末页也看看。最后一笔底下压了个印，跟你手里的钥匙一样。</p>
+<p class="pick"><b>「拿钥匙去试地窖。」</b></p>
+<p class="stage">[钥匙对不上农舍里任何一把锁。罗宾将钥匙柄贴在图纸左下角。两个半圆拼成一只水车。]</p>
+<p class=""><b>罗宾</b>　锁在磨坊。旧账里那张多买了十七年的车票，恐怕也得去那儿问。</p>
+<p class=""><b>合流</b></p>
+<p class="stage">[一小包晒干的麦种从书脊里掉出来。纸包上写着“来年开春，两边各试半垄”。]</p>
+<p class=""><b>农场主</b>　他买这片农场之前就画了这张图。可我记得他说，他是为了逃开城里那些要签字的表格才来的。</p>
+<p class=""><b>罗宾</b>　他说这个倒不假。那张地契上他签错了三回。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<h2 id="g4">第四章　冬日的秘密</h2><article id="s04-01" data-title="04-01　低下头才能过的门"><div class="entry"><h3><a href="#s04-01">04-01</a> 低下头才能过的门</h3><select aria-label="审核 04-01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[冬。退水后的白桦驿。后窗下露出一个铜锁眼。钥匙转动，水车旁一块铺满苔藓的石板向下沉。]</p>
+<p class=""><b>韩吉</b>　我提灯。利威尔，你拿绳。</p>
+<p class=""><b>利威尔</b>　上回你提灯，两只手都拿去比划，灯最后是我用脚接住的。</p>
+<p class=""><b>韩吉</b>　那么，灯跟绳都麻烦你了。</p>
+<p class="stage">[地下。水车轴旁悬着一扇升降石闸。众人是从石闸下方的裂口钻进驿站的。侧墙上有一道窄得要人弯腰的旧粮道，尽头堵满了石块。]</p>
+<p class=""><b>罗宾</b>　你们看脚边。石闸底下的楔子已经裂了。等山水一涨，这扇门会被水轮整个提起来。</p>
+<p class=""><b>三笠</b>　能提到多高？</p>
+<p class="stage">[罗宾拿灯往头顶一照。高处一排指印，正好落在横梁上。]</p>
+<p class=""><b>罗宾</b>　够它进来。</p>
+<p class=""><b>阿尔敏</b>　把楔子抽掉呢？</p>
+<p class=""><b>罗宾</b>　现在就能把闸放到底。底下有倒齿，落下就锁死。想再从正门走，只能把半座山刨开。</p>
+<p class=""><b>农场主</b>　旁边运粮那条小道呢？</p>
+<p class=""><b>阿尔敏</b>　爷爷落过一次闸。既然有倒齿，我们怎么还能从底下进来？</p>
+<p class=""><b>罗宾</b>　看最底下。那回卡住的是一截车轴，闸板落不到最后一格。春天的地震把车轴震散，水轮转起来，才顶出了今天这条缝。你们刚好赶上。</p>
+<p class=""><b>罗宾</b>　旁边那条粮道，清一清能走人。木架得从头搭，水也得引走。你爷爷已经干了一半。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s04-02" data-title="04-02　从门外寄回来的东西"><div class="entry"><h3><a href="#s04-02">04-02</a> 从门外寄回来的东西</h3><select aria-label="审核 04-02"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[粮道墙里有一条细槽。农场主把铜碗放上去，碗耳恰好挂住一枚滑轮。槽底钉着一只铁盒。里面的纸页已脆，边缘压着一束黑线。]</p>
+<p class="stage">[相片背面写的第二根绳，原来是从农场的灌渠检修井引向这里的。木柄早已腐烂。罗宾用炭笔在图上续出最后一截。]</p>
+<p class=""><b>爷爷的信</b></p>
+<blockquote> 给接手这块地的人。<br><br> 我在镇上说过，我买农场是因为受够了办公室。这话得补半句。我还想买下灌渠的水权。<br><br> 当年我来山里修水车，跟门那头的人学会了用铜碗报饭。短短长，问还有几个人没吃。屋里要是有人，就把碗拉进去，吃完顺着槽推回来。<br><br> 涨水那天，驿站里有十二个人。外头还有管铃的。他用肩膀顶着闸外的扳杆，喊我数人。我从车上抱下最后一个孩子，数到十二。<br><br> 我拉了落闸绳。我数的是饭桌边的位子。<br><br> 隔了一会儿，槽里滚回来第十三只碗。碗底还热。里头有张纸。<br><br> “十二个都到了吗？”<br><br> 我回他“到了”。我把纸往槽里送，送不到头。闸下的槽已经压扁了。<br><br> 我把他们送去城里，自己买下这块地。每年放一次渠水，先往这边引，好让人能掏空那条旁道。我总想着，等下一次通了，把那句话递给他。<br><br> 要是最后等到的是你，替我把旧账念给人听。买地的钱是我出的。守门那个人也有一份地。<br><br> 想卖就卖，想种就种。爷替人拿过一回主意，害别人一辈子没得选。你的主意，自己拿。</blockquote><p class="stage">[夹页里那张小纸被磨成了椭圆形。两面都有笔迹。背面是爷爷写了又描过的“到了”。]</p>
+<p class=""><b>农场主的选择</b></p>
+<p class="pick"><b>「他数错了一个人。」</b></p>
+<p class=""><b>艾伦</b>　那就把名字补上。要是没人记得，先写他干什么的。总比空着强。</p>
+<p class="pick"><b>「他救下了十二个人。」</b></p>
+<p class=""><b>三笠</b>　十二个人会记得他开过门。你也可以记得他后来做的事。</p>
+<p class="pick"><b>「我想一个人待一会儿。」</b></p>
+<p class="stage">[几个人依次上楼。最后一盏灯留在地上。过一阵，楼梯口伸下一只手来，手里是削好皮的苹果。]</p>
+<p class=""><b>康尼</b>　我不下去。你接一下，手酸。</p>
+<p class="stage">[合流。农场主把那张纸放回衣袋。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s04-03" data-title="04-03　这张图挂在哪里"><div class="entry"><h3><a href="#s04-03">04-03</a> 这张图挂在哪里</h3><select aria-label="审核 04-03"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[镇公所。桌上是借据、领饭簿、旧照片和两张描好的水道图。艾尔文把标人名的纸折起来，交还给农场主。]</p>
+<p class=""><b>艾尔文</b>　幸存者的住址留给他们自己保管。我们今天要决定的，是谁能知道另一条路在哪儿。</p>
+<p class=""><b>刘易斯</b>　如果把图挂在广场，明天会有人去挖。也会有人抱着铺盖，在石闸下面等着过来。</p>
+<p class=""><b>玛妮</b>　我愿意给人住。可要我等兵团的人来了才知道哪儿在涨水，我不愿意。</p>
+<p class=""><b>利威尔</b>　图给谁都行。拿图的人得在半夜爬起来，挨家敲门。先把值夜的人写下来。</p>
+<p class=""><b>农场主的选择 · 第一项长期决定</b></p>
+<p class=""><b>甲「把路线贴在镇民会上，招募两边的人轮值。」</b></p>
+<p class=""><b>罗宾</b>　我来画小孩也看得懂的那份。木匠家的窗亮一下，收工具。亮两下，上高地。</p>
+<p class=""><b>让</b>　我先写我的名字。第二格给谁？</p>
+<p class=""><b>玛妮</b>　给我。写大点，我晚上不戴眼镜。</p>
+<p class="stage">[镇上成立两边轮值的队伍。第五章多出人手，先完成一项工程后，另一项可通过集体劳动补齐。]</p>
+<p class=""><b>乙「图交给两边的守门人，镇上只公布撤离路线。」</b></p>
+<p class=""><b>艾尔文</b>　各留一份。山谷这份由你保管，我们那份由让保管。临时换人，记下交接时间。</p>
+<p class=""><b>让</b>　把你农场的狗先介绍给我。我值半夜那班，它以为我是偷鸡的。</p>
+<p class="stage">[守门人能提前组织一支带路队，第五章自动备好返程信号。工程要另找人手。]</p>
+<p class=""><b>合流</b></p>
+<p class=""><b>阿尔敏</b>　我们还欠山那边的人一次说明。下次去，我把信里那段念给他们听。你愿意一起吗？</p>
+<p class="pick"><b>「我来念。」</b></p>
+<p class=""><b>阿尔敏</b>　好。我站你旁边。你念不下去的时候，把纸给我。</p>
+<p class="pick"><b>「替我念吧。」</b></p>
+<p class=""><b>阿尔敏</b>　好。我照着念。他说“爷”那个地方，我也不改。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s04-04" data-title="04-04　可选调查 · 有人在听吗"><div class="entry"><h3><a href="#s04-04">04-04</a> 可选调查 · 有人在听吗</h3><select aria-label="审核 04-04"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[白桦驿。韩吉将一只铁杯和一只木碗摆在地上。这场可在 06-02 之前重约。]</p>
+<p class=""><b>韩吉</b>　我想试件事。声音从屋后传来，它会去屋后。要是声音从门里传来呢？我画了条线，大家都在石墙里，谁也不用站到它跟前。</p>
+<p class="pick"><b>「今天算了。」</b></p>
+<p class=""><b>韩吉</b>　好。我把杯子收起来。晚些来找我也行。</p>
+<p class="pick"><b>「先试一回。」</b></p>
+<p class="stage">[韩吉在石墙内用铁杯随意敲了三声。巨人没有回头。农场主换用旧铜碗，敲出两短一长。巨人走到空屋前，耳朵贴住门板。]</p>
+<p class=""><b>阿尔敏</b>　领饭簿末尾，问完人数，厨房怎么回？</p>
+<p class=""><b>农场主</b>　看这儿。每到一个，敲一下。都到齐了，就把碗沿扣住。</p>
+<p class="stage">[十二下。铜碗倒扣。声音被湿布闷住。巨人把掌心平放在门上。过了很久，它退开两步，沿着旧车辙向林子走去。]</p>
+<p class=""><b>韩吉</b>　我刚才差点想喊它。糟了，手抖得字都叠到一块儿了。你来记，快。</p>
+<p class=""><b>农场主</b>　记“它听懂了”？</p>
+<p class=""><b>韩吉</b>　记“它退开了两步”。剩下那句我想写在自己的日记里。</p>
+<p class="stage">[韩吉留下两行记录。其后两次隔墙复试，一次退开，一次无反应。任何撤离方案都要另有保护。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s04-05" data-title="04-05　献花之夜"><div class="entry"><h3><a href="#s04-05">04-05</a> 献花之夜</h3><select aria-label="审核 04-05"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[湖边。薄冰只结到岸边第一根桥桩。水上漂着小纸灯。艾伦拿着一盏没有写名字的灯。]</p>
+<p class=""><b>艾伦</b>　我想过，只要见到它们我就知道该怎么办。现在我一闭眼，就是它把耳朵贴在门上。</p>
+<p class=""><b>三笠</b>　我还记得它差点踩到你。两件事我都记得。</p>
+<p class=""><b>艾伦</b>　要是它再朝你们过来，我还是会动手。</p>
+<p class=""><b>三笠</b>　我知道。</p>
+<p class="stage">[阿尔敏把十二片花瓣从手心一片一片放到灯里。农场主添上第十三片。]</p>
+<p class=""><b>若做过隔墙调查 · 阿尔敏</b>　写下今天的日期吧。至少今天，有人回了它一声。</p>
+<p class=""><b>若未调查 · 阿尔敏</b>　写上白桦驿吧。以后有人知道他的名字，我们再补。</p>
+<p class="stage">[镜头留在湖面。灯被薄冰挡住。艾伦找来一根树枝，把冰推开一条细缝。灯缓缓飘远。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<h2 id="g5">第五章　自由的代价</h2><article id="s05-01" data-title="05-01　到我家来吃饭"><div class="entry"><h3><a href="#s05-01">05-01</a> 到我家来吃饭</h3><select aria-label="审核 05-01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[第二年春。农场。爷爷留下的老种子，只冒出一根细苗。农场主在两旁补栽了新麦，帮它挡风。一只乌鸦从晾衣绳上飞起，差点撞上赶来的让。]</p>
+<p class=""><b>让</b>　原定夏末才来的水，昨夜就涨了。上游的移民车队掉头，十二个人困在白桦驿。后面一座桥塌了，回墙内得绕北坡。艾尔文同意接人。你那边能不能先腾间屋子？</p>
+<p class=""><b>农场主</b>　手推车放在鸡舍旁边。你把两条长凳也带上。</p>
+<p class=""><b>让</b>　长凳？</p>
+<p class=""><b>农场主</b>　人站着等，就会一个劲地往门边挤。让他们坐下来。</p>
+<p class="stage">[白桦驿。炉边一圈人。阿尔敏展开信纸。]</p>
+<p class=""><b>04-03 选了亲自念 · 农场主</b>　“我数的是饭桌边的位子。”……阿尔敏，后半页给你。</p>
+<p class=""><b>04-03 选了托读 · 阿尔敏</b>　“我数的是饭桌边的位子。”这句下面有一片水印。后面的字，我尽量念。</p>
+<p class="stage">[信读完。一位赶车的妇人把自己坐的那截长凳腾出来，横放在出口前。]</p>
+<p class=""><b>赶车的妇人</b>　从现在起，过了门的人，去凳子另一头坐下。最后来搬凳子的那个，我数。</p>
+<p class="stage">[十二个人分批穿过裂口，艾伦和三笠最后抬着长凳过来。妇人数到十四，把凳子交回给农场主。]</p>
+<p class=""><b>赶车的妇人</b>　记着，连你十五。我嘴笨，刚才念信的时候想了好久，该怎么安慰你。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s05-02" data-title="05-02　少算的四份"><div class="entry"><h3><a href="#s05-02">05-02</a> 少算的四份</h3><select aria-label="审核 05-02"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[夜。临时食堂。八只白碗堆在洗碗盆里。营地里新来的十二个人有四个没来吃饭。]</p>
+<p class=""><b>02-02 钥匙在厨房 · 格斯</b>　木片只有八道。萨莎，把炉子上的汤端走，跟我来。带四把勺子。</p>
+<p class=""><b>02-02 钥匙交给让 · 让</b>　到的人签了十二行，领饭的只有八行。最后四个人，给自己填的是“马上回去”。</p>
+<p class="stage">[粮仓外。四个赶车人分坐两边。妇人拿针挑着车篷上的破口。]</p>
+<p class=""><b>赶车的妇人</b>　家里还有人在北坡下等我们。吃你们一顿，就得留下来干活抵。天一亮，我们还得找路回去。</p>
+<p class=""><b>萨莎</b>　我以前也遇到过这种事。人一递东西，我就想，吃完了，我得拿什么还？</p>
+<p class="stage">[她把碗放在妇人手心里。]</p>
+<p class=""><b>萨莎</b>　你帮我挑下刺吧。右手食指。我自己挑了一下午，越挑越深。</p>
+<p class="stage">[妇人拿针在火上燎了燎。萨莎刚张嘴，一根细刺就落到她掌心。]</p>
+<p class=""><b>赶车的妇人</b>　这下够一顿了？</p>
+<p class=""><b>萨莎</b>　够。还有三个也能帮我个忙吗？锅很重，我想坐这儿吃。</p>
+<p class="stage">[十二只碗在桌上排开。艾伦把铜碗挂到门外。]</p>
+<p class=""><b>让</b>　我和康尼认得通往北坡的岔路。我们明天过去找人，看看能不能修好桥。</p>
+<p class=""><b>康尼</b>　我认得的是那棵弯树。万一倒了，咱们就得听萨莎的了。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s05-03" data-title="05-03　一车好木头"><div class="entry"><h3><a href="#s05-03">05-03</a> 一车好木头</h3><select aria-label="审核 05-03"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[初夏。北山。罗宾掀开篷布。干燥的直木只有一车。手上两张图，一张画着带高脚的粮棚，一张画着石闸侧边的狭窄粮道。]</p>
+<p class=""><b>罗宾</b>　这车木头先干哪样？搭粮棚能把粮食搬过水线。修小道能让人从侧边过，往后再也不用从石头底下钻。</p>
+<p class=""><b>玛妮</b>　搭棚晚了，谷仓里的种粮就得先磨掉。发了霉，磨也没得磨。</p>
+<p class=""><b>韩吉</b>　小道晚了，主闸一落，山里山外就只剩下两张互相寄不到的地图。</p>
+<p class=""><b>农场主的选择 · 第二项长期决定</b></p>
+<p class=""><b>甲「先搭高脚粮棚。」</b></p>
+<p class="stage">[玛妮拔下马厩招牌，用招牌背面做了粮棚的第一阶楼梯。]</p>
+<p class=""><b>玛妮</b>　我等这天很久了。那头牛画得实在太丑。</p>
+<p class=""><b>萨莎</b>　春天能留种了。给我一截炭笔，我在袋子上画个很大、很大的叉。谁也不许把它下锅。包括我。</p>
+<p class="stage">[粮棚建成。旧粮道仍然堵塞，补修前不能选择长期通行的结局。]</p>
+<p class=""><b>乙「先打通窄粮道。」</b></p>
+<p class="stage">[三笠弯下腰从另一头钻出来。她又走回去，这次拖着一只有轮子的空木箱。]</p>
+<p class=""><b>三笠</b>　肩膀宽的人要侧身。抬不了担架，可以推这个。我再去试一次转弯。</p>
+<p class=""><b>罗宾</b>　好。小道的水已经引开，石闸落下也能走。门外留一把锯，明天给手推车改轮距。</p>
+<p class="stage">[人行小道修通。粮食暂放在农舍干燥处。终章前仍没建棚，镇上就要用掉预留的那批种粮。]</p>
+<p class=""><b>暂不决定「我想去看看水位。」</b></p>
+<p class="stage">[罗宾把量水尺借给农场主。石缝里有三道刻痕，最低的一道浸在水里。]</p>
+<p class=""><b>罗宾</b>　花点时间想好。你没点头，我不会先锯掉这一车木头。</p>
+<p class="stage">[回来后重新选择。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s05-04" data-title="05-04　可选补建 · 各家都有一块"><div class="entry"><h3><a href="#s05-04">05-04</a> 可选补建 · 各家都有一块</h3><select aria-label="审核 05-04"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[第一项工程完工后。公告栏留着空白的一格。至 06-03 作出最终决定前可回来。]</p>
+<p class=""><b>曾公开路线</b></p>
+<p class="stage">[一只旧床头板、四条长椅腿、一扇没上漆的门排在北山。]</p>
+<p class=""><b>罗宾</b>　各家送的。木料够了，缺一顿让大伙儿聚到一起的饭。六份能吃的家常菜，做重样也行。</p>
+<p class="pick"><b>「开饭，今天把活干完。」</b>　[备齐六份料理后，众人围坐在工地。]</p>
+<p class=""><b>康尼</b>　这块板眼熟。</p>
+<p class=""><b>格斯</b>　你昨晚睡在上头。</p>
+<p class=""><b>康尼</b>　我今晚呢？</p>
+<p class=""><b>格斯</b>　我把最大的那张桌子擦干净了。</p>
+<p class=""><b>曾限制图纸</b></p>
+<p class="stage">[让把木料缺口写在图纸背面。]</p>
+<p class=""><b>让</b>　只让两边的守门人进来，搭架子的手就少一半。我和你分两晚做。缺四十份木材。要不，咱们去问问罗宾，能不能把那几根旧梁拆出来？</p>
+<p class="pick"><b>「我出四十份木材。」</b>　[确认后交付。第一晚，农场主扶梯，让将木销敲进榫头。第二晚两人换手。]</p>
+<p class="pick"><b>「去拆旧梁。」</b>　[与罗宾在两个不同的白天各干一趟活，无需交出库存。]</p>
+<p class=""><b>罗宾</b>　你们往外抬的时候轻一点。那根梁上有我家两个孩子小时候量的身高，给我留那一截。</p>
+<p class=""><b>两条路线都可选「暂时就这样。」</b></p>
+<p class=""><b>罗宾</b>　行。我把图纸留在板子上。水位再变，我来找你。</p>
+<p class=""><b>缺少材料或饭菜时</b></p>
+<p class=""><b>农场主</b>　还差一点。先不拆包，凑齐了一次带过来。</p>
+<p class=""><b>完工时 · 补的是小道</b></p>
+<p class=""><b>三笠</b>　车轮能过去了。那个最窄的弯，你爷爷在石头上凿了一个让手肘的窝。两边都有。</p>
+<p class=""><b>完工时 · 补的是粮棚</b></p>
+<p class=""><b>萨莎</b>　我已经把种子拣出来了。明年我想种一小块地。得离厨房远一点。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s05-05" data-title="05-05　康尼的两封信"><div class="entry"><h3><a href="#s05-05">05-05</a> 康尼的两封信</h3><select aria-label="审核 05-05"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[夏末。让、康尼、萨莎从北坡探路回来。山里通往墙内的军道还在，途中两座木桥只能徒步通过。]</p>
+<p class=""><b>康尼</b>　过第二座桥就是去我家的岔口。我往那边走了二十步。走到第二十一步，让就喊我。</p>
+<p class=""><b>让</b>　我喊你回来吃饭。谁知道你一坐下就哭。</p>
+<p class=""><b>康尼</b>　我笑的。把眼泪笑出来了。你自己没回过家吗？</p>
+<p class="stage">[他打开两封信。一封画着一只歪歪扭扭的鸡，一封只有地址。]</p>
+<p class=""><b>康尼</b>　第一封给我娘。第二封给农场。路上到一个地方，我就添一笔。哪怕我写得难看，你也知道我走到哪儿了。</p>
+<p class=""><b>第四章把图交给守门人时</b></p>
+<p class=""><b>让</b>　两站的守路人都见过我了。第一站挂白布，第二站托骑手带回盖印的单子。你收着，这是印样。</p>
+<p class="stage">[返程联络已备好。]</p>
+<p class=""><b>第四章公开图纸时</b></p>
+<p class=""><b>让</b>　我们值夜的人够了，北坡上却还有两个空哨。你愿意陪我们去挂两块白布、认一下守路的人吗？</p>
+<p class="pick"><b>「现在去。」</b>　[第一座桥。农场主把一块布绑在桥头。第二座桥。康尼把另一块布系成鸡尾巴。]</p>
+<p class=""><b>守路人</b>　这是什么鸡？尾巴长在脑袋顶上。</p>
+<p class=""><b>康尼</b>　那你总归记住了吧。回来的单子按这个样子画。</p>
+<p class="stage">[返程联络已备好。]</p>
+<p class="pick"><b>「今天先回家。」</b></p>
+<p class=""><b>让</b>　行。你想去，来找我。出发前都赶得上。</p>
+<p class="stage">[暂未设立联络。此事只影响最后一次出山能否收到回执。]</p>
+<p class=""><b>合流</b></p>
+<p class=""><b>萨莎</b>　我想跟他们一起回去一趟。我知道怎么带那四个人过林子。还有……要是家里人看见我，还能问问他们，麦子今年怎么样。</p>
+<p class="stage">[出发前，三人仍在营地。去留由第六章决定。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s05-06" data-title="05-06　谁来握最后那根绳"><div class="entry"><h3><a href="#s05-06">05-06</a> 谁来握最后那根绳</h3><select aria-label="审核 05-06"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[入秋。石闸。水尺第二条刻痕被淹没。爷爷留下的第二根绳在泥里只剩一小截。]</p>
+<p class=""><b>罗宾</b>　旧绳救不了这扇门。好消息是，我顺着它找到了另一只滑轮。再接一段，从门里门外都能拉下闸。谁也不用留下来顶着扳杆。</p>
+<p class=""><b>阿尔敏</b>　还有件事。房子旁边的铜槽有坡度，碗滚到低处才会响。那天有人特意把它挂到了更高的那一端。</p>
+<p class=""><b>艾伦</b>　所以把碗送回来的人知道自己赶不上了？</p>
+<p class=""><b>阿尔敏</b>　我只知道他想赶在门关死之前，问那十二个人的消息。</p>
+<p class="stage">[韩吉把一截新绳留在工作台。艾尔文走到农场主身边。]</p>
+<p class=""><b>艾尔文</b>　四位车夫想回去接家人。山里的人想回来取种子。还有人来问，能不能顺着你们的海岸找到当年那十二个人。</p>
+<p class=""><b>农场主</b>　你想选哪条路？</p>
+<p class=""><b>艾尔文</b>　我习惯把想知道的事排在最前面。今天请你把它排到人后面。</p>
+<p class="stage">[他在纸上写下自己的名字，移到值夜表最后一格。]</p>
+<p class="stage">[水车底下。艾伦用肩抵了抵横梁的高度。]</p>
+<p class=""><b>艾伦</b>　要是那天绳子断了，我可以变成巨人撑住门。你们用这段时间把人送过去。</p>
+<p class=""><b>利威尔</b>　你打算从哪儿出来？</p>
+<p class=""><b>艾伦</b>　先把人送过去。</p>
+<p class=""><b>利威尔</b>　我问的是你。</p>
+<p class="stage">[艾伦没回答。农场主去水沟边捡了两片叶子，一片塞进水车轮，一片顺水漂走。卡住的叶子被碾进轮齿。]</p>
+<p class=""><b>农场主的选择</b></p>
+<p class="pick"><b>「这几天，陪我去挖一条旁渠。」</b></p>
+<p class=""><b>艾伦</b>　挖到哪儿？</p>
+<p class=""><b>农场主</b>　我家的旧田。让水绕开轮子，手就不用伸进去。</p>
+<p class="pick"><b>「我想让你也从门里走回来。」</b></p>
+<p class=""><b>艾伦</b>　……那我今晚先不睡。我跟你去看看，你爷爷那条旧水沟还能不能用。</p>
+<p class="stage">[次日。旧田边。两个人一身泥，握着一把断锹。三笠把一把完好的锹递过去。]</p>
+<p class=""><b>三笠</b>　这把给你们。另一把我用。</p>
+<p class="stage">[山脊上传来金属摩擦声。骑兵沿旧矿索拖来一架检修吊篮。]</p>
+<p class=""><b>罗宾</b>　索道越过的是闸顶的山沟。尽头还在驿站那边。上头的索车还能在白天走一趟，九个空手的人，行李得打小包。对岸要把最后一根牵引索抽走修桥。晚上的急闸一放，水冲向索桩，索车也保不住。</p>
+<p class=""><b>阿尔敏</b>　如果我们先把水放到田里，早晨再落闸呢？</p>
+<p class=""><b>罗宾</b>　那它就能再送一趟人。农场主，那片田你舍得吗？</p>
+<p class="stage">[农场主抬头。田边那一株老麦长出了穗。萨莎轻轻套上一个纸袋，提笔写下收种的日期。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<h2 id="g6">第六章　海的另一边</h2><article id="s06-01" data-title="06-01　两种潮水"><div class="entry"><h3><a href="#s06-01">06-01</a> 两种潮水</h3><select aria-label="审核 06-01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[冬初。威利托人送来一张旧船票。票根上盖着祖祖城的印章，票号正好接在爷爷十二张车票之后。四人去码头见他。]</p>
+<p class=""><b>若第二章曾一起来看海</b></p>
+<p class="stage">[艾伦把两只靴子系在一起，挂到脖子上。]</p>
+<p class=""><b>艾伦</b>　笑什么？我记性好。</p>
+<p class=""><b>阿尔敏</b>　我那张图还留着。你看，这是我们那天站的地方。今天往前走十步，脚还是干的。</p>
+<p class=""><b>三笠</b>　你画错了一处。那天你穿的是我的袜子。你的掉到海里去了。</p>
+<p class=""><b>若至今未一起看海</b></p>
+<p class="stage">[栈桥尽头。阿尔敏停住脚步，摊开那张用面粉袋画的地图。纸被他展平又收起。]</p>
+<p class=""><b>阿尔敏</b>　我一路都在想，万一走到头，发现你说的海只是个特别大的湖，我们三个要怎么装作没关系。</p>
+<p class=""><b>农场主</b>　现在呢？</p>
+<p class=""><b>阿尔敏</b>　我得把纸收好。我想下去。</p>
+<p class="stage">[三笠试着把鞋带打个结，两次都没打成。艾伦干脆穿着靴子踏进浪里。一道白沫退下去，三个人都低头看自己在下陷。]</p>
+<p class=""><b>艾伦</b>　喂，这东西真有劲。</p>
+<p class=""><b>三笠</b>　站稳。你们两个，一人一边。</p>
+<p class="stage">[她把手伸出去。两只手同时抓了上来。]</p>
+<p class=""><b>合流</b></p>
+<p class=""><b>威利</b>　前两天城里的渡船捎来一封信。人家指名要找种麦子那家，门口一只歪萝卜。我就想到你了。</p>
+<blockquote> 我是那年从车上抱下来的孩子。我妈留着半张相片。她去世前，每年给山里寄一次信，封封退回。我们一直以为另一边的人早把驿站给忘了。<br><br> 我住在南港，经营一家面包房。你若还留着那只碗，请量一量碗耳有多宽。我这里有一截一直配不上的木柄。<br><br> —— 当年最小的乘客</blockquote><p class="stage">[农场主把一张旧船票的存根折在碗耳上，沿边描出纸样，塞进那封信里。]</p>
+<p class=""><b>阿尔敏</b>　威利，冬天的船还去南港吗？</p>
+<p class=""><b>威利</b>　封港前最后一趟。我能等山上那声关门响。之后风向一变，就得等春天。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s06-02" data-title="06-02　把旧账念完"><div class="entry"><h3><a href="#s06-02">06-02</a> 把旧账念完</h3><select aria-label="审核 06-02"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[北山工作台。韩吉把擦干净的铜碗和纸条并排放下。]</p>
+<p class=""><b>韩吉</b>　一个坏消息。积水把驿站门外浸透了。那只巨人又回来了。一个好消息，它到现在都只在敲门。你想趁关闸以前再做点什么？</p>
+<p class=""><b>若还没调查，可选「陪你去听一回。」</b>　[回到 04-04，结束后返回工作台。]</p>
+<p class="pick"><b>「我想把爷爷那句话送到门外。」</b></p>
+<p class="stage">[若未做 04-04，韩吉先请农场主与她完成隔墙观察。]</p>
+<p class=""><b>韩吉</b>　要先弄清敲的是哪几下。跟我来，站在石墙这边。</p>
+<p class="stage">[已完成观察。罗宾把铜槽里压扁的那段换成厨房拆下来的雨水管。农场主把写着“十二个都到了”的木片放进碗里。]</p>
+<p class=""><b>阿尔敏</b>　要是它一点反应都没有呢？</p>
+<p class=""><b>农场主</b>　那木片就留给下一个来问的人。</p>
+<p class="stage">[两短，一长。农场主隔着石墙敲满十二下，把铜碗扣住，再推下槽。巨人的脚步声靠近。视线只够看到一只伤残的右手伸到屋檐下。]</p>
+<p class="stage">[铜碗被拿起来。没人说话。很久以后，一张薄薄的白桦皮从另一头滑回来。那是皮绳上原有的衬垫，被水泡得松脱了。上面有十三道划痕。]</p>
+<p class=""><b>韩吉</b>　让它在那儿待一会儿。我们也待一会儿。</p>
+<p class="stage">[巨人越过空屋，向树林退去。三笠守着观察孔，直到最后一棵树停止摇晃。]</p>
+<p class=""><b>农场主的选择</b></p>
+<p class="pick"><b>「第十三道也算上。」</b></p>
+<p class="stage">[农场主拿木勺，在空槽上补敲一下。远处一群鸟飞起来。]</p>
+<p class="pick"><b>「就到这儿。」</b></p>
+<p class="stage">[农场主收回手。艾伦把围在指节上的布条慢慢松开。]</p>
+<p class=""><b>两者均完成回信。</b>　[碗留在门外。韩吉记下经过，拒绝在报告中给巨人填上某个人的名字。]</p>
+<p class="pick"><b>「先不送。我还想留着碗。」</b></p>
+<p class=""><b>韩吉</b>　好。一直到最后落闸，你都有时间改变主意。</p>
+<p class="stage">[本次不送则铜碗留在农场。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s06-03" data-title="06-03　最后一班岗"><div class="entry"><h3><a href="#s06-03">06-03</a> 最后一班岗</h3><select aria-label="审核 06-03"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[当夜。镇公所。桌上有一盏灯、一把粮棚钥匙、两块桥头白布的样片。农场主可以逐个询问，再回营地补做事情。]</p>
+<p class=""><b>刘易斯</b>　大家都到齐了。今天先点名，等会儿散会还得再点一遍。</p>
+<p class=""><b>罗宾 · 两处都完成</b>　粮食在高处，小道能走车。大闸可以永远放下。</p>
+<p class=""><b>罗宾 · 只有粮棚</b>　种子保住了。你现在放下大闸，两边就再也走不通。要留条小路，得先把架子做完。</p>
+<p class=""><b>罗宾 · 只有小道</b>　窄门已经能过人。谷里剩下的种粮今晚得磨。明年能下种的，只有你自己留的那部分。</p>
+<p class=""><b>让 · 已设联络</b>　两座桥都有人。过第二座桥，会有骑手把签过名的回执带回来。</p>
+<p class=""><b>让 · 未设联络</b>　一过山脊，谷里就收不到我们的消息。我们可以先去两座桥安排人，今晚还来得及。</p>
+<p class=""><b>农场主可选「跟让去一趟。」</b>　[按 05-05 挂好白布再回桌边。已经办妥时不再出现。]</p>
+<p class=""><b>农场主可选「去看看还差些什么。」</b>　[可返回 05-04、05-05 或 06-02。镇公所的灯一直亮着。]</p>
+<p class=""><b>农场主可选「我想把值夜表改一改。」</b></p>
+<p class="stage">[若第四章限制过图纸，打开两份守门记录，让镇民与驿站的人共同值守。此前办好的返程联络继续有效。未完成的工程可改用集体开饭的办法补齐，若已交木材，仍按原方案完工，不另收饭菜。]</p>
+<p class=""><b>让</b>　先说好，钥匙谁接谁签字。别等到换班，整条街都来问我。</p>
+<p class=""><b>玛妮</b>　你终于肯让我帮忙了。笔拿来。</p>
+<p class="stage">[若早已公开，玛妮递给农场主一杯牛奶。]</p>
+<p class=""><b>玛妮</b>　早排好了。你那一班我替你守。回去睡两个钟头。</p>
+<p class=""><b>阿尔敏</b>　还有个提议。等两边都能走了，把春天的第一张饭桌摆在山口。得有地方存种子，得有人接班，得有条能端着锅走的路。</p>
+<p class=""><b>艾伦</b>　还有那只碗。旧账得先结吧。爷爷写了十七年，总不能轮到我们也把纸留在兜里。</p>
+<p class="stage">[若想在春天合办这桌饭，须在决定去留前修通小道、建好粮棚、约定共同值守，并在 06-02 送出木片。镇公所允许补做这四件事。]</p>
+<p class=""><b>核心提案 · 四位赶车人要回墙内找家人</b></p>
+<p class=""><b>艾尔文</b>　有两条可走的路。让、康尼、萨莎可以陪他们走北坡，赶在下一次涨水前翻过去。出去以后，山口得在他们身后关上。</p>
+<p class=""><b>三笠</b>　也可以让他们再住一晚。明天，驻在北坡外头的骑兵会到驿站来接。我们得守住大闸一夜。水涨起来的时候，谷里靠河的几块地会被淹。</p>
+<p class=""><b>农场主</b>　那四个人怎么说？</p>
+<p class=""><b>赶车的妇人</b>　我们想走早的。可要是你们得拿三个孩子来换，我的马不肯拉那辆车。</p>
+<p class=""><b>让</b>　我想回家看看。这件事，是我自己先提出来的。</p>
+<p class="stage">[以下选择之前，可听完所有意见。没有倒计时。]</p>
+<p class="pick"><b>「今晚出发，趁水低封住整条山路。」</b>　[进入 06-04。]</p>
+<p class="pick"><b>「我让水从旧田过。大家等到天亮。」</b>　[进入 06-05。]</p>
+<p class="pick"><b>「今晚先不定。」</b></p>
+<p class=""><b>刘易斯</b>　行。杯子别收，回来还能续。</p>
+<p class="stage">[停在决定之前。通过谈话明确同意才继续。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s06-04" data-title="06-04　夜行队"><div class="entry"><h3><a href="#s06-04">06-04</a> 夜行队</h3><select aria-label="审核 06-04"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[门口。康尼给马系上铃铛。萨莎塞给他一小团布，把铃口堵住。]</p>
+<p class=""><b>萨莎</b>　这回我走前头。你们听我的脚步声。</p>
+<p class=""><b>艾尔文</b>　今晚出发的七个人都留在山那一边。大闸和粮道一起封，回去的路留给他们自己走。你还来得及把他们叫回来。</p>
+<p class=""><b>若已设联络</b></p>
+<p class=""><b>让</b>　你会收到我们的过桥回执。我不能保证什么时候再见。可以保证，过桥的每一个人都要在纸上留个印。</p>
+<p class="pick"><b>「把出发灯交给让。」</b>　[进入结局三。]</p>
+<p class=""><b>若未设联络</b></p>
+<p class=""><b>三笠</b>　等一下。两座桥都没人守，落闸后无法追上他们。如果你现在给灯，这七个人从此可能再没消息。</p>
+<p class="pick"><b>「补好联络再送他们走。」</b>　[回 05-05，完成后回到本场已设联络段。]</p>
+<p class="pick"><b>「我明白可能收不到回信。仍把灯交给让。」</b>　[进入结局四。]</p>
+<p class=""><b>两种情况下均可选「先收灯，大家回来。」</b></p>
+<p class=""><b>康尼</b>　好。给我一分钟，我得跟马解释一下。</p>
+<p class="stage">[七人返回。回到 06-03，进度全部保留。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="s06-05" data-title="06-05　天亮前的水"><div class="entry"><h3><a href="#s06-05">06-05</a> 天亮前的水</h3><select aria-label="审核 06-05"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[爷爷留下的旧试验田。田埂上有两道木闸。农场主拨开枯草，找到爷爷刻在木板上的一只歪萝卜。]</p>
+<p class=""><b>罗宾</b>　水从这儿绕进田里，主闸那边就轻一些。得毁掉试验田这季的麦苗。你平常种东西的地够高，水淹不到那儿。</p>
+<p class="pick"><b>「让我再想想。」</b>　[返回 06-03，旧田完好。]</p>
+<p class="pick"><b>「开渠。」</b></p>
+<p class="stage">[农场主提起木板。水先流进两条空垄，接着盖过麦苗的尖。艾伦把卷起袖子的手泡进水里，去掏堵在出口的秸秆。]</p>
+<p class=""><b>艾伦</b>　你教过我，下种以后最怕什么来着？</p>
+<p class=""><b>农场主</b>　我说得最多的是，怕你把浇水壶留在田中间。</p>
+<p class=""><b>艾伦</b>　……那把我找到啦。</p>
+<p class="stage">[他从漂过来的稻草堆中举起一只锈穿的旧壶。农场主摇头。两个人都笑出声来，笑完继续捞。]</p>
+<p class="stage">[破晓。骑兵抵达驿站。四名车夫逐一在长凳前报数，走向墙内。其余八人自愿在谷里住到开春。罗宾让谷内谷外同时拉绳，大闸落地。两道倒齿咬合。]</p>
+<p class=""><b>三笠</b>　门外还有人吗？</p>
+<p class=""><b>让</b>　四人交给骑兵。六个新兵，三位长官。农场主、罗宾。十一，齐了。</p>
+<p class=""><b>罗宾</b>　再问一遍。留在后面收绳的是谁？</p>
+<p class=""><b>让</b>　……我。</p>
+<p class="stage">[三笠伸手拉他进来。]</p>
+<p class=""><b>三笠</b>　现在齐了。</p>
+<p class="stage">[太阳出来。威利托人捎来一句话，“我在码头等你们吃完早饭。”]</p>
+<p class=""><b>若粮棚未建 · 萨莎</b>　我刚把最后一袋磨了。多留了一小把，杯子里大概能发几棵芽。两块田，得等下一年。</p>
+<p class="stage">[众人回到海边。威利的汽笛第一次响。下面是互相独立的四个提议。听完可以返回桌边重选，确认后才演出结局。]</p>
+<p class=""><b>提议一「我想把那扇小门也关上，回家过日子。」</b></p>
+<p class=""><b>阿尔敏</b>　今天还在这边的人，最后都能自己选留下还是回去吗？</p>
+<p class=""><b>罗宾</b>　大闸落了。回程只能走修好的小道，或者搭骑兵留下的最后一架越岭索车。索车只够这一趟，走了就要收绳。</p>
+<p class="pick"><b>「让每个人选好，收起最后的绳子。」</b>　[进入结局一。]</p>
+<p class=""><b>提议二「留一条人走的路。」</b></p>
+<p class=""><b>小道已通 · 利威尔</b>　头三个月我来管交接。谁带兵器进食堂，谁把所有的碗刷完。</p>
+<p class="pick"><b>「把钥匙交给第一班守路人。」</b>　[进入结局二。]</p>
+<p class=""><b>小道未通 · 罗宾</b>　今天开不了。给我两天。我跟骑兵说好，拆索前先把木料吊过山沟。我们里外一起做。</p>
+<p class="stage">[可按 05-04 补建再回提议二。耽搁后冬船已走，本次不再提供提议三。动工前罗宾会问“这要错过冬船，确定留下吗？”选择“等等”即可返回四个提议。]</p>
+<p class=""><b>提议三「坐冬船去南港，找写信的人。」</b></p>
+<p class=""><b>威利</b>　来回三天。等你回来的时候，山上该走的人已经走了。你知道吧？</p>
+<p class="pick"><b>「把农场托给玛妮，和阿尔敏登船。」</b>　[进入结局五。若粮道已通，交给轮值人看守。否则山路封闭。]</p>
+<p class=""><b>提议四「下一次开饭，让两边的人坐在一起。」</b></p>
+<p class="stage">[小道和粮棚都在落闸前完工、两边共同值守、06-02 已送回木片时，萨莎会从口袋里掏出麦种。]</p>
+<p class=""><b>萨莎</b>　两包。去年那一穗老麦的种子，我也分进去啦。您爷爷写的，两边各试半垄。要不要照他写的办一次？</p>
+<p class="pick"><b>「种下去。春天把桌子搬出来。」</b>　[进入结局六。]</p>
+<p class="stage">[若落闸前未备齐，萨莎只说下列尚缺的事，随后回到提议选择。若是落闸后才补修小道，补建完成后直接进入提议二，暂不举办春宴。]</p>
+<p class=""><b>缺小道 · 萨莎</b>　那边的人还过不来。咱们可以先给他们留一张桌子。</p>
+<p class=""><b>缺粮棚 · 萨莎</b>　我昨晚亲手磨掉了最后那袋种粮。面包还有，种子得明年再攒。</p>
+<p class=""><b>缺共同值守 · 萨莎</b>　两把钥匙都攥在守门人手上。我们还没问过两边的人，愿不愿意轮着当主人。</p>
+<p class=""><b>缺木片回信 · 萨莎</b>　门外那个人还没等到他的答话。今天这桌饭，我想先给他留一份。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<h2 id="g7">六个结局</h2><article id="sE01" data-title="E01　平凡的幸福"><div class="entry"><h3><a href="#sE01">E01</a> 平凡的幸福</h3><select aria-label="审核 E01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[从 06-05 收绳进入。傍晚。索车木箱旁摆着九份行李。艾尔文、利威尔、韩吉、让、康尼、萨莎先报了回程。三笠把三件行李重新称过。]</p>
+<p class=""><b>艾伦</b>　原来可以真的留下来。我昨晚一直以为，到了今天，肯定会有谁跑来告诉我不行。</p>
+<p class=""><b>阿尔敏</b>　你想留下？</p>
+<p class=""><b>艾伦</b>　我想过。想过我睡到很晚，有人把水桶放在我门前，等我开门，一下子全洒了。然后我就得去干活。</p>
+<p class=""><b>三笠</b>　那是你上个星期二。</p>
+<p class=""><b>艾伦</b>　对。那个星期二很好。</p>
+<p class="stage">[他把行李递给车上的让。阿尔敏在面粉袋地图上剪下一条窄纸。]</p>
+<p class=""><b>阿尔敏</b>　大海那一半我带回去。回家的路你收着。还有好多事我得在那边讲给人听。</p>
+<p class="stage">[三笠走到车边，忽然折回来。]</p>
+<p class=""><b>三笠</b>　鸡蛋我补上了。在你家门口。最上头那只碰了一下，我用拇指按住了，后来发现……那是颗斑点。</p>
+<p class="stage">[九人乘索车越过山脊。农场主摇回空吊钩，卸掉索绳。若有小道，罗宾与对面同时砌好两头的门。]</p>
+<p class="stage">[开春。搬到谷里暂住的八人中，有两户决定留下。一个从没来过的小孩抱着一只鸡，站在农场主的篱笆前。]</p>
+<p class=""><b>小孩</b>　它从你家钻过去的。它在我家下的蛋，算谁的？</p>
+<p class="pick"><b>「一人一半。」</b></p>
+<p class=""><b>小孩</b>　我回去拿锅。</p>
+<p class="pick"><b>「你问问它。」</b></p>
+<p class="stage">[孩子认真把耳朵贴向母鸡。鸡啄走了他袖口的一根线。]</p>
+<p class=""><b>小孩</b>　它说归我。</p>
+<p class="stage">[屋檐下，装鸡蛋的篮子刚好够大，摆得下那半张地图。日历翻到星期二。]</p>
+<p class=""><b>续玩 · 玛妮</b>　有一户人想跟你学扎篱笆。我说你家的鸡每天都往外跑。他们说，知道，就是喜欢这一点。</p>
+<p class="stage">[山路封闭。九人回墙内。谷里的新住户会来帮忙修围栏。没有来自已封山路的新信。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="sE02" data-title="E02　墙外的自由"><div class="entry"><h3><a href="#sE02">E02</a> 墙外的自由</h3><select aria-label="审核 E02"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[从 06-05 交钥匙进入。早晨。小道入口挂了两块牌子。一块写“往鹈鹕镇”，另一块写“回家”。]</p>
+<p class=""><b>康尼</b>　第二块谁写的？这边也有人回家啊。</p>
+<p class="stage">[康尼把两块牌子拆下来。让看了看位置，又看了看他。]</p>
+<p class=""><b>让</b>　你把两块一换，不还一样吗？</p>
+<p class=""><b>康尼</b>　我知道。我想请你写上地名。别笑，我怕把家乡的字写错。</p>
+<p class="stage">[让蹲在门口，一笔一画地写。康尼在下面补了一只尾巴长在头顶的鸡。]</p>
+<p class=""><b>艾尔文</b>　每次通行，两边各报一次人数。过路簿放在两张桌子之间。谁愿意先走？</p>
+<p class="stage">[萨莎挎上菜篮，穿过窄门。等了片刻，空手从另一头钻回来。]</p>
+<p class=""><b>利威尔</b>　第一天就把东西弄丢了？</p>
+<p class=""><b>萨莎</b>　给他们送过去了。我回来买鸡蛋。</p>
+<p class=""><b>利威尔</b>　那怎么不一块儿带过去？</p>
+<p class=""><b>萨莎</b>　因为我想试试看，走过去以后，能不能马上回来。</p>
+<p class="stage">[队伍后面有人把行李暂时搁下，也来回走了一趟。利威尔取出第二本簿子。]</p>
+<p class=""><b>利威尔</b>　就知道一本不够。</p>
+<p class="stage">[开春。艾尔文和韩吉回墙内负责驿站接应。利威尔留下带第一季轮值，六名新兵在两边轮休。]</p>
+<p class=""><b>续玩 · 让</b>　今天轮到康尼写“从哪儿来”。你看，这一整列，他填的全是“家里”。</p>
+<p class="stage">[大闸落锁，小道定期开门。若补建耽误冬船，威利把春季船期钉到公告栏。若种粮已经磨掉，次年有补种委托。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="sE03" data-title="E03　最后的远征"><div class="entry"><h3><a href="#sE03">E03</a> 最后的远征</h3><select aria-label="审核 E03"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[从 06-04 有联络的夜行队进入。七人出门。让提灯，康尼牵马，萨莎在最前面。门外的雾一点点遮住队伍。]</p>
+<p class=""><b>康尼</b>　要是我娘问，我就说我在这儿学会了钉马掌！</p>
+<p class=""><b>让</b>　你学会的是修鞋！</p>
+<p class=""><b>康尼</b>　那我回去先别给马试！</p>
+<p class="stage">[笑声越过山坳。第一座桥，一块白布升起。另一侧的骑手沿山脊赶回来，把一张折成四方的纸塞进铜槽。农场主摊开，七枚手印，最后一枚沾着面粉。]</p>
+<p class=""><b>萨莎的附言</b></p>
+<blockquote> 四位车夫都到第二座桥了。我们三个要继续护送他们去北坡的家。等我找到家里人，会跟他们说，有个地方，一小块地能养活整张饭桌。<br><br> 我没偷面粉。按手印前，我们刚学会烤一种圆饼。</blockquote><p class=""><b>艾尔文</b>　两边各点一遍。山外七。山内呢？</p>
+<p class=""><b>三笠</b>　我们六个。罗宾，农场主。八个。</p>
+<p class="stage">[八人同时松开扳杆。大闸锁死，侧道封住。上方传来铁索断开的巨响。山泉沿着一条新河床涌向无人居住的低地。]</p>
+<p class="stage">[天亮。让忘了带走的值班簿摊在仓库里。最后一格写着“今天起，给留下的人放假”。]</p>
+<p class=""><b>利威尔</b>　字写得这么大。这小子是怕我装没看见。</p>
+<p class="stage">[他拿起笔，在下面签了名。]</p>
+<p class=""><b>续玩 · 艾伦</b>　今天有事吗？没事的话，教我烤那种圆饼。信上画了样子。萨莎画的有我脸这么大。</p>
+<p class="stage">[七人安全通过北坡，归期未知。六位留下的伙伴暂居山谷。夜间急落闸毁掉索道，驿站长期关闭。粮棚若未建成，六人轮班在酒吧帮工换种。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="sE04" data-title="E04　无人归来"><div class="entry"><h3><a href="#sE04">E04</a> 无人归来</h3><select aria-label="审核 E04"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[从 06-04 未设联络、再次确认后进入。七人沿北坡出发。萨莎把最后一截白布绕在后队的车把上，隔雾也能看见。]</p>
+<p class=""><b>让</b>　送到这儿就行。别追着灯跑，山口的石头松了。</p>
+<p class="stage">[农场主站在第一座桥的岔路前。灯晃了两下。过了一会儿，林子里又亮起一点光。]</p>
+<p class=""><b>艾伦</b>　是他们吗？</p>
+<p class=""><b>三笠</b>　风把树吹开了。那是星星。</p>
+<p class="stage">[水漫过最高一道刻痕。艾尔文亲手拉下扳杆。闸门落地。侧道封闭。索绳在山石间绷断，断头弹进深水。]</p>
+<p class="stage">[三天后。食堂。格斯将写着七个空格的纸条放在桌上。]</p>
+<p class=""><b>格斯</b>　我来问一句。今天的饭，按几个人做？</p>
+<p class=""><b>农场主的选择</b></p>
+<p class="pick"><b>「照旧。多的送去镇上。」</b></p>
+<p class=""><b>格斯</b>　好。把带盖子的桶给我。</p>
+<p class="pick"><b>「先按在场的人做。」</b></p>
+<p class=""><b>格斯</b>　好。剩下的粮食我单独收着，记在他们那一页。</p>
+<p class="stage">[利威尔把写了一半的报告退回去。]</p>
+<p class=""><b>利威尔</b>　最后一行重写。你亲眼看见谁死了？</p>
+<p class=""><b>艾尔文</b>　没有。</p>
+<p class=""><b>利威尔</b>　那就写最后一次见到他们的地方。</p>
+<p class="stage">[开春。北坡没有消息。康尼留在农场的第二封信还是一张地址，背面那只鸡只有一边翅膀。]</p>
+<p class=""><b>续玩 · 阿尔敏</b>　地图借我放在这儿吧。我想把最后看见灯的地方画准。你记得当时，我们站在哪棵树下吗？</p>
+<p class="stage">[七人失去联系，生死未明。其余六人留在山谷。没有葬礼或死亡判定。玩家可以给失踪者保留餐位，此后上桌的碗数随决定变化。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="sE05" data-title="E05　海的彼岸"><div class="entry"><h3><a href="#sE05">E05</a> 海的彼岸</h3><select aria-label="审核 E05"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[从 06-05 登船进入。三笠把一个装满煮鸡蛋的布包交给阿尔敏。艾伦递来一只新水壶。]</p>
+<p class=""><b>艾伦</b>　我在船上待了五分钟就下来了。别告诉让。</p>
+<p class=""><b>让</b>　你吐在我鞋旁边了。</p>
+<p class=""><b>三笠</b>　船靠岸记得吃东西。两个人分着吃。这里有十二个。</p>
+<p class=""><b>阿尔敏</b>　你们明天就回墙内？</p>
+<p class=""><b>三笠</b>　嗯。这里有小道，就轮到我们再来。没有的话……那张地图，你得替我收好。</p>
+<p class="stage">[航程以三个片段呈现，故事里玛妮代管三天。回到农场时只过一晚，作物、动物与节日不会被跳过。]</p>
+<p class=""><b>第一夜 · 甲板</b></p>
+<p class=""><b>阿尔敏</b>　小时候我跟艾伦讲过很多我没见过的东西。要是他说我讲得不对，我就翻书给他看。今天才知道，书里少写了一件最要紧的事。</p>
+<p class=""><b>农场主</b>　什么？</p>
+<p class=""><b>阿尔敏</b>　晕船会让人后悔吃了六个鸡蛋。</p>
+<p class=""><b>第二日 · 南港面包房</b></p>
+<p class="stage">[一位袖子上沾满面粉的人把半张照片放在柜台上。照片拼拢，露出缺失的墙角。守铃人把衣袖卷到手肘，背对镜头，后腰系着一个有两只把手的木盒。]</p>
+<p class=""><b>面包师</b>　我妈教我认他。她说，她过门时哭得太厉害，那个守铃的就从木盒里拿了一块面团，捏成了她的脸。</p>
+<p class=""><b>农场主</b>　你知道他叫什么吗？</p>
+<p class=""><b>面包师</b>　大家叫他师傅。他在那儿以前，这家店就是他的。你们找来的这一天，我盼了很久。</p>
+<p class="stage">[面包师递出一截宽三指的木柄。柄上十二个圆孔，第十三个才钻到一半。]</p>
+<p class=""><b>若铜碗留在农场主手里</b></p>
+<p class="stage">[木柄扣住碗耳，一分不差。面包师转过碗，照旧舀起一满碗面粉，倒到案上。]</p>
+<p class=""><b>若铜碗已送回门外</b></p>
+<p class="stage">[农场主拿出照着碗耳剪下的纸样。木柄严丝合缝。面包师把它轻轻放回围裙口袋。]</p>
+<p class=""><b>面包师</b>　那就让碗留在他伸手能拿到的地方。</p>
+<p class=""><b>第三日 · 回程</b></p>
+<p class="stage">[阿尔敏坐在船尾，膝上摆着十二封装进同一只铁盒的回信。]</p>
+<p class=""><b>阿尔敏</b>　这一趟，我本来只想帮你找一个人。现在多了十二个地方想去。</p>
+<p class=""><b>续玩 · 威利</b>　春天头班船的票，给你留两张？上回那个小伙子，这次得让他少带点鸡蛋。</p>
+<p class="stage">[两人回到山谷。其余八名伙伴已返回墙内。小道畅通时可轮访，封闭时阿尔敏暂住农场附近。十二封旧信保存在农舍，南港成为下一部可延展的地点。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="sE06" data-title="E06　没有巨人的春天"><div class="entry"><h3><a href="#sE06">E06</a> 没有巨人的春天</h3><select aria-label="审核 E06"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[从 06-05 种下两包麦种进入。早春。北山两侧的坡地各翻出半垄新土。石闸落死，小门旁挂着两边共同签过的值班表。]</p>
+<p class=""><b>韩吉</b>　观察记录，开春第六天。北坡无足迹。空屋门外的碗，今天倒扣着。</p>
+<p class=""><b>艾伦</b>　你每天都要说一遍？</p>
+<p class=""><b>韩吉</b>　嗯。以后我老得看不清字，说不定要你来念。</p>
+<p class="stage">[艾伦伸手要过笔，添了一行。]</p>
+<p class=""><b>艾伦</b>　“第七天早晨，北坡也没有。”今天这份算我的。</p>
+<p class="stage">[小道边，三笠和罗宾把一张桌子往外抬。桌腿卡在最窄的地方。]</p>
+<p class=""><b>三笠</b>　得拆一条腿。</p>
+<p class=""><b>罗宾</b>　停。上次你说这话，还没等我答应，那条腿就已经在你手上了。</p>
+<p class="stage">[康尼从另一头卸下两颗螺丝。桌面平稳落在草地上。众人把各家带来的食物摆开。]</p>
+<p class=""><b>让</b>　两边一共多少人？</p>
+<p class=""><b>萨莎</b>　你先别数。我才拿了一个。</p>
+<p class=""><b>让</b>　我问人！</p>
+<p class="stage">[萨莎看着手里的面包，郑重地把它放回原处。康尼偷偷把面包撕成两半，一半塞回她手里。]</p>
+<p class="stage">[阿尔敏走到农场主身边，带来一小张卷边的纸。]</p>
+<p class=""><b>阿尔敏</b>　爷爷说那个人也有一份地。我量过了。哪边都够种一点东西。你想在第十三个位置放什么？</p>
+<p class="pick"><b>「放一只干净的空碗。」</b></p>
+<p class="stage">[三笠拿来一只新碗。她用布擦过碗沿，搁在长凳中央。过了一会儿，一位赶了很远路的老妇人问这里有没有人坐。]</p>
+<p class=""><b>农场主</b>　给你留的。</p>
+<p class="pick"><b>「把种子放在这里，让来的人拿。」</b></p>
+<p class="stage">[第一个经过的小孩只取了一粒。萨莎蹲下来，跟他商量再拿几颗。]</p>
+<p class=""><b>萨莎</b>　有几粒会被鸟吃掉。鸟也得有一份。你看，分起来可麻烦了。</p>
+<p class="stage">[远景。饭桌上吵吵嚷嚷。忽然响起两短一长。艾伦站起，三笠的手摸向腰间。]</p>
+<p class="stage">[声音是从厨房传来的。格斯正拿汤勺敲门框。]</p>
+<p class=""><b>格斯</b>　还有谁没吃？</p>
+<p class="stage">[人群安静一秒。几个人把手举了起来。萨莎两只手都举得很高。]</p>
+<p class=""><b>利威尔</b>　放下一只。你是一个人。</p>
+<p class="stage">[艾尔文往旁边挪了半个身位。农场主终于坐下。]</p>
+<p class=""><b>续玩 · 阿尔敏</b>　我刚去了趟北坡。今天也没见到巨人。你下午有空吗？教我认一下麦苗和杂草吧。我好像拔错了三棵。</p>
+<p class="stage">[九人按值班表来往。农场和驿站各有半垄麦。这个春天，山谷一侧没有巨人出现。门外那只巨人的去向与守铃人的身份仍未知。]</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<h2 id="g8">片尾　农场的第二把椅子</h2><article id="s07-01" data-title="07-01　春天的第一个晴日"><div class="entry"><h3><a href="#s07-01">07-01</a> 春天的第一个晴日</h3><select aria-label="审核 07-01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="stage">[各结局主要场面结束后，回到玩家可自由行动的一个晴日。农场主在门廊找到一张沾了锯末的短笺。]</p>
+<blockquote> 你爷爷从我这儿订了两把椅子。第一把交货了。第二把他说要自己做，结果把椅背的木料拿去修了水车。<br><br> 我找到了他的图纸。照着做出来，有点歪。你要是不喜欢就拿来，我重做。<br><br> —— 罗宾</blockquote><p class="stage">[第一把椅子旁空了一格。农场主把新椅子放上去，试坐。椅子发出一声很长的吱呀。]</p>
+<p class="pick"><b>「拿去请罗宾修修。」</b></p>
+<p class=""><b>罗宾</b>　我就说他把一条腿画短了。来，扶稳。</p>
+<p class="stage">[第二次坐下去，四脚稳稳着地。]</p>
+<p class="pick"><b>「就这样。」</b></p>
+<p class="stage">[农场主把一张折了四次的旧种子袋垫在椅脚下。风吹动门廊的铃铛。]</p>
+<p class="stage">[镜头回到农场。一天才刚开始。]</p>
+<p class=""><b>第一部完。</b></p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<h2 id="g9">审核附页　分支与人物去向</h2><article id="sA01" data-title="A01　六条通读路线"><div class="entry"><h3><a href="#sA01">A01</a> 六条通读路线</h3><select aria-label="审核 A01"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="">下表只列会改变结局的选择。通读时可先走 E02，再对照 E04 与 E06。名字后的“留谷”表示本部片尾时的位置，允许通行的路线仍可在后续轮换。</p>
+<div class="scroll"><table><tr><td> 结局 </td><td> 决定点与必要条件 </td><td> 山路 </td><td> 九名伙伴在片尾的去向 </td></tr><tr><td> E01 平凡的幸福 </td><td> 06-03 等天明，06-05 收绳 </td><td> 封闭 </td><td> 九人自愿返回墙内，农场主与新居民留谷 </td></tr><tr><td> E02 墙外的自由 </td><td> 等天明，保留人行小道，允许现场补建 </td><td> 小道开放 </td><td> 艾尔文、韩吉回驿站，利威尔留谷带班，六人轮休 </td></tr><tr><td> E03 最后的远征 </td><td> 今夜走，已设北坡联络 </td><td> 封闭 </td><td> 让、康尼、萨莎带四人过桥，有回执。其余六人留谷 </td></tr><tr><td> E04 无人归来 </td><td> 今夜走，无联络且再次确认风险 </td><td> 封闭 </td><td> 同一队七人失联，未判定死亡。其余六人留谷 </td></tr><tr><td> E05 海的彼岸 </td><td> 等天明，按时搭冬船 </td><td> 已修小道则开放，否则封闭 </td><td> 阿尔敏与农场主出航后回谷，另八人回墙内 </td></tr><tr><td> E06 没有巨人的春天 </td><td> 开渠前已合建两项、共同值守、送出木片，再选春宴 </td><td> 小道开放 </td><td> 九人按班次往来，两个聚落共同种麦 </td></tr></table></div><details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="sA02" data-title="A02　前文选择在哪里兑现"><div class="entry"><h3><a href="#sA02">A02</a> 前文选择在哪里兑现</h3><select aria-label="审核 A02"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><div class="scroll"><table><tr><td> 前场 </td><td> 后场 </td><td> 核对事项 </td></tr><tr><td> 试玩版第二封信 </td><td> 01-01、01-04 </td><td> 只替换带路人和扎营动作，不扣第二次粮 </td></tr><tr><td> 01-02 画地图 </td><td> 02-03、06-01、E01 </td><td> 两条路线都在面粉袋上画，初次看海时不说袜子旧事 </td></tr><tr><td> 02-02 保管人 </td><td> 05-02 </td><td> 格斯数木片，让核签名，四位赶车人都能吃上饭 </td></tr><tr><td> 02-03 看海邀请 </td><td> 06-01 </td><td> 这场相遇一生只演一次，晚赴约有独立对白 </td></tr><tr><td> 03-02、03-03 </td><td> 03-04、04-02 </td><td> 两条寻人路线都救回三人，两种脱困方法都拿回碗 </td></tr><tr><td> 04-03 公布范围 </td><td> 05-04、05-05、06-03 </td><td> 公开利于补建，限制利于联络，后期可补办 </td></tr><tr><td> 04-04 调查 </td><td> 06-02、E05、E06 </td><td> 未做可补，送碗后只携纸样，调查不证实巨人身份 </td></tr><tr><td> 05-03、05-04 </td><td> 06-03 至 06-05 </td><td> 工程互斥仅在第一车木料，留下补建时间。未建棚时不消耗玩家背包种子 </td></tr><tr><td> 05-05 桥头白布 </td><td> 06-04 </td><td> 确认出发前仍能补办，失联路线必须明确选择 </td></tr><tr><td> 05-06 旁渠与索车 </td><td> 06-05、E01、E03、E04、E05 </td><td> 夜行失去索道，天亮才有最后一班索车。急闸时同时封住两条路 </td></tr><tr><td> 06-02 第十三声 </td><td> E06、07-01 </td><td> 是否补敲只改变当场动作，春宴要求的是送出回信 </td></tr><tr><td> E01 至 E06 </td><td> 07-01 </td><td> 通关后不强制离开农场，缺席人物不会回镇触发片尾 </td></tr></table></div><details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+<article id="sA03" data-title="A03　请优先审这五处"><div class="entry"><h3><a href="#sA03">A03</a> 请优先审这五处</h3><select aria-label="审核 A03"><option>未审</option><option>通过</option><option>修改</option><option>讨论</option></select></div><p class="">1. <b>01-02 世界观</b>　山路把两个世界折在一起，山谷的海不等于墙外世界的同一片海。是否接受这种平行故事的前提？<br>2. <b>04-02 爷爷的往事</b>　一次错误清点，十七年的补救。哪一处让你最信服，哪一处还需要证据？<br>3. <b>05-06 艾伦的决定</b>　他提出以巨人之力撑闸，最终跟农场主挖渠。这个转变是否符合你心里的艾伦？<br>4. <b>06-04 夜行队</b>　失联会长期影响三位角色。是否保留这条经二次确认才会进入的路线？<br>5. <b>E06 守铃人的去向</b>　保留巨人身份的疑问，只给出春天平安的结果。你是否希望第一部就给出确定答案？</p>
+<p class="">批注建议写明场号、要保留或改动的原句、修改理由。可把不影响剧情的错字单独列出。</p>
+<details><summary>写审核意见</summary><textarea rows="4" placeholder="记录想改的句子、理由或替代写法"></textarea></details></article>
+</div></main>
+<script>
+const $=s=>document.querySelector(s), all=[...document.querySelectorAll('article')],key='btw-bowl-v1-review';
+let db={}; try { db=JSON.parse(localStorage.getItem(key)||'{}') }catch{}
+const jump=$('#jump');
+function refresh(){
+ let n=0,f=0;
+ all.forEach(row=>{
+  const sel=row.querySelector('select'),area=row.querySelector('textarea');
+  const s=sel.value, t=area.value;
+  db[row.id]={s,t};if(s!=='未审') n++;
+  const flag=s==='修改'||s==='讨论';if(flag)f++;sel.classList.toggle('flag',flag);
+  row.querySelector('summary').textContent=t?'已写批注 · 查看或编辑':'写审核意见';
+ });
+ $('progress').value=n;$('#info').textContent='已审 '+n+' / '+all.length+'　修改或讨论 '+f;
+ try{localStorage.setItem(key,JSON.stringify(db))}catch{$('#save').textContent='当前浏览器无法暂存，请在关闭页面前导出批注。'}
+}
+all.forEach(row=>{
+ let data=db[row.id];jump.add(new Option(row.dataset.title,row.id));
+ if(data){row.querySelector('select').value=data.s;row.querySelector('textarea').value=data.t}
+ row.oninput=refresh;row.onchange=refresh;
+}); refresh();
+jump.onchange=()=>{if(jump.value)location.hash=jump.value};
+$('#export').onclick=()=>{
+ let result=['# 第一部《第十三只碗》审核意见', $('#info').textContent];
+ for(const row of all){let {s,t}=db[row.id];if(s!=='未审'||t.trim())result.push('## '+row.dataset.title+'　〔'+s+'〕',t.trim());}
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([result.join('\n\n')],{type:'text/markdown;charset=utf-8'}));
+ link.download='第十三只碗-审核意见.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+};
+const links=[...document.querySelectorAll('nav a')];
+function highlight(){let i=links.filter(l=>document.getElementById(l.hash.slice(1)).getBoundingClientRect().top<100).length-1;links.forEach((l,k)=>l.classList.toggle('now',k===Math.max(i,0)))}
+window.onscroll=highlight;highlight();
+</script></html>

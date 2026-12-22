@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北山营地 · 春日全景对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14251f;color:#f8f1db;font:16px/1.7 "Microsoft YaHei",sans-serif}
+main{width:min(1140px,94%);margin:24px auto 60px}
+header,.tools,.legend{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:16px}
+h1{margin:0;font-size:clamp(23px,3.4vw,34px);letter-spacing:.06em}
+small,summary,a{color:#efca82}
+small{letter-spacing:.14em}
+button{border:1px solid #637768;color:inherit;background:#233b32;padding:9px 16px;font:inherit;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{color:#203327;background:#f4d494;border-color:#f4d494}
+button:hover{border-color:white}
+.map{position:relative;overflow:hidden;aspect-ratio:3/2;outline:1px solid #657667}
+img,svg{position:absolute;top:0;left:0;width:100%;display:block}
+#old{image-rendering:pixelated}
+[hidden]{display:none!important}
+.legend{margin:10px 0;font-size:14px;color:#dde7d5}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+p{margin:.6em 0}
+article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;margin:20px 0}
+section{border-top:1px solid #52685a;color:#dce5d3}
+h2{color:#ffeac2;font-size:18px;margin:14px 0 4px}
+summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c2d3c8}
+</style>
+<main>
+<header>
+<div><small>墙外的星露谷　/　S08a　美术审阅</small><h1>北山营地 · 春日全景</h1></div>
+<div class="tools">
+<button id="newBtn" aria-pressed="true">第二稿</button>
+<button id="firstBtn" aria-pressed="false">第一稿</button>
+<button id="oldBtn" aria-pressed="false">现有营地</button>
+<button id="planBtn" aria-pressed="false">叠加走位</button>
+</div>
+</header>
+<div class="map">
+<img id="art" src="北山营地-春日全景-02.png" alt="春季营地第二稿，篝火下移至餐桌与公告栏之间">
+<img id="first" src="北山营地-春日全景-01.png" alt="第一稿，篝火靠近访客路线" hidden>
+<img id="old" src="../../content/Base/assets/terrain.png" alt="v0.1 营地原始地表图，右下为木箱" hidden>
+<svg id="plan" viewBox="0 0 36 24" hidden role="img" aria-label="访客东西走位，玩家从南侧进入，沿篝火东边通行，向右可达拟建公告栏">
+<defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 1V0H1" fill="none" stroke="#15221e" stroke-width=".042" opacity=".6"/></pattern></defs>
+<path d="M0 0H36V24H0Z" fill="url(#grid)"/>
+<g stroke="#451f21" stroke-width=".055" fill="#531c2d" fill-opacity=".53">
+<path d="M7 7h10v4H7z M20 7h9v4h-9z M11 15h6v3h-6z M17 14h3v2h-3z"/>
+<path id="boxes" d="M22 16h4v3h-4z"/>
+</g>
+<path id="board" d="M22 15h4v3h-4z" fill="#ffc34c" fill-opacity=".35" stroke="#fff0a9" stroke-width=".1"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path id="road" d="M18.5 22.5V18.5H20.5V13.5H18.5 M20.5 18.5H23.5"/>
+<path id="walk" d="M14.5 12.5H22.5"/>
+<use href="#road" stroke="#25312b" stroke-width=".25"/><use href="#road" stroke="#fff8de" stroke-width=".13"/>
+<use href="#walk" stroke="#163437" stroke-width=".28"/><use href="#walk" stroke="#75f3e4" stroke-width=".15"/>
+</g>
+<g stroke="#213323" stroke-width=".08">
+<circle fill="#fff8de" cx="18.5" cy="18.5" r=".26"/>
+<circle id="read" fill="#ffcb4a" cx="23.5" cy="18.5" r=".31"/>
+<g fill="#75f3e4"><circle cx="14.5" cy="12.5" r=".25"/><circle cx="18.5" cy="12.5" r=".25"/><circle cx="22.5" cy="12.5" r=".25"/></g>
+</g>
+</svg>
+</div>
+<div class="legend" id="legend" hidden>
+<span><i style="background:#fff8de"></i>玩家路线示例</span>
+<span><i style="background:#75f3e4"></i>阿榆走位</span>
+<span><i style="background:#a44b58"></i>主要障碍占地</span>
+<span id="key"><i style="background:#ffcb4a"></i>公告栏与阅读位置</span>
+</div>
+<p id="caption" aria-live="polite">春日方案是静态美术稿。切换到现有营地可对照木箱的位置，叠加走位可查看计划中的格子。</p>
+<article>
+<section><h2>从红旗进营</h2>沿用 36 × 24 格地图，左上角从 (0, 0) 起算。南侧三格出口和 (18, 18) 落脚点不变。短旗指路，左侧汤碗呼应《山路上的热汤》，右侧红蜡封标出新委托。</section>
+<section><h2>腾出一排阅读区</h2>旧木箱挡住了公告栏前的地面。把箱子移进帐篷两侧已有的阻挡区，公告栏按 4 × 3 格试排，占 x22–25、y15–17。放开 y18 这一排后，玩家可站在 (23, 18) 向北读告示。</section>
+<section><h2>留出访客路线</h2>阿榆沿 y12 在 x14、18、22 间活动。第一稿的火尖遮住中间站位。第二稿压低了火焰。拆图时将火圈对齐 y14–15，留出东侧绕行的空间。</section>
+</article>
+<p>下一步拆图时，先按原碰撞范围校准帐篷、餐桌和火圈，再单独制作木箱与公告栏。图中树木、花色及光影仅作春季参考。查看全尺寸方案　<a href="北山营地-春日全景-02.png">第二稿</a> · <a href="北山营地-春日全景-01.png">第一稿</a></p>
+<details><summary>绘制参考与完整提示词</summary>
+<p>内置图像生成工具 · 参照 <a href="../../content/Base/assets/terrain.png">v0.1 营地图集</a>。现有营地视图仅显示地图使用的前 24 行图块。</p>
+<pre>Use case: stylized-concept. Landscape 3:2 full-bleed pixel-art environment design for an original rural mountain expedition camp in spring, one seamless map, no interface, no text or border. Image 1 is the current rough blockout, use its map layout and the exact overhead framing as the spatial reference. Repaint it into a beautifully art-directed, richly handcrafted, cozy 16-bit farming RPG location. Orthographic overhead with front faces visible, everything aligned to a straight horizontal/vertical tile grid, no isometric rotation, no horizon. Imagine a 36 by 24 tile map with 16 pixel tiles. The art must really look like chunky low-resolution hand-placed pixel clusters, visible hard pixel steps and near-black plum-brown pixel outlines on the interactables, flat 3-5 tones per material. No blur, no painting strokes, no 3D or smooth lighting.
+Preserve the reference layout and scale: dense mixed evergreen and round leafy woodland framing the top and sides. A rough split-rail north fence and two sections of south fence with ONE centered wide path leading off the bottom edge. Fine patches of luminous spring meadow grass, a few buttercups, white daisies and weathered boulders at the margins. Warm honey dirt path with sparse flat pebbles and irregular grassy edges, a large simple calm walkable courtyard, bright morning sun from upper left, compact cool shadows. The camp is modest and practical, a bit lived-in, not a town.
+Exactly two warmly lit cream and sunbaked ochre triangular ridge tents across top half at 36% and 66% horizontal centers, their feet around 43% down. Dark open entrances facing toward the viewer, canvas seams, pegged guy ropes, each with a small plain red pennant. Group the little wooden supply crates and a rolled blanket ONLY at the outer flanks of the tents. Wide uninterrupted empty left-to-right walking lane across the middle (50% down) in front of both tents.
+One modest orange campfire in a little gray stone ring slightly below center at (51%,60%). Leave ample dirt space to walk around the fire on both sides. At lower left (37%,68%) a rustic plank trestle dining table with two light soup bowls and a blue enamel kettle. IMPORTANT: replace the reference's lower RIGHT pile of boxes with ONE distinctive freestanding wooden quest noticeboard at (65%,68%), just to the right of the entry path across from the table. Front-facing two cedar posts, sloping dark shingle cap, three pinned ivory papers with one red wax seal, clear silhouette, no legible letters. This is the most important new object. Keep the entrance path below the fire clear to the bottom; one tiny red arrow trail marker at right edge of path where it crosses the south fence. Calm mood, readable silhouettes and negative space. No people, animals, logos, lettering, UI, floating symbols, guides, inset views or labels.</pre>
+<p>第二稿以第一稿为参考，调整篝火的位置和高度。</p>
+<pre>Use case: precise-object-edit. Image 1 is the edit target, a full-frame 1536 by 1024 pixel-art environment concept. Please change ONLY the little fire pit. IMPORTANT: relocate the fire pit straight DOWN towards the foreground by one full stone-ring height (about 65 pixels), so the ring of stones is horizontally level with the two soup bowls on the wooden table. Its horizontal center stays at x=786. Its new center should be near (786,650), its bottom around y=678. Make it a smaller, lower cooking fire, just a handful of short bright red and golden flames curling over glowing embers. Highest tip of this flame is LOWER than the top ridge of the notice board roof (tip around y=595). Refill the old location with unbroken sandy ground matching the surrounding empty space, so there is a wide clear sandy east-west lane in front of both tents. There is only ONE fire ring. Preserve all other pixels as closely as possible. Keep both tents, the pot, the table, the board, the fence, the path and all the trees at their original positions and sizes. Match the existing saturated spring colors and crisp chunky stepped 16-bit pixel-art style exactly. Same canvas aspect 3:2 and exact same framing. No people, no lettering, no UI or annotations.</pre>
+</details>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const captions = {
+  art: '第二稿 · 静态美术方案。篝火下移，帐篷前的横向通道保持开阔。叠加走位可查看拟定占地。',
+  first: '第一稿 · 叠加走位后，火焰与阿榆的上午站位重叠。',
+  old: 'v0.1 地表图。右下木箱占据 x22–25、y16–18，公告栏预定的阅读位置目前无法通行。'
+};
+function version(id) {
+  const old = id === 'old';
+  for (const key of Object.keys(captions)) {
+    get(key).hidden = key !== id;
+    get(key === 'art' ? 'newBtn' : key+'Btn').setAttribute('aria-pressed',key === id);
+  }
+  for (const id of ['board','read','key']) get(id).toggleAttribute('hidden',old);
+  get('boxes').toggleAttribute('hidden',!old);
+  get('road').setAttribute('d','M18.5 22.5V18.5H20.5V13.5H18.5'+(old?'':' M20.5 18.5H23.5'));
+  get('caption').textContent = captions[id];
+}
+get('oldBtn').onclick=()=>version('old');
+get('firstBtn').onclick=()=>version('first');
+get('newBtn').onclick=()=>version('art');
+get('planBtn').onclick=()=>{
+  const active=get('plan').hasAttribute('hidden');
+  for(const id of ['plan','legend']) get(id).toggleAttribute('hidden',!active);
+  get('planBtn').setAttribute('aria-pressed',active);
+};
+version('art');
+</script>
+</html>

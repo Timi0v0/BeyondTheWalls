@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北山营地 · 像素素材</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff2d5;background:#132720;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{width:min(1152px,96%);margin:28px auto 60px}
+header,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+h1,h2{margin:0} h1{font-size:clamp(24px,4vw,34px);letter-spacing:2px}
+h2{margin-top:24px;font-size:21px}
+small,a{color:#ffcf85} a{text-underline-offset:4px}
+button{font:inherit;cursor:pointer;background:#234334;border:1px solid #56856b;border-radius:6px;color:#fff2d5;padding:7px 14px}
+button[aria-pressed=true]{color:#1c3027;background:#ffd187;border-color:#ffd187}
+button:hover{border-color:#fff}
+canvas,img{image-rendering:pixelated;display:block}
+canvas{width:100%;margin:12px 0;outline:1px solid #607761}
+p{margin:8px 0 14px;color:#d5e2cf}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(332px,100%),1fr));gap:16px}
+article{padding:12px 14px;background:#1e362d;border-radius:7px}
+article a{display:block;text-decoration:none}
+article a:hover{text-decoration:underline}
+article span{font-size:13px;color:#becbb7;float:right}
+figure{margin:8px 0 0;display:grid;place-items:center;height:170px;background:repeating-conic-gradient(#334a40 0% 25%,#2c423a 0% 50%) 0 0/16px 16px}
+img{max-width:100%;height:auto}
+footer{margin-top:22px}
+</style>
+<main>
+<header>
+  <div><small>墙外的星露谷　/　S08a　春季素材</small><h1>北山营地 · 像素拼装</h1></div>
+  <nav aria-label="预览开关">
+    <button id="post" aria-pressed="true">张贴委托</button>
+    <button id="flame" aria-pressed="true">篝火动画</button>
+    <button id="grid" aria-pressed="false">显示网格</button>
+  </nav>
+</header>
+<canvas width="576" height="384" aria-label="独立像素素材拼装的春日营地"></canvas>
+<p id="note" role="status">正在读取本地素材…</p>
+<h2>原始图集</h2>
+<p>点名称可打开 PNG。尺寸为单格像素数，帧序从左往右、从上往下。透明区域用棋盘格表示。</p>
+<div id="list"></div>
+<footer><a href="北山营地-布局审阅.html">对照概念稿与 v0.1 营地</a></footer>
+</main>
+<script>
+const specs = [
+  ['Buildings/Tent','帐篷',128,80,1],
+  ['Decorations/Pennant','红旗',32,32,1],
+  ['Decorations/Crate','补给箱',32,32,1],
+  ['Decorations/Bedrolls','卷毯 · 红 / 蓝',32,16,2],
+  ['Decorations/Table','餐桌与热汤',96,48,1],
+  ['Decorations/NoticeBoard','公告栏 · 空 / 有委托',64,48,2],
+  ['Decorations/Campfire','篝火',48,32,4],
+  ['Decorations/Sign','入口木牌',16,32,1],
+  ['Decorations/Fence','围栏',32,32,1],
+  ['Decorations/FenceEnd','末端立柱',16,32,1],
+  ['Tilesheets/Trees','松树 / 阔叶树 / 花树',64,80,3],
+  ['Tilesheets/Boulder','苔石',48,32,1],
+  ['Tilesheets/Meadow','草丛 / 白花 / 黄花',16,16,3],
+  ['Tilesheets/Ground','泥地 / 草地',16,16,16],
+  ['Tilesheets/Edges','草地与泥地交界',16,16,16]
+];
+const get = id => document.getElementById(id);
+const ctx = document.querySelector('canvas').getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const data = {};
+const active = id => get(id).getAttribute('aria-pressed')==='true';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduced) get('flame').setAttribute('aria-pressed','false');
+async function load([path,title,w,h,n]){
+  const key = path.split('/')[1];
+  const img = new Image();
+  img.alt=title;
+  img.src='../../content/Base/assets/'+path+'.png';
+  const card=document.createElement('article');
+  card.innerHTML='<span>'+w+' × '+h+(n===1?'':' · '+n+' 格')+'</span><a></a><figure></figure>';
+  const link=card.querySelector('a');
+  link.href=img.src;
+  link.textContent=title;
+  card.querySelector('figure').append(img);
+  get('list').append(card);
+  try { await img.decode(); } catch { throw new Error('无法加载 '+path+'.png'); }
+  if (img.naturalWidth%w || img.naturalHeight%h || img.naturalWidth*img.naturalHeight!==w*h*n)
+    throw new Error('图集尺寸不匹配：'+path);
+  data[key]={img,w,h,cols:img.naturalWidth/w};
+  img.width=img.naturalWidth*Math.max(1,Math.min(4, Math.floor(160/img.naturalHeight),Math.floor(320/img.naturalWidth)));
+}
+function draw(key,x,y,i=0){
+  const {img,w,h,cols}=data[key];
+  ctx.drawImage(img,i%cols*w,Math.floor(i/cols)*h,w,h,x,y,w,h);
+}
+// One bit per grassy corner, clockwise from the top left.
+function grass(x,y){
+  const clearing=((x-18)/14)**2+((y-12.5)/4.7)**2<1;
+  return !(clearing || (y>=13 && x>=17 && x<=20));
+}
+function assemble(){
+  let seed=1927;
+  function pick(n){
+    seed=seed*16807%2147483647;
+    return seed%n;
+  }
+  for(let y=0;y<24;y++) for(let x=0;x<36;x++){
+    const m=grass(x,y)+2*grass(x+1,y)+4*grass(x+1,y+1)+8*grass(x,y+1);
+    if(m===0 || m===15){
+      draw('Ground',x*16,y*16,(m===15?8:0)+Math.min(pick(8),pick(8)));
+      if(m===15 && !pick(6)) draw('Meadow',x*16,y*16,pick(3));
+    } else draw('Edges',x*16,y*16,m);
+  }
+  // Outer tree lines stop short of the three-tile southern exit.
+  for(let y=-60;y<=360;y+=37) for(let x=-48;x<576;x+=38){
+    if(y<=14 || x<=28 || x>=475 || (y>=300 && (x<=180 || x>=320))){
+      const type=pick(14);
+      const px=x+pick(12)-5, py=y+pick(14)-6;
+      draw('Trees',px,y===14 ? py-21 : py,type<8?0:type<13?1:2);
+    }
+  }
+  for(const [x,y] of [[88,87],[447,82],[99,260],[438,260]]) draw('Boulder',x,y);
+  for(const [x,y,t] of [[100,120,1],[112,117,2],[128,100,0],[423,98,1],[177,94,2],
+      [463,114,2],[142,263,1],[131,277,0],[410,281,2],[423,267,1],[218,281,0]])
+    draw('Meadow',x,y,t);
+  for(const [x,y,n] of [[88,51,12],[64,300,6],[328,300,6]]){
+    for(let i=0;i<n;i++) draw('Fence',x+i*32,y);
+    draw('FenceEnd',x+n*32,y);
+  }
+  for(const x of [144,320]){
+    draw('Tent',x,96);
+    draw('Pennant',x+42,71);
+  }
+  for(const [x,b] of [[110,0],[448,1]]){
+    draw('Crate',x,126);
+    draw('Crate',x-9,144);
+    draw('Bedrolls',x+9,160,b);
+  }
+  draw('Table',176,240);
+  draw('Sign',320,304);
+}
+let frame=0;
+function render(){
+  draw('Campfire',272,224,frame);
+  draw('NoticeBoard',352,240,Number(active('post')));
+  if(active('grid')){
+    ctx.fillStyle='rgba(25,28,26,.25)';
+    for(let x=16;x<576;x+=16)ctx.fillRect(x,0,1,384);
+    for(let y=16;y<384;y+=16)ctx.fillRect(0,y,576,1);
+  }
+}
+async function start(){
+  await Promise.all(specs.map(load));
+  assemble();
+  const base=document.createElement('canvas');
+  base.width=576;
+  base.height=384;
+  base.getContext('2d').drawImage(ctx.canvas,0,0);
+  function refresh(){
+    ctx.drawImage(base,0,0);
+    render();
+  }
+  for(const b of document.querySelectorAll('button')) b.onclick=()=>{
+    b.setAttribute('aria-pressed',String(!active(b.id)));
+    if(!active('flame'))frame=0;
+    refresh();
+  };
+  refresh();
+  setInterval(()=>{
+    if(active('flame')&&!document.hidden){
+      frame=(frame+1)%4;
+      refresh();
+    }
+  },160);
+  get('note').textContent='本地拼装预览 · '+specs.length+' 张 PNG · 36 × 24 格 · 每格 16 像素。游戏仍使用 v0.1 地图。';
+}
+start().catch(e=>get('note').textContent=e.message);
+</script>
+</html>

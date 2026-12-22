@@ -2,6 +2,14 @@
 
 《星露谷物语》单人中文剧情扩展。v0.1 是北山营地的技术试玩版，包含一张地图、一位原创测试访客和一份补给委托。正式角色、远征、战斗与多人模式留在后续版本。
 
+**第一部《第十三只碗》审核稿**　[离线审阅与批注](Design/剧本/第一部-第十三只碗-审阅.html) · [完整剧本 Markdown](Design/剧本/第一部-第十三只碗-完整剧本.md)
+
+**角色美术**　[第一部九人造型与表情草图](Design/角色美术/第一部-九人造型审阅.md) · [首组两版对照](Design/角色美术/首组三人-造型审阅-02.md) · [九人外形与审核标准](Design/原著角色选角.md#角色外形与审核标准)
+
+**营地美术**　[独立像素素材与动画预览](Design/营地美术/北山营地-像素素材.html) · [春日全景与现有地图对照](Design/营地美术/北山营地-布局审阅.html) · [查看春日全景第二稿](Design/营地美术/北山营地-春日全景-02.png)
+
+第一部为待审文字稿，包含六章、六个结局和共通片尾。当前安装包中的故事见 [v0.1《山路上的热汤》](Design/剧本/v0.1-山路上的热汤.md)。另见 [原著角色选角](Design/原著角色选角.md) 与 [第一部开发路线](Design/实现路线.md)。
+
 ## 安装与试玩
 
 本版在 Windows、《星露谷物语》1.6.15、SMAPI 4.2.1 上测试。基础内容包由 SMAPI 核心直接读取，无需 Content Patcher。
@@ -29,7 +37,17 @@
 
 在 [requests.json](content/Base/requests.json) 末尾添加唯一且固定的 `Id`、物品的 `ItemId` 和正整数 `Quantity`。在 [中文文本](content/Base/i18n/default.json) 中添加同一编号的 `offer`、`need`、`confirm`、`letter`、`thanks` 五项。可参考 [土豆测试委托](tests/fixtures/second.json)。按配置顺序推进，上一封回信送达后开放下一份。已有编号用于存档和信件，发布后请保持不变。
 
-地图和像素资源已包含在仓库中。只有重新生成美术资源时才需要 Python、Pillow 和 `python tools/art.py`。重新生成会覆盖 `content/Base/assets` 中的对应文件。
+## 营地美术
+
+在本地浏览器中打开[像素素材预览](Design/营地美术/北山营地-像素素材.html)，可以开关网格、张贴委托和播放篝火动画。页面直接读取项目中的 PNG，移动时请保留相对目录。游戏仍使用 v0.1 的地图和贴图。
+
+美术资源已随项目提供。制作或核对素材时使用 Python 3 和 Pillow，生成命令会覆盖对应输出。
+
+| 命令 | 范围 |
+| --- | --- |
+| `python tools/camp_art.py --check` | 只读核对 15 张独立图集的尺寸、颜色模式和逐像素内容 |
+| `python tools/camp_art.py` | 生成 [Buildings](content/Base/assets/Buildings)、[Decorations](content/Base/assets/Decorations) 和 [Tilesheets](content/Base/assets/Tilesheets) 中的春季素材 |
+| `python tools/art.py` | 仅用于重建 v0.1 根目录的 camp.tmx、terrain.png、sign.png、visitor.png 和 portrait.png |
 
 ## 进度与兼容范围
 
