@@ -10,6 +10,9 @@ from camp_art import ASSETS
 
 W, H, TILE = 36, 24, 16
 BOARD = (22, 15, 4, 3)
+WEST_BOARD = (12, 15, 4, 3)
+TABLE = (11, 15, 6, 3)
+KITCHEN = (21, 14, 6, 4)
 MAP = ASSETS / "camp.tmx"
 
 
@@ -35,7 +38,9 @@ def build():
     ET.SubElement(props, "property", name="Outdoors", value="T")
     ET.SubElement(props, "property", name="Warp",
                   value=" ".join(f"{x} 22 Mountain 18 29" for x in range(17, 20)))
-    ET.SubElement(props, "property", name="BTWBoard", value=" ".join(map(str, BOARD)))
+    for key, bounds in (("Board",BOARD), ("WestBoard",WEST_BOARD), ("Table",TABLE),
+                        ("Kitchen",KITCHEN), ("Guest",(25,12)), ("WestGuest",(11,12))):
+        ET.SubElement(props, "property", name="BTW"+key, value=" ".join(map(str, bounds)))
 
     sheets = {}
     gid = 1
@@ -122,7 +127,7 @@ def build():
         put("Crate", x, 7)
         put("Crate", x+1 if x == 6 else x, 9)
         put("Bedrolls", x, 10, variant, (2,1))
-    put("Table", 11, 15, layer=buildings)
+    put("Table", *TABLE[:2], layer=buildings)
     put("Campfire", 17, 14, size=(3,2), layer=buildings)
     put("NoticeBoard", *BOARD[:2], size=BOARD[2:], layer=buildings)
     put("Sign", 20, 19, layer=front)

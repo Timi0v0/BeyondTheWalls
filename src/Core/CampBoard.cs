@@ -44,8 +44,9 @@ public sealed partial class ModEntry
         var next = AllGuests().Where(g => calendar!.Date(g) is int day
                 && (day > Today || day == Today && Game1.timeOfDay < g.End))
             .OrderBy(g => calendar!.Date(g)).FirstOrDefault();
-        return next == null ? T("board.resident")
-            : $"{NameOf(next)}　{DateLabel(calendar!.Date(next)!.Value)}　{Hours(next)}　{T("board.where")}";
+        if (next == null) return T("board.resident");
+        int day = calendar!.Date(next)!.Value;
+        return $"{NameOf(next)}　{DateLabel(day)}　{Hours(next)}　{GuestPlace(day)}";
     }
 
     private void RemoveGuest()
@@ -69,7 +70,7 @@ public sealed partial class ModEntry
         if (present == guest) return;
         RemoveGuest();
         var path = pack.ModContent.GetInternalAssetName($"assets/{guest.Sprite}.png").BaseName;
-        guestNpc = new NPC(new AnimatedSprite(path, 0, 16, 32), new Vector2(25,12)*64,
+        guestNpc = new NPC(new AnimatedSprite(path, 0, 16, 32), GuestTile.ToVector2()*64,
             2, "Timi0v0_BTW_Guest_" + guest.Id) {
             displayName = NameOf(guest), AllowDynamicAppearance = false, farmerPassesThrough = true,
             currentLocation = Game1.currentLocation
@@ -91,6 +92,7 @@ public sealed partial class ModEntry
     {
         if (tab == BoardTab.Trips) return ExpeditionPage();
         if (tab == BoardTab.Stories) return StoryPage();
+        if (tab == BoardTab.Construction) return ConstructionPage();
         bool visiting = tab == BoardTab.Guests;
         var rows = visiting ? guests.Select(GuestRow).ToArray() : jobs.Select(JobRow).ToArray();
         var footer = !state!.CampEstablished ? "board.meet" : visiting ? "board.rules" : "board.resident";
@@ -132,7 +134,7 @@ public sealed partial class ModEntry
         bool book = state!.CampEstablished && booked == null && day != null;
         bool cancel = booked > Today;
         return new BoardRow(Texture(guest.Sprite), new Rectangle(0,0,16,32), NameOf(guest), detail,
-            Hours(guest)+"　"+T("board.where"), T("board."+status),
+            Hours(guest)+"　"+GuestPlace(day ?? Today), T("board."+status),
             book ? T("board.book") : cancel ? T("board.cancel") : null,
             book ? () => visits.Book(guest,Today) : cancel ? () => visits.Cancel(guest,Today) : null);
     }

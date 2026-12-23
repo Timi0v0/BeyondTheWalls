@@ -63,16 +63,21 @@ int width = (int)map.Attribute("width")!, height = (int)map.Attribute("height")!
 var layers = map.Elements("layer").ToDictionary(l => (string)l.Attribute("name")!,
     l => l.Element("data")!.Value.Split(',').Select(int.Parse).ToArray());
 Check(layers.Values.All(a => a.Length == width*height), "layer size");
-var reachable = new HashSet<(int,int)>();
-var todo = new Queue<(int,int)>();
-todo.Enqueue((18,18));
-while (todo.TryDequeue(out var p))
+HashSet<(int,int)> Walkable(int[] tiles)
 {
-    var (x,y) = p;
-    if (x < 0 || x >= width || y < 0 || y >= height) throw new Exception("map edge open");
-    if (layers["Buildings"][y*width+x] != 0 || !reachable.Add(p) || y == 22) continue;
-    foreach (var q in new[] {(x-1,y),(x+1,y),(x,y-1),(x,y+1)}) todo.Enqueue(q);
+    var found = new HashSet<(int,int)>();
+    var todo = new Queue<(int,int)>();
+    todo.Enqueue((18,18));
+    while (todo.TryDequeue(out var p))
+    {
+        var (x,y) = p;
+        if (x < 0 || x >= width || y < 0 || y >= height) throw new Exception("map edge open");
+        if (tiles[y*width+x] != 0 || !found.Add(p) || y == 22) continue;
+        foreach (var q in new[] {(x-1,y),(x+1,y),(x,y-1),(x,y+1)}) todo.Enqueue(q);
+    }
+    return found;
 }
+var reachable = Walkable(layers["Buildings"]);
 Check(Enumerable.Range(14,9).All(x => reachable.Contains((x,12))), "all visitor positions reachable");
 Check(Enumerable.Range(17,3).All(x => reachable.Contains((x,22))), "all exits reachable");
 Check(!reachable.Contains((18,14)) && !reachable.Contains((13,9)), "fire and tent blocked");
@@ -262,4 +267,54 @@ Check(!saga.Collect(story,27,_=>true) && !saga.HasBasket(story,28) && saga.Colle
     "one basket gift per spring");
 saga.Version++;
 Check(!saga.Collect(story,224,_=>true),"future extension save untouched");
+
+var plan = JsonSerializer.Deserialize<KitchenPlan>(File.ReadAllText(root+"kitchen.json"))!;
+plan.Validate(shipped);
+state = JsonSerializer.Deserialize<Progress>("""{"Version":1,"CampEstablished":true,"Requests":{"first-harvest":2}}""")!;
+stock = new() { new(0,"(O)388",40,0), new(1,"(O)390",20,0) };
+removed.Clear();
+bool Give(string id, int count) => state.Donate(plan,111,new Cargo(id,count),stock,(i,n)=>removed.Add((i,n)));
+Check(!Give("(O)388",1) && removed.Count==0 && !state.KitchenReady(111),"legacy farm locked pending letter");
+state.Reconcile(a,true);
+state.Accept(shipped[1],shipped);
+Check(!Give("(O)388",0) && !Give("(O)388",31) && !Give("(O)403",1) && removed.Count==0, "reject invalid pledge");
+Check(Give("(O)388",12) && !Give("(O)388",19) && removed.SequenceEqual(new[]{(0,12)}),"partial donations capped");
+state = Reload();
+Check(state.KitchenDonations["(O)388"]==12 && state.KitchenOpens==null, "save partial progress");
+stock[1]=new Stock(1,"(O)390",10,0);
+Check(!Give("(O)390",20) && removed.Count==1,"inventory changed before confirmation");
+stock[1]=new Stock(1,"(O)390",20,0);
+Check(Give("(O)390",20) && Give("(O)388",18) && !Give("(O)388",1)
+    && state.KitchenOpens==112 && !state.KitchenReady(111),"schedule once for next morning");
+Check(state.Serve(plan,111,5,100)==0 && state.LastSoup==null,"closed during construction");
+state = Reload();
+Check(state.KitchenReady(112) && state.Status(shipped[1])==Stage.Accepted,"next year open, active quest preserved");
+Check(state.Serve(plan,112,100,100)==0 && state.LastSoup==null,"no waste at full stamina");
+Check(state.Serve(plan,112,93,100)==7 && Reload().Serve(plan,112,0,100)==0,"clamp and limit per day");
+Check(state.Serve(plan,113,5,100)==30 && !farmB.KitchenReady(113),"daily renewal and farm isolation");
+state.Version++;
+Check(state.Serve(plan,114,5,100)==0 && state.LastSoup==113,"future data is read only");
+
+int[] Layout(string key) => props["BTW"+key].Split(' ').Select(int.Parse).ToArray();
+int[] upgraded = layers["Buildings"].ToArray();
+void Place(string key, int block)
+{
+    var r=Layout(key);
+    for(int y=r[1];y<r[1]+r[3];y++)
+        for(int x=r[0];x<r[0]+r[2];x++) upgraded[y*width+x]=block;
+}
+Place("Table",0);
+Place("Kitchen",1);
+Place("WestBoard",1);
+var after = Walkable(upgraded);
+var west = Layout("WestBoard");
+var stove = Layout("Kitchen");
+var slot = Layout("WestGuest");
+Check(stove[2]==(int)sheets["Kitchen"].Attribute("columns")! && stove[2]*stove[3]==(int)sheets["Kitchen"].Attribute("tilecount")!,
+    "kitchen art fits footprint");
+Check(Enumerable.Range(17,3).All(x=>after.Contains((x,22))) && after.Contains((19,20)), "exits remain accessible");
+Check(Enumerable.Range(slot[0],15).All(x=>after.Contains((x,slot[1]))) && after.Contains((slot[0],slot[1]+1)),
+    "guest and courier access after upgrade");
+Check(new[]{west,stove}.All(r=>Enumerable.Range(r[0],r[2]).All(x=>after.Contains((x,r[1]+r[3]))))
+    && after.Contains((west[0]+west[2],west[1]+west[3]-1)),"board, basket and kitchen access");
 Console.WriteLine($"{checks} checks passed.");

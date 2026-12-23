@@ -122,6 +122,83 @@ def timber(p, x, y, w, h, vertical=False):
             p.box(WOOD[4],x+offset+1,y+2,3)
 
 
+def kitchen():
+    """Six by four tiles, facing south, with a striped awning and copper soup pot."""
+    p = Pixels(96, 64)
+    teal = ("#16363b", "#18514a", "#208473", "#4eb791", "#90d2a2")
+    ivory = ("#873f2e", "#cc753a", "#f1ac51", "#ffda84", "#fff1ba")
+    p.oval(SHADOW,48,59,46,4)
+    for x in (8,81):
+        timber(p,x,13,7,48,True)
+        p.box(STEEL[0],x,54,7,4)
+        p.box(STEEL[3],x+1,55,5,1)
+    # Slatted back wall, shelves of jars and bottles.
+    p.box(INK,15,20,66,29)
+    for x in range(15,81,6):
+        p.box(WOOD[1],x,21,5,23)
+        p.box("#572335",x,22,1,19)
+    for x,col in ((19,teal),(26,RED),(61,ivory),(68,teal),(74,RED)):
+        p.box(INK,x,32,6,9)
+        p.box(col[2],x+1,33,4,7)
+        p.box(col[4],x+1,34,1,4)
+        p.box(WOOD[4],x+1,31,4,2)
+        p.box(ivory[3],x+1,36,4,2)
+    timber(p,13,40,70,5)
+    for x in range(11,84,9):
+        timber(p,x,45,10,14,True)
+    timber(p,8,56,80,5)
+    timber(p,4,43,88,6)
+    for x in (10,82):
+        p.box(STEEL[0],x,45,2,2)
+        p.box(STEEL[4],x,45)
+    # Alternating canvas panels. Each scallop has its own shaded underside.
+    p.poly(INK,12,3,82,3,94,20,94,25,1,25,1,20)
+    for i in range(9):
+        colors = teal if i%2==0 else ivory
+        x,top = 3+i*10, 14+i*7.5
+        p.poly(colors[3],top,5,top+7.5,5,x+9,20,x,20)
+        p.line(colors[2],top,6,x,20)
+        p.line(colors[4],top+1,6,x+1,18)
+        p.oval(INK,x+4,23,5,5)
+        p.oval(colors[1],x+4,23,4,4)
+        p.oval(colors[2],x+4,22,4,4)
+        p.box(colors[3],x,21,9,2)
+        p.box(colors[4],x,19,9)
+    timber(p,11,2,74,4)
+    # Lanterns with tied tassels.
+    for x in (10,85):
+        p.line(INK,x,24,x,37)
+        p.box(RED[2],x-1,36,3,4)
+        for r,c in ((5,INK),(4,RED[1]),(3,RED[3])):
+            p.oval(c,x,31,r,r+1)
+        p.box(ivory[4],x-1,29,2,5)
+        p.box(WOOD[5],x-2,26,5)
+        p.box(WOOD[5],x-2,36,5)
+    # Kettle, handles, broth, steam and bowls on the counter.
+    for x in (33,62):
+        p.oval(INK,x,37,4,3)
+        p.oval(WOOD[4],x,37,2,1)
+    for r,c in ((14,INK),(13,RED[0]),(12,WOOD[2]),(10,WOOD[3])):
+        p.oval(c,47,37,r,8 if r==14 else 7)
+    p.box(WOOD[5],38,37,3,4)
+    p.box(WOOD[4],42,38,2,4)
+    for rx,ry,c in ((15,5,INK),(14,4,ivory[3]),(12,3,WOOD[1]),(11,2,RED[3])):
+        p.oval(c,47,33,rx,ry)
+    for x in (40,45,52):
+        p.box(teal[3],x,33,3)
+        p.box(ivory[4],x+1,32,2)
+    p.line(INK,54,33,60,23,62,23,56,33)
+    p.line(WOOD[4],55,32,61,23)
+    for x in (41,48):
+        p.line("#fff4cc",x,29,x-2,26,x+1,23,x,21)
+    for x in (21,73):
+        p.oval(INK,x,43,7,4)
+        p.oval(ivory[3],x,43,6,3)
+        p.oval(ivory[4],x,42,6,2)
+        p.oval(WOOD[2],x,42,4,1)
+    return p
+
+
 def crate():
     p = Pixels(32,32)
     p.oval(SHADOW,16,28,15,3)
@@ -464,6 +541,7 @@ def edge(mask):
 def assets():
     return {
         "Buildings/Tent": tent(),
+        "Buildings/Kitchen": kitchen(),
         "Decorations/Pennant": flag(),
         "Decorations/Crate": crate(),
         "Decorations/Bedrolls": sheet(blanket(False),blanket(True)),

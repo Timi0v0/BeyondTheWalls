@@ -8,9 +8,9 @@ namespace BeyondTheWalls;
 
 internal record BoardRow(Texture2D Icon, Rectangle Source, string Title, string Detail,
     string Hint, string Status, string? Button = null, Action? Activate = null,
-    string? Confirm = null);
+    string? Confirm = null, string? ConfirmButton = null);
 
-internal enum BoardTab { Jobs, Guests, Trips, Stories }
+internal enum BoardTab { Jobs, Guests, Trips, Construction, Stories }
 internal record BoardPage(string LeftLabel, string Left, string RightLabel, string Right,
     string Footer, BoardRow[] Rows);
 
@@ -42,7 +42,7 @@ internal sealed class BoardMenu : IClickableMenu
         this.read = read;
         this.marker = marker;
         this.date = date;
-        tabCount = stories ? 4 : 3;
+        tabCount = stories ? 5 : 4;
         page = read(tab);
         selected = Math.Max(current, 0);
         Layout();
@@ -231,7 +231,8 @@ internal sealed class BoardMenu : IClickableMenu
         Button(Tab(BoardTab.Jobs),text("board.jobs"),tab == BoardTab.Jobs);
         Button(Tab(BoardTab.Guests),text("board.guests"),tab == BoardTab.Guests);
         Button(Tab(BoardTab.Trips),text("board.trips"),tab == BoardTab.Trips);
-        if (tabCount > 3) Button(Tab(BoardTab.Stories),text("board.stories"),tab == BoardTab.Stories);
+        Button(Tab(BoardTab.Construction),text("board.construction"),tab == BoardTab.Construction);
+        if (tabCount > 4) Button(Tab(BoardTab.Stories),text("board.stories"),tab == BoardTab.Stories);
         void Heading(int x, string name, string value)
         {
             Label(name,new Rectangle(x+6,140,56,50),Bark);
@@ -270,7 +271,7 @@ internal sealed class BoardMenu : IClickableMenu
             Label(choice.Detail,new Rectangle(136,261,584,36),Ink,true);
             Label(choice.Hint,new Rectangle(136,304,584,36),Pine,true);
             Button(Cancel,text("trip.cancel"),!approve);
-            Button(Confirm,text("trip.depart"),approve);
+            Button(Confirm,choice.ConfirmButton ?? text("trip.depart"),approve);
         }
         drawMouse(b);
     }

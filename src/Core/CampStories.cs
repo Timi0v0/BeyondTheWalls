@@ -88,7 +88,7 @@ public sealed partial class ModEntry
     {
         var guest = s.Data.Appointment;
         return calendar!.Date(guest) is int day && (day > Today || Game1.timeOfDay < guest.End)
-            ? $"{DateLabel(day)}  {Hours(guest)}  {T("story.visit")}" : T("story.retry");
+            ? $"{DateLabel(day)}  {Hours(guest)}  {GuestPlace(day)}" : T("story.retry");
     }
 
     private BoardPage StoryPage() => new(T("board.today"),Schedule(Today),T("board.tomorrow"),Schedule(Today+1),
@@ -127,9 +127,10 @@ public sealed partial class ModEntry
     {
         if (!PlayingSolo || !s.Progress.Accept(s.Data,calendar!,Today)) return;
         var guest = s.Data.Appointment;
-        if (calendar!.On(Today) != null || calendar.Date(guest) > Today+1)
+        int day = calendar!.Date(guest)!.Value;
+        if (calendar.On(Today) != null || day > Today+1)
             StoryMail(s,"notice",s.Pack.Translation.Get("notice",new {
-                date = DateLabel(calendar.Date(guest)!.Value), hours = Hours(guest)
+                date = DateLabel(day), hours = Hours(guest), where = GuestPlace(day)
             }));
     }
 

@@ -1,0 +1,8 @@
+{
+  "Requires": "first-harvest",
+  "Materials": [
+    { "ItemId": "(O)388", "Quantity": 30 },
+    { "ItemId": "(O)390", "Quantity": 20 }
+  ],
+  "Energy": 30
+}
