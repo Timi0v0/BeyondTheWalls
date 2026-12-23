@@ -26,8 +26,11 @@ public sealed partial class ModEntry
             {
                 var data = owner.ReadJsonFile<StoryDefinition>("story.json") ?? throw new InvalidDataException("Missing story");
                 data.Validate(owner.Manifest.UniqueID);
-                foreach (string key in new[] { "title","visitor","intro","route","offer","confirm","sent","notice",
-                    "report","personal","question","letterChoice","basketChoice","letterEnd","basketEnd","followup" })
+                var keys = new[] { "title","visitor","intro","route","offer","confirm","sent","notice",
+                    "question","letterChoice","basketChoice","letterEnd","basketEnd" }.Concat(data.Letters());
+                if (data.OutsideRoute != null)
+                    keys = keys.Concat(new[] { "outside","outsideOffer","outsideConfirm","outsideSent","sealedOffer","escapeQuestion" });
+                foreach (string key in keys)
                     if (!owner.Translation.Get(key).HasValue()) throw new InvalidDataException("Missing story text: "+key);
                 var story = new Story(owner,data,new StoryProgress());
                 var saved = Helper.Data.ReadSaveData<StoryProgress>(story.Key);
@@ -71,13 +74,15 @@ public sealed partial class ModEntry
         foreach (var s in stories)
         {
             s.Progress.Resume(s.Data,calendar!,Today);
-            s.Progress.Advance(s.Data,Today,kind => StoryMail(s,kind));
+            s.Progress.Advance(s.Data,state!,Today,kind => StoryMail(s,kind));
+            if (s.Progress.Stage == StoryStage.Away) state!.Travel(Progress.Courier,s.Progress.Trip!.Due);
         }
     }
 
     private Story? AppointmentNow()
     {
-        if (calendar?.On(Today) is not Guest guest || !guest.Present(Game1.timeOfDay)) return null;
+        if (calendar?.On(Today) is not Guest guest || !calendar.Present(guest,Today)
+            || !guest.Present(Game1.timeOfDay)) return null;
         return stories.FirstOrDefault(s => s.Data.Appointment == guest && s.Progress.Stage == StoryStage.Preparing);
     }
 
@@ -88,28 +93,33 @@ public sealed partial class ModEntry
     {
         var guest = s.Data.Appointment;
         return calendar!.Date(guest) is int day && (day > Today || Game1.timeOfDay < guest.End)
-            ? $"{DateLabel(day)}  {Hours(guest)}  {GuestPlace(day)}" : T("story.retry");
+            ? $"{DateLabel(day)}  {Hours(guest)}  {(TownDesk ? T("world.townBoard") : GuestPlace(day))}" : T("story.retry");
     }
 
     private BoardPage StoryPage() => new(T("board.today"),Schedule(Today),T("board.tomorrow"),Schedule(Today+1),
-        T(stories.Any(s => s.Progress.Stage is StoryStage.Available or StoryStage.Preparing)
+        T(TownDesk ? "world.townRules" : stories.Any(s => s.Progress.Stage is StoryStage.Available or StoryStage.Preparing)
             ? "story.rules" : "story.records"),stories.Select(StoryRow).ToArray());
 
     private BoardRow StoryRow(Story s)
     {
         var p = s.Progress;
         var item = ItemRegistry.GetDataOrErrorItem(s.Data.Supplies[0].ItemId);
+        string route = p.UsedCrossing ? s.Text("outside")
+            : p.Trip == null && s.Data.CanGoOutside(state!) ? T("world.twoRoutes") : s.Text("route");
         BoardRow Row(string detail,string hint,string status,string? button=null,Action? action=null) =>
-            new(item.GetTexture(),item.GetSourceRect(),s.Text("title")+"　·　"+s.Text("route"),detail,hint,
+            new(item.GetTexture(),item.GetSourceRect(),s.Text("title")+"　·　"+route,detail,hint,
                 T(status),button == null ? null : T(button),action);
         switch (p.Stage)
         {
             case StoryStage.Available:
-                bool open = calendar!.NextFree(Today) != null;
+                bool open = calendar!.NextFree(Today,s.Data.Appointment) != null;
                 return Row(s.Text("intro"),StoryCosts(s),open ? "board.available" : "board.pending",
                     open ? "story.accept" : null,open ? () => AcceptStory(s) : null);
             case StoryStage.Preparing:
-                return Row(AppointmentLabel(s),StoryCosts(s),AppointmentNow() == s ? "story.here" : "story.reserved");
+                bool now = AppointmentNow() == s;
+                return Row(AppointmentLabel(s),StoryCosts(s),now ? "story.here" : "story.reserved",
+                    now && TownDesk ? "world.contact" : null,
+                    now && TownDesk ? () => { Game1.exitActiveMenu(); TalkStory(s); } : null);
             case StoryStage.Away:
                 return Row(DateLabel(p.Trip!.Due)+" "+T("trip.return"),T("story.mail"),"story.away");
             case StoryStage.AwaitingReply:
@@ -137,7 +147,8 @@ public sealed partial class ModEntry
     private void ReplyStory(Story s)
     {
         Game1.exitActiveMenu();
-        Game1.currentLocation.createQuestionDialogue(s.Text("question"),new[] {
+        Game1.currentLocation.createQuestionDialogue(s.Text(s.Progress.Trip?.Result == "evacuated"
+            ? "escapeQuestion" : "question"),new[] {
             new Response(s.Data.LetterChoice,s.Text("letterChoice")),
             new Response(s.Data.BasketChoice,s.Text("basketChoice")),
             new Response("Later",T("story.later"))
@@ -149,24 +160,32 @@ public sealed partial class ModEntry
 
     private void TalkStory(Story s)
     {
-        Game1.currentLocation.createQuestionDialogue(s.Text("offer"),new[] {
-            new Response("Story",s.Text("route")), new Response("Regular",T("story.regular")),
-            new Response("Later",T("story.later"))
-        },(_,answer) => pending = () => {
+        bool canCross = s.Data.CanGoOutside(state!);
+        var choices = new List<Response> { new("Story",s.Text("route")) };
+        if (canCross) choices.Add(new Response("Outside",s.Text("outside")));
+        if (!TownDesk) choices.Add(new Response("Regular",T("story.regular")));
+        choices.Add(new Response("Later",T("story.later")));
+        string offer = canCross ? "outsideOffer" : s.Data.OutsideRoute != null
+            && state!.Crossing == CrossingState.Sealed ? "sealedOffer" : "offer";
+        Game1.currentLocation.createQuestionDialogue(s.Text(offer),choices.ToArray(),(_,answer) => pending = () => {
             if (answer == "Regular") { Offer(); return; }
-            if (answer != "Story") return;
+            if (answer is not ("Story" or "Outside")) return;
+            bool outside = answer == "Outside";
+            if (outside && !s.Data.CanGoOutside(state!)) { TalkStory(s); return; }
             string cost = StoryCosts(s);
             if (s.Data.Supplies.Any(c => Inventory().Where(i => i.Id == c.ItemId).Sum(i => i.Count) < c.Quantity))
             {
                 Game1.drawObjectDialogue(T("story.short")+"^"+cost);
                 return;
             }
-            Ask(s.Text("confirm")+"^"+cost,"story.depart","story.later",yes => {
+            Ask(s.Text(outside ? "outsideConfirm" : "confirm")+"^"+cost,"story.depart","story.later",yes => {
                 if (!yes || !PlayingSolo) return;
-                if (s.Progress.Depart(s.Data,calendar!,Today,Game1.timeOfDay,Inventory(),RemoveStock))
+                if (outside && !s.Data.CanGoOutside(state!)) { TalkStory(s); return; }
+                if (s.Progress.Depart(s.Data,calendar!,Today,Game1.timeOfDay,Inventory(),RemoveStock,outside))
                 {
+                    RemoveCourier();
                     Game1.playSound("Ship");
-                    Game1.drawObjectDialogue(s.Text("sent"));
+                    Game1.drawObjectDialogue(s.Text(outside ? "outsideSent" : "sent"));
                 }
                 else Game1.drawObjectDialogue(T("story.short"));
             });

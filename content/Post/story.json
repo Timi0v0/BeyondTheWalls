@@ -1,5 +1,6 @@
 {
   "Route": "post.town",
+  "OutsideRoute": "post.station",
   "Nights": 1,
   "Appointment": { "Id": "post.yu", "Start": 900, "End": 1700 },
   "Supplies": [

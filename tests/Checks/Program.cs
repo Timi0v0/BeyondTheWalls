@@ -243,21 +243,21 @@ Check(calendar.On(14)==null,"finished appointment removed on departure");
 saga = Restore();
 Check(!DepartStory(14,1000) && saga.Trip is {RouteId:"post.town",Due:15} && removed.Count==2,"reload departure");
 letters.Clear();
-saga.Advance(story,14,letters.Add);
+saga.Advance(story,state,14,letters.Add);
 Check(letters.Count==0,"no early mail");
 saga = Restore();
-saga.Advance(story,25,letters.Add);
+saga.Advance(story,state,25,letters.Add);
 saga = Restore();
-saga.Advance(story,26,letters.Add);
+saga.Advance(story,state,26,letters.Add);
 Check(saga.Stage==StoryStage.AwaitingReply && letters.SequenceEqual(new[]{"report","personal"}),"overdue story delivers once");
 Check(!saga.Decide(story,"forward",26,false) && !saga.Decide(story,"Later",26,true),"unread or postponed reply");
 var alternative = Restore();
 Check(saga.Decide(story,"forward",113,true) && !saga.Decide(story,"share",113,true), "lock reply once");
-saga.Advance(story,200,letters.Add);
+saga.Advance(story,state,200,letters.Add);
 Check(letters.Count==2 && !saga.HasBasket(story,113),"spring based on decision day");
-saga.Advance(story,224,letters.Add);
+saga.Advance(story,state,224,letters.Add);
 saga = Restore();
-saga.Advance(story,340,letters.Add);
+saga.Advance(story,state,340,letters.Add);
 Check(letters.SequenceEqual(new[]{"report","personal","followup"}),"one followup after reload");
 saga = alternative;
 Check(saga.Decide(story,"share",26,true) && !saga.Collect(story,26,_=>false) && saga.GiftYear==null,"full bag can retry");
@@ -317,4 +317,98 @@ Check(Enumerable.Range(slot[0],15).All(x=>after.Contains((x,slot[1]))) && after.
     "guest and courier access after upgrade");
 Check(new[]{west,stove}.All(r=>Enumerable.Range(r[0],r[2]).All(x=>after.Contains((x,r[1]+r[3]))))
     && after.Contains((west[0]+west[2],west[1]+west[3]-1)),"board, basket and kitchen access");
+Check(story.Letters().All(storyText.ContainsKey) && new[] { "outside","outsideOffer","outsideConfirm",
+    "outsideSent","sealedOffer","escapeQuestion" }.All(storyText.ContainsKey), "outside route translations");
+state = JsonSerializer.Deserialize<Progress>("""{"Version":1,"CampEstablished":true}""")!;
+Check(state.Crossing==CrossingState.Unknown && state.AwayUntil.Count==0 && !state.CanOpen(routes)
+    && !state.Repair(1) && !story.CanGoOutside(state),"old saves start unknown");
+state.Expeditions[stream.Id] = new Expedition { Settled=1 };
+state.Expeditions[ridge.Id] = new Expedition { Due=3 };
+Check(!state.OpenCrossing(routes),"only a returned ridge survey qualifies");
+state.Expeditions[ridge.Id].Settled = 3;
+Check(state.OpenCrossing(routes) && !state.OpenCrossing(routes) && story.CanGoOutside(state),
+    "opening requires the survey and is idempotent");
+var openFarm = JsonSerializer.Serialize(state);
+calendar = new VisitCalendar(state,enrolled,d=>d==112);
+Check(calendar.Book(firstGuest,109) && calendar.Book(secondGuest,109),"two visitors before works");
+Check(state.Repair(110) && !state.Repair(110) && state.ReopensOn==112 && state.ClosureDays.SetEquals(new[]{110}),
+    "repair across year");
+calendar.BeginDay(110);
+Check(calendar.On(110)==null && calendar.On(111)==secondGuest && calendar.On(113)==firstGuest,
+    "move only repairer, preserving booked day and festival");
+state = Reload();
+state.BeginWorldDay(111);
+Check(state.Crossing==CrossingState.Sealed && !state.Present(Progress.Repairer,111) && !state.OpenCrossing(routes),
+    "no early opening on reload");
+state.BeginWorldDay(112);
+Check(state.Crossing==CrossingState.Open && state.Present(Progress.Repairer,112) && state.ReopensOn==null,
+    "reopen on time");
+Check(state.Repair(113),"next inspection");
+state.SealCrossing(114);
+state.BeginWorldDay(130);
+Check(state.Crossing==CrossingState.Sealed && !state.OpenCrossing(routes) && state.ReopensOn==null,
+    "ending overrides pending reopening");
+Check(farmB.Crossing==CrossingState.Unknown && farmB.AwayUntil.Count==0,"world isolation");
+
+void PrepareJourney(bool closed=false)
+{
+    state = JsonSerializer.Deserialize<Progress>(openFarm)!;
+    if (closed) state.SealCrossing(19);
+    calendar = new VisitCalendar(state,enrolled,_=>false);
+    saga = new StoryProgress();
+    stock = new() { new(0,"(O)262",6,0), new(1,"(O)428",1,0) };
+    removed.Clear();
+    letters.Clear();
+    Check(saga.Accept(story,calendar,20),"story can start independently of crossing");
+}
+bool Dispatch(bool outside) => saga.Depart(story,calendar,21,1000,stock,(i,n)=>removed.Add((i,n)),outside);
+PrepareJourney();
+state.SealCrossing(21);
+Check(!Dispatch(true) && removed.Count==0 && saga.Stage==StoryStage.Preparing && calendar.On(21)==story.Appointment,
+    "closure at confirmation preserves supplies and visit");
+Check(Dispatch(false) && saga.Trip?.RouteId==story.Route && removed.Count==2,"explicit town fallback");
+saga.Advance(story,state,22,letters.Add);
+Check(letters.SequenceEqual(new[]{"report","personal"}),"town report survives closure");
+PrepareJourney();
+Check(Dispatch(true) && !state.Present(Progress.Courier,21) && !Dispatch(true) && removed.Count==2,
+    "one courier, one payment");
+Check(saga.Trip is { Due:22 } outsideTrip && outsideTrip.RouteId==story.OutsideRoute,"outside trip snapshot");
+saga.Advance(story,state,21,letters.Add);
+Check(letters.Count==0 && saga.Stage==StoryStage.Away,"no early report");
+state=Reload(); saga=Restore();
+state.BeginWorldDay(22);
+saga.Advance(story,state,22,letters.Add);
+Check(state.Present(Progress.Courier,22) && letters.SequenceEqual(new[]{"ledger","personal"}),
+    "safe outside return after reload");
+PrepareJourney();
+Check(Dispatch(true) && state.Repair(21),"closure does not wait for outside party");
+state=Reload(); saga=Restore();
+state.BeginWorldDay(30);
+saga.Advance(story,state,30,letters.Add);
+saga=Restore();
+saga.Advance(story,state,31,letters.Add);
+Check(state.Crossing==CrossingState.Open && saga.Trip?.Result=="evacuated"
+    && letters.SequenceEqual(new[]{"evacuated","personal"}),"disabled pack remembers closure even after reopening");
+PrepareJourney();
+Check(Dispatch(true),"outside until ending");
+state.SealCrossing(21);
+saga.Advance(story,state,22,letters.Add);
+Check(letters.SequenceEqual(new[]{"evacuated","personal"}) && saga.Decide(story,"share",23,true),
+    "permanent closure does not cancel personal letter");
+PrepareJourney();
+Check(Dispatch(true),"trip before a later closure");
+state.SealCrossing(23);
+saga.Advance(story,state,35,letters.Add);
+Check(letters.SequenceEqual(new[]{"ledger","personal"}),"late restore ignores closure after due date");
+PrepareJourney(true);
+Check(!Dispatch(true) && Dispatch(false),"late install town route");
+saga.Advance(story,state,22,letters.Add);
+Check(saga.Decide(story,"forward",22,true) && state.Crossing==CrossingState.Sealed && saga.Stage==StoryStage.Complete,
+    "finish after ending without reopening");
+PrepareJourney();
+state.Version++;
+state.SealCrossing(21);
+state.Travel(Progress.Courier,27);
+Check(!Dispatch(true) && !state.Repair(21) && removed.Count==0 && state.Crossing==CrossingState.Open
+    && state.AwayUntil.Count==0,"future farm refuses world and travel changes");
 Console.WriteLine($"{checks} checks passed.");

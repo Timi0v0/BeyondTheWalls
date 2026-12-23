@@ -81,7 +81,8 @@ public sealed partial class ModEntry : Mod
         Helper.ConsoleCommands.Add("btw_status", "Show saved camp and request progress.", (_, _) =>
             Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} writable={writable} story.camp_established={state.CampEstablished} "
                 + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")) + " " + TripSummary()
-                + " " + BuildSummary() + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}")), LogLevel.Info));
+                + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
+                + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}")), LogLevel.Info));
         Helper.ConsoleCommands.Add("btw_return", "Return from camp to the mountain.", (_, _) => {
             if (Context.IsWorldReady && Game1.currentLocation.Name == Camp && !Game1.eventUp) Return();
         });
@@ -106,7 +107,7 @@ public sealed partial class ModEntry : Mod
             e.Edit(asset => {
                 var mail = asset.AsDictionary<string, string>().Data;
                 foreach (var story in stories)
-                    foreach (string kind in new[] { "report", "personal", "followup" })
+                    foreach (string kind in story.Data.Letters())
                         mail[story.Letter(kind)] = story.Text(kind);
                 if (state?.LetterArchive != null)
                     foreach (var pair in state.LetterArchive) mail[pair.Key] = pair.Value;
@@ -130,7 +131,8 @@ public sealed partial class ModEntry : Mod
         {
             state = Helper.Data.ReadSaveData<Progress>(SaveKey) ?? new Progress();
             writable = state.CanWrite() && state.Requests != null && state.Visits != null
-                && state.Expeditions != null && state.LetterArchive != null && state.KitchenDonations != null;
+                && state.Expeditions != null && state.LetterArchive != null && state.KitchenDonations != null
+                && state.AwayUntil != null && state.ClosureDays != null && Enum.IsDefined(state.Crossing);
             if (writable)
             {
                 ReadStories();
@@ -150,6 +152,7 @@ public sealed partial class ModEntry : Mod
     {
         if (state == null && Context.IsMainPlayer && !Context.IsMultiplayer) Read();
         if (!PlayingSolo || state == null) return;
+        state.BeginWorldDay(Today);
         calendar!.BeginDay(Today);
         Game1.addMail(Welcome);
         bool Arrived(string id) => Game1.player.mailbox.Contains(id) || Game1.player.mailReceived.Contains(id);
@@ -163,6 +166,11 @@ public sealed partial class ModEntry : Mod
     {
         pending = null;
         RemoveGuest();
+        RemoveCourier();
+    }
+
+    private void RemoveCourier()
+    {
         if (visitor != null) visitor.currentLocation?.characters.Remove(visitor);
         visitor = null;
     }
@@ -175,17 +183,21 @@ public sealed partial class ModEntry : Mod
     {
         if (!e.IsLocalPlayer) return;
         RemoveVisitor();
+        if (PlayingSolo && TownDesk) Game1.showGlobalMessage(T("world.townEntry"));
         if (e.NewLocation.Name != Camp) return;
         if (!PlayingSolo) { pending = Return; return; }
         try
         {
             ApplyLayout(e.NewLocation);
-            var sprite = new AnimatedSprite(pack.ModContent.GetInternalAssetName("assets/visitor.png").BaseName, 0, 16, 32);
-            visitor = new NPC(sprite, new Vector2(TargetX(), 12) * 64, 2, "Timi0v0_BTW_Courier") {
-                AllowDynamicAppearance = false, Portrait = Texture("portrait"), displayName = T("name"), currentLocation = e.NewLocation,
-                farmerPassesThrough = true
-            };
-            e.NewLocation.characters.Add(visitor);
+            if (state!.Present(Progress.Courier,Today))
+            {
+                var sprite = new AnimatedSprite(pack.ModContent.GetInternalAssetName("assets/visitor.png").BaseName, 0, 16, 32);
+                visitor = new NPC(sprite, new Vector2(TargetX(), 12) * 64, 2, "Timi0v0_BTW_Courier") {
+                    AllowDynamicAppearance = false, Portrait = Texture("portrait"), displayName = T("name"), currentLocation = e.NewLocation,
+                    farmerPassesThrough = true
+                };
+                e.NewLocation.characters.Add(visitor);
+            }
             SyncGuest();
             Game1.showGlobalMessage(T("arrive"));
         }
@@ -288,7 +300,8 @@ public sealed partial class ModEntry : Mod
         if (e.Button == SButton.F8)
         {
             Helper.Input.Suppress(e.Button);
-            Game1.drawObjectDialogue(string.Join("^", new[] { Summary(), VisitSummary(), TripSummary(), BuildSummary() }
+            if (TownDesk) { OpenBoard(true); return; }
+            Game1.drawObjectDialogue(string.Join("^", new[] { Summary(), VisitSummary(), TripSummary(), BuildSummary(), WorldSummary() }
                 .Where(s => s.Length > 0)));
             return;
         }

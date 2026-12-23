@@ -4,6 +4,7 @@ public sealed class Guest
 {
     public string Id { get; set; } = "";
     public string Sprite { get; set; } = "";
+    public string? Actor { get; set; }
     public int Start { get; set; }
     public int End { get; set; }
     public bool Present(int time) => Start <= time && time < End;
@@ -37,19 +38,21 @@ public sealed class VisitCalendar
 
     public int? Date(Guest guest) => state.Visits.TryGetValue(guest.Id, out int day) ? day : null;
     public Guest? On(int day) => guests.FirstOrDefault(g => Date(g) == day);
+    internal Progress Farm => state;
+    public bool Present(Guest guest,int day) => state.Present(guest.Actor ?? guest.Id,day);
 
-    public int? NextFree(int today)
+    public int? NextFree(int today, Guest? guest = null)
     {
         // Stop even if a custom calendar marks every day as a festival.
         for (int day = today + 1; day <= today + 112; day++)
-            if (On(day) == null && !festival(day)) return day;
+            if (On(day) == null && !festival(day) && (guest == null || Present(guest,day))) return day;
         return null;
     }
 
     public bool Book(Guest guest, int today)
     {
         if (!state.CanWrite() || !state.CampEstablished || !guests.Contains(guest)
-            || Date(guest) >= today || NextFree(today) is not int day) return false;
+            || Date(guest) >= today || NextFree(today,guest) is not int day) return false;
         state.Visits[guest.Id] = day;
         return true;
     }
@@ -70,11 +73,12 @@ public sealed class VisitCalendar
             state.Visits.Remove(key);
         foreach (var guest in guests)
             if (Date(guest) < today) state.Visits.Remove(guest.Id);
-        // Recheck on load in case a festival was added after booking.
-        if (On(today) is Guest booked && festival(today))
+        // Honour unaffected reservations when someone travels or a festival is added.
+        foreach (var booked in guests.Where(g => Date(g) is int date &&
+            (!Present(g,date) || date == today && festival(date))).OrderBy(g => Date(g)).ToArray())
         {
             state.Visits.Remove(booked.Id);
-            if (NextFree(today) is int next) state.Visits[booked.Id] = next;
+            if (NextFree(today,booked) is int next) state.Visits[booked.Id] = next;
         }
     }
 }

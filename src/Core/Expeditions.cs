@@ -11,6 +11,7 @@ public sealed class Route
     public string Id { get; set; } = "";
     public string Requires { get; set; } = "";
     public int Nights { get; set; }
+    public bool OpensCrossing { get; set; }
     public Cargo[] Supplies { get; set; } = Array.Empty<Cargo>();
     public Cargo Reward { get; set; } = new("", 0);
     public string Letter => "Timi0v0.BTW.Survey." + Id;

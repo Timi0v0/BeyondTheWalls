@@ -44,9 +44,10 @@ public sealed partial class ModEntry
         var next = AllGuests().Where(g => calendar!.Date(g) is int day
                 && (day > Today || day == Today && Game1.timeOfDay < g.End))
             .OrderBy(g => calendar!.Date(g)).FirstOrDefault();
-        if (next == null) return T("board.resident");
+        if (next == null) return CourierSummary();
         int day = calendar!.Date(next)!.Value;
-        return $"{NameOf(next)}　{DateLabel(day)}　{Hours(next)}　{GuestPlace(day)}";
+        string booking = $"{NameOf(next)}　{DateLabel(day)}　{Hours(next)}　{GuestPlace(day)}";
+        return state!.Present(Progress.Courier,Today) ? booking : CourierSummary()+"^"+booking;
     }
 
     private void RemoveGuest()
@@ -58,7 +59,7 @@ public sealed partial class ModEntry
 
     private void SyncGuest()
     {
-        if (!PlayingSolo || visitor == null || Game1.currentLocation?.Name != Camp) return;
+        if (!PlayingSolo || Game1.currentLocation?.Name != Camp) return;
         var guest = calendar!.On(Today);
         // The resident courier attends story appointments herself.
         if (guest != null && stories.Any(s => s.Data.Appointment == guest))
@@ -66,7 +67,7 @@ public sealed partial class ModEntry
             RemoveGuest();
             return;
         }
-        if (guest == null || !guest.Present(Game1.timeOfDay)) { RemoveGuest(); return; }
+        if (guest == null || !calendar.Present(guest,Today) || !guest.Present(Game1.timeOfDay)) { RemoveGuest(); return; }
         if (present == guest) return;
         RemoveGuest();
         var path = pack.ModContent.GetInternalAssetName($"assets/{guest.Sprite}.png").BaseName;
@@ -79,12 +80,12 @@ public sealed partial class ModEntry
         present = guest;
     }
 
-    private void OpenBoard()
+    private void OpenBoard(bool town = false)
     {
         if (state == null || calendar == null) return;
         int current = Array.IndexOf(jobs, state.Next(jobs));
         Game1.activeClickableMenu = new BoardMenu(T, ReadBoard, Texture("Decorations/NoticeBoard"),
-            DateLabel(Today), current < 0 ? jobs.Length-1 : current, state.CampEstablished && stories.Count > 0);
+            DateLabel(Today), current < 0 ? jobs.Length-1 : current, state.CampEstablished && stories.Count > 0, town);
         Game1.playSound("bigSelect");
     }
 
@@ -93,10 +94,11 @@ public sealed partial class ModEntry
         if (tab == BoardTab.Trips) return ExpeditionPage();
         if (tab == BoardTab.Stories) return StoryPage();
         if (tab == BoardTab.Construction) return ConstructionPage();
+        if (tab == BoardTab.Crossing) return CrossingPage();
         bool visiting = tab == BoardTab.Guests;
         var rows = visiting ? guests.Select(GuestRow).ToArray() : jobs.Select(JobRow).ToArray();
-        var footer = !state!.CampEstablished ? "board.meet" : visiting ? "board.rules" : "board.resident";
-        return new BoardPage(T("board.today"), Schedule(Today), T("board.tomorrow"), Schedule(Today+1), T(footer), rows);
+        var footer = !state!.CampEstablished ? T("board.meet") : visiting ? T("board.rules") : CourierSummary();
+        return new BoardPage(T("board.today"), Schedule(Today), T("board.tomorrow"), Schedule(Today+1), footer, rows);
     }
 
     private BoardRow JobRow(Supply job)
@@ -115,6 +117,7 @@ public sealed partial class ModEntry
             Stage.Sent => "board.wait",
             Stage.Complete => "board.done",
             Stage.Available when state.Next(jobs) != job => "board.locked",
+            _ when !state.Present(Progress.Courier,Today) => "world.hold",
             _ => state.CampEstablished ? "board.deliver" : "board.meet"
         };
         var title = pack.Translation.Get(job.Id+".title");
@@ -127,12 +130,13 @@ public sealed partial class ModEntry
     {
         var visits = calendar!;
         int? booked = visits.Date(guest);
-        int? day = booked ?? visits.NextFree(Today);
+        int? day = booked ?? visits.NextFree(Today,guest);
         string detail = day is int date ? (booked == null ? T("board.next")+" " : "")+DateLabel(date) : T("board.full");
         string status = booked == null ? (day != null && state!.CampEstablished ? "free" : "pending") : booked != Today || Game1.timeOfDay < guest.Start
             ? "reserved" : guest.Present(Game1.timeOfDay) ? "here" : "left";
         bool book = state!.CampEstablished && booked == null && day != null;
         bool cancel = booked > Today;
+        if (!visits.Present(guest,Today)) status = "away";
         return new BoardRow(Texture(guest.Sprite), new Rectangle(0,0,16,32), NameOf(guest), detail,
             Hours(guest)+"　"+GuestPlace(day ?? Today), T("board."+status),
             book ? T("board.book") : cancel ? T("board.cancel") : null,

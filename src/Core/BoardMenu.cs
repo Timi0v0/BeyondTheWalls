@@ -10,7 +10,7 @@ internal record BoardRow(Texture2D Icon, Rectangle Source, string Title, string 
     string Hint, string Status, string? Button = null, Action? Activate = null,
     string? Confirm = null, string? ConfirmButton = null);
 
-internal enum BoardTab { Jobs, Guests, Trips, Construction, Stories }
+internal enum BoardTab { Jobs, Guests, Trips, Construction, Crossing, Stories }
 internal record BoardPage(string LeftLabel, string Left, string RightLabel, string Right,
     string Footer, BoardRow[] Rows);
 
@@ -24,7 +24,8 @@ internal sealed class BoardMenu : IClickableMenu
     private readonly string date;
     private BoardPage page;
     private BoardTab tab;
-    private readonly int tabCount;
+    private readonly BoardTab[] tabs;
+    private readonly string title;
     private BoardRow? confirming;
     private bool approve;
     private int selected;
@@ -36,15 +37,18 @@ internal sealed class BoardMenu : IClickableMenu
         Cream = new(255, 241, 194), Pine = new(36, 96, 74), Sage = new(72, 134, 94);
 
     public BoardMenu(Func<string,string> text, Func<BoardTab,BoardPage> read, Texture2D marker,
-        string date, int current, bool stories) : base(0, 0, W, H)
+        string date, int current, bool stories, bool town) : base(0, 0, W, H)
     {
         this.text = text;
         this.read = read;
         this.marker = marker;
         this.date = date;
-        tabCount = stories ? 5 : 4;
+        title = text(town ? "world.townBoard" : "board.title");
+        tabs = town ? new[] { BoardTab.Stories, BoardTab.Crossing }
+            : Enum.GetValues<BoardTab>().Where(t => stories || t != BoardTab.Stories).ToArray();
+        tab = tabs[0];
         page = read(tab);
-        selected = Math.Max(current, 0);
+        selected = town ? 0 : Math.Max(current, 0);
         Layout();
     }
 
@@ -61,7 +65,7 @@ internal sealed class BoardMenu : IClickableMenu
     private Point Local(int x, int y) => new((int)((x-xPositionOnScreen)/scale), (int)((y-yPositionOnScreen)/scale));
     private Rectangle Screen(Rectangle r) => new(xPositionOnScreen+(int)(scale*r.X),
         yPositionOnScreen+(int)(scale*r.Y), (int)Math.Ceiling(scale*r.Width), (int)Math.Ceiling(scale*r.Height));
-    private Rectangle Tab(BoardTab tab) => new(32 + 798/tabCount*(int)tab, 84, 798/tabCount-6, 48);
+    private Rectangle Tab(int index) => new(32 + 798/tabs.Length*index, 84, 798/tabs.Length-6, 48);
     private static Rectangle Card(int index) => new(32, 205+index%2*130, 792, 120);
     private static Rectangle ActionBox(int index) => new(664, Card(index).Y+58, 144, 48);
     private static readonly Rectangle Close = new(785, 22, 44, 44),
@@ -112,7 +116,7 @@ internal sealed class BoardMenu : IClickableMenu
     private void Navigate(int delta)
     {
         if (confirming != null) approve = delta > 0;
-        else Change((BoardTab)(((int)tab + delta + tabCount) % tabCount));
+        else Change(tabs[(Array.IndexOf(tabs,tab) + delta + tabs.Length) % tabs.Length]);
     }
 
     private void Back()
@@ -131,8 +135,8 @@ internal sealed class BoardMenu : IClickableMenu
             return;
         }
         if (Close.Contains(point)) { Back(); return; }
-        for (int i = 0; i < tabCount; i++)
-            if (Tab((BoardTab)i).Contains(point)) { Change((BoardTab)i); return; }
+        for (int i = 0; i < tabs.Length; i++)
+            if (Tab(i).Contains(point)) { Change(tabs[i]); return; }
         if (Previous.Contains(point) && First > 0) { Select(First-2); return; }
         if (Next.Contains(point) && First+2 < page.Rows.Length) { Select(First+2); return; }
         for (int i = First; i < Math.Min(page.Rows.Length, First+2); i++)
@@ -225,14 +229,11 @@ internal sealed class BoardMenu : IClickableMenu
                 Fill(new Rectangle(x+2,y+2,3,2),Cream);
             }
         b.Draw(marker,Screen(new Rectangle(37,24,60,45)),new Rectangle(64,0,64,48),Color.White);
-        Label(text("board.title"),new Rectangle(108,25,360,44),Cream,false,true);
+        Label(title,new Rectangle(108,25,360,44),Cream,false,true);
         Label(date,new Rectangle(510,25,254,44),Gold,true);
         Button(Close,"×");
-        Button(Tab(BoardTab.Jobs),text("board.jobs"),tab == BoardTab.Jobs);
-        Button(Tab(BoardTab.Guests),text("board.guests"),tab == BoardTab.Guests);
-        Button(Tab(BoardTab.Trips),text("board.trips"),tab == BoardTab.Trips);
-        Button(Tab(BoardTab.Construction),text("board.construction"),tab == BoardTab.Construction);
-        if (tabCount > 4) Button(Tab(BoardTab.Stories),text("board.stories"),tab == BoardTab.Stories);
+        for (int i = 0; i < tabs.Length; i++)
+            Button(Tab(i),text("board."+tabs[i].ToString().ToLowerInvariant()),tab == tabs[i]);
         void Heading(int x, string name, string value)
         {
             Label(name,new Rectangle(x+6,140,56,50),Bark);

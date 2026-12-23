@@ -11,6 +11,7 @@
   },
   {
     "Id": "ridge",
+    "OpensCrossing": true,
     "Requires": "first-harvest",
     "Nights": 2,
     "Supplies": [
