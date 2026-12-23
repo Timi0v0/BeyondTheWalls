@@ -1,3 +1,4 @@
 [
-  { "Id": "first-harvest", "ItemId": "(O)24", "Quantity": 3 }
+  { "Id": "first-harvest", "ItemId": "(O)24", "Quantity": 3 },
+  { "Id": "tent-pegs", "ItemId": "(O)388", "Quantity": 10 }
 ]

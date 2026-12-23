@@ -33,14 +33,14 @@ summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c2
 <div class="tools">
 <button id="newBtn" aria-pressed="true">第二稿</button>
 <button id="firstBtn" aria-pressed="false">第一稿</button>
-<button id="oldBtn" aria-pressed="false">现有营地</button>
+<button id="oldBtn" aria-pressed="false">v0.1 营地</button>
 <button id="planBtn" aria-pressed="false">叠加走位</button>
 </div>
 </header>
 <div class="map">
 <img id="art" src="北山营地-春日全景-02.png" alt="春季营地第二稿，篝火下移至餐桌与公告栏之间">
 <img id="first" src="北山营地-春日全景-01.png" alt="第一稿，篝火靠近访客路线" hidden>
-<img id="old" src="../../content/Base/assets/terrain.png" alt="v0.1 营地原始地表图，右下为木箱" hidden>
+<img id="old" src="北山营地-v0.1.png" alt="v0.1 营地原始地表图，右下为木箱" hidden>
 <svg id="plan" viewBox="0 0 36 24" hidden role="img" aria-label="访客东西走位，玩家从南侧进入，沿篝火东边通行，向右可达拟建公告栏">
 <defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 1V0H1" fill="none" stroke="#15221e" stroke-width=".042" opacity=".6"/></pattern></defs>
 <path d="M0 0H36V24H0Z" fill="url(#grid)"/>
@@ -68,7 +68,7 @@ summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c2
 <span><i style="background:#a44b58"></i>主要障碍占地</span>
 <span id="key"><i style="background:#ffcb4a"></i>公告栏与阅读位置</span>
 </div>
-<p id="caption" aria-live="polite">春日方案是静态美术稿。切换到现有营地可对照木箱的位置，叠加走位可查看计划中的格子。</p>
+<p id="caption" aria-live="polite">春日方案是静态美术稿。切换到v0.1 营地可对照木箱的位置，叠加走位可查看计划中的格子。</p>
 <article>
 <section><h2>从红旗进营</h2>沿用 36 × 24 格地图，左上角从 (0, 0) 起算。南侧三格出口和 (18, 18) 落脚点不变。短旗指路，左侧汤碗呼应《山路上的热汤》，右侧红蜡封标出新委托。</section>
 <section><h2>腾出一排阅读区</h2>旧木箱挡住了公告栏前的地面。把箱子移进帐篷两侧已有的阻挡区，公告栏按 4 × 3 格试排，占 x22–25、y15–17。放开 y18 这一排后，玩家可站在 (23, 18) 向北读告示。</section>
@@ -76,7 +76,7 @@ summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c2
 </article>
 <p>下一步拆图时，先按原碰撞范围校准帐篷、餐桌和火圈，再单独制作木箱与公告栏。图中树木、花色及光影仅作春季参考。查看全尺寸方案　<a href="北山营地-春日全景-02.png">第二稿</a> · <a href="北山营地-春日全景-01.png">第一稿</a></p>
 <details><summary>绘制参考与完整提示词</summary>
-<p>内置图像生成工具 · 参照 <a href="../../content/Base/assets/terrain.png">v0.1 营地图集</a>。现有营地视图仅显示地图使用的前 24 行图块。</p>
+<p>内置图像生成工具 · 参照 <a href="北山营地-v0.1.png">v0.1 营地图集</a>。v0.1 营地视图仅显示地图使用的前 24 行图块。</p>
 <pre>Use case: stylized-concept. Landscape 3:2 full-bleed pixel-art environment design for an original rural mountain expedition camp in spring, one seamless map, no interface, no text or border. Image 1 is the current rough blockout, use its map layout and the exact overhead framing as the spatial reference. Repaint it into a beautifully art-directed, richly handcrafted, cozy 16-bit farming RPG location. Orthographic overhead with front faces visible, everything aligned to a straight horizontal/vertical tile grid, no isometric rotation, no horizon. Imagine a 36 by 24 tile map with 16 pixel tiles. The art must really look like chunky low-resolution hand-placed pixel clusters, visible hard pixel steps and near-black plum-brown pixel outlines on the interactables, flat 3-5 tones per material. No blur, no painting strokes, no 3D or smooth lighting.
 Preserve the reference layout and scale: dense mixed evergreen and round leafy woodland framing the top and sides. A rough split-rail north fence and two sections of south fence with ONE centered wide path leading off the bottom edge. Fine patches of luminous spring meadow grass, a few buttercups, white daisies and weathered boulders at the margins. Warm honey dirt path with sparse flat pebbles and irregular grassy edges, a large simple calm walkable courtyard, bright morning sun from upper left, compact cool shadows. The camp is modest and practical, a bit lived-in, not a town.
 Exactly two warmly lit cream and sunbaked ochre triangular ridge tents across top half at 36% and 66% horizontal centers, their feet around 43% down. Dark open entrances facing toward the viewer, canvas seams, pegged guy ropes, each with a small plain red pennant. Group the little wooden supply crates and a rolled blanket ONLY at the outer flanks of the tents. Wide uninterrupted empty left-to-right walking lane across the middle (50% down) in front of both tents.

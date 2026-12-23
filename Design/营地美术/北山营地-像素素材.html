@@ -125,7 +125,7 @@ function assemble(){
   }
   for(const x of [144,320]){
     draw('Tent',x,96);
-    draw('Pennant',x+42,71);
+    draw('Pennant',x+32,64);
   }
   for(const [x,b] of [[110,0],[448,1]]){
     draw('Crate',x,126);
@@ -168,7 +168,7 @@ async function start(){
       refresh();
     }
   },160);
-  get('note').textContent='本地拼装预览 · '+specs.length+' 张 PNG · 36 × 24 格 · 每格 16 像素。游戏仍使用 v0.1 地图。';
+  get('note').textContent='本地拼装预览 · '+specs.length+' 张 PNG · 36 × 24 格 · 每格 16 像素。实际摆放和碰撞以游戏地图为准。';
 }
 start().catch(e=>get('note').textContent=e.message);
 </script>

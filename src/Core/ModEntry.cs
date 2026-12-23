@@ -5,10 +5,11 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.GameData.Locations;
 using StardewValley.Mods;
+using System.Xml.Linq;
 
 namespace BeyondTheWalls;
 
-public sealed class ModEntry : Mod
+public sealed partial class ModEntry : Mod
 {
     internal const string Camp = "Timi0v0_BTW_Camp";
     private const string Welcome = "Timi0v0.BTW.Trail";
@@ -20,6 +21,7 @@ public sealed class ModEntry : Mod
     private Progress? state;
     private NPC? visitor;
     private Texture2D sign = null!;
+    private Rectangle board;
     private Action? pending;
     private bool writable;
     private bool PlayingSolo => writable && Context.IsMainPlayer && !Context.IsMultiplayer;
@@ -35,20 +37,44 @@ public sealed class ModEntry : Mod
         pack = content;
         jobs = pack.ReadJsonFile<Supply[]>("requests.json") ?? Array.Empty<Supply>();
         Supply.Validate(jobs);
-        foreach (string file in new[] { "camp.tmx", "terrain.png", "visitor.png", "portrait.png", "sign.png" })
-            if (!pack.HasFile("assets/" + file))
-            {
-                Monitor.Log("Missing camp asset: " + file + ". Reinstall the base pack.", LogLevel.Error);
-                return;
-            }
+        routes = pack.ReadJsonFile<Route[]>("routes.json") ?? Array.Empty<Route>();
+        Route.Validate(routes, jobs);
+        guests = pack.ReadJsonFile<Guest[]>("guests.json") ?? Array.Empty<Guest>();
+        Guest.Validate(guests);
+        try
+        {
+            var map = XDocument.Load(Path.Combine(pack.DirectoryPath, "assets", "camp.tmx"));
+            var images = map.Descendants("tileset").Select(s => (string?)s.Element("image")?.Attribute("source"));
+            foreach (var file in images.Concat(guests.Select(g => g.Sprite+".png"))
+                .Concat(new[] { "visitor.png", "portrait.png", "sign.png" }))
+                if (string.IsNullOrEmpty(file) || !pack.HasFile("assets/" + file))
+                    throw new InvalidDataException($"Missing camp image: {file}");
+            var bounds = map.Root!.Element("properties")!.Elements("property")
+                .Single(p => (string?)p.Attribute("name") == "BTWBoard");
+            var values = ((string)bounds.Attribute("value")!).Split(' ').Select(int.Parse).ToArray();
+            board = new Rectangle(values[0], values[1], values[2], values[3]);
+        }
+        catch (Exception ex)
+        {
+            Monitor.Log($"Cannot load camp layout: {ex.Message}. Reinstall the base pack.", LogLevel.Error);
+            return;
+        }
         var events = Helper.Events;
         events.GameLoop.GameLaunched += (_, _) => sign = Texture("sign");
         events.Content.AssetRequested += LoadData;
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
+        events.GameLoop.TimeChanged += (_, _) => SyncGuest();
         events.GameLoop.DayEnding += (_, _) => RemoveVisitor();
-        events.GameLoop.Saving += (_, _) => { if (PlayingSolo && state != null) Helper.Data.WriteSaveData(SaveKey, state); };
-        events.GameLoop.ReturnedToTitle += (_, _) => { state = null; writable = false; visitor = null; pending = null; };
+        events.GameLoop.Saving += (_, _) => SaveProgress();
+        events.GameLoop.ReturnedToTitle += (_, _) => {
+            RemoveVisitor();
+            stories.Clear();
+            state = null;
+            calendar = null;
+            writable = false;
+            Helper.GameContent.InvalidateCache("Data/mail");
+        };
         events.GameLoop.UpdateTicked += (_, _) => Tick();
         events.Player.Warped += Warped;
         events.Display.RenderingStep += DrawSign;
@@ -56,7 +82,8 @@ public sealed class ModEntry : Mod
         events.Input.ButtonPressed += Press;
         Helper.ConsoleCommands.Add("btw_status", "Show saved camp and request progress.", (_, _) =>
             Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} writable={writable} story.camp_established={state.CampEstablished} "
-                + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")), LogLevel.Info));
+                + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")) + " " + TripSummary()
+                + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}")), LogLevel.Info));
         Helper.ConsoleCommands.Add("btw_return", "Return from camp to the mountain.", (_, _) => {
             if (Context.IsWorldReady && Game1.currentLocation.Name == Camp && !Game1.eventUp) Return();
         });
@@ -80,23 +107,41 @@ public sealed class ModEntry : Mod
         if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
             e.Edit(asset => {
                 var mail = asset.AsDictionary<string, string>().Data;
+                foreach (var story in stories)
+                    foreach (string kind in new[] { "report", "personal", "followup" })
+                        mail[story.Letter(kind)] = story.Text(kind);
+                if (state?.LetterArchive != null)
+                    foreach (var pair in state.LetterArchive) mail[pair.Key] = pair.Value;
                 mail[Welcome] = T("welcome");
                 foreach (var job in jobs) mail[job.Letter] = T(job.Id + ".letter");
+                foreach (var route in routes)
+                    mail[route.Letter] = pack.Translation.Get($"trip.{route.Id}.letter",
+                        new { reward = route.Reward.ItemId, count = route.Reward.Quantity });
             });
     }
 
     private void Read()
     {
+        stories.Clear();
         state = null;
+        calendar = null;
         writable = false;
         if (!Context.IsMainPlayer || Context.IsMultiplayer) return;
         try
         {
             state = Helper.Data.ReadSaveData<Progress>(SaveKey) ?? new Progress();
-            writable = state.CanWrite() && state.Requests != null;
+            writable = state.CanWrite() && state.Requests != null && state.Visits != null
+                && state.Expeditions != null && state.LetterArchive != null;
+            if (writable)
+            {
+                ReadStories();
+                calendar = new VisitCalendar(state, AllGuests(), Festival);
+                Helper.GameContent.InvalidateCache("Data/mail");
+            }
         }
         catch (Exception ex)
         {
+            writable = false;
             Monitor.Log($"Cannot read camp data: {ex.Message}", LogLevel.Error);
         }
         if (!writable) Monitor.Log("Incompatible data. Camp progress is read-only.", LogLevel.Warn);
@@ -106,19 +151,24 @@ public sealed class ModEntry : Mod
     {
         if (state == null && Context.IsMainPlayer && !Context.IsMultiplayer) Read();
         if (!PlayingSolo || state == null) return;
+        calendar!.BeginDay(Today);
         Game1.addMail(Welcome);
-        foreach (var job in jobs)
-            state.Reconcile(job, Game1.player.mailbox.Contains(job.Letter) || Game1.player.mailReceived.Contains(job.Letter));
+        bool Arrived(string id) => Game1.player.mailbox.Contains(id) || Game1.player.mailReceived.Contains(id);
+        foreach (var job in jobs) state.Reconcile(job, Arrived(job.Letter));
+        state.Settle(Today, routes, Arrived, id => Game1.addMail(id));
+        AdvanceStories();
     }
 
     private void RemoveVisitor()
     {
         pending = null;
+        RemoveGuest();
         if (visitor != null) visitor.currentLocation?.characters.Remove(visitor);
         visitor = null;
     }
 
-    private int TargetX() => Game1.currentLocation.IsRainingHere() || Game1.timeOfDay >= 1800 ? 14
+    private int TargetX() => AppointmentNow() != null ? 25
+        : Game1.currentLocation.IsRainingHere() || Game1.timeOfDay >= 1800 ? 14
         : Game1.timeOfDay < 1200 ? 18 : 22;
 
     private void Warped(object? sender, WarpedEventArgs e)
@@ -129,12 +179,14 @@ public sealed class ModEntry : Mod
         if (!PlayingSolo) { pending = Return; return; }
         try
         {
+            UpdateBoard(e.NewLocation);
             var sprite = new AnimatedSprite(pack.ModContent.GetInternalAssetName("assets/visitor.png").BaseName, 0, 16, 32);
             visitor = new NPC(sprite, new Vector2(TargetX(), 12) * 64, 2, "Timi0v0_BTW_Courier") {
                 AllowDynamicAppearance = false, Portrait = Texture("portrait"), displayName = T("name"), currentLocation = e.NewLocation,
                 farmerPassesThrough = true
             };
             e.NewLocation.characters.Add(visitor);
+            SyncGuest();
             Game1.showGlobalMessage(T("arrive"));
         }
         catch (Exception ex)
@@ -143,6 +195,21 @@ public sealed class ModEntry : Mod
             pending = Return;
         }
     }
+
+    private void UpdateBoard(GameLocation location)
+    {
+        // Both frames occupy the same solid cells. Set absolute indices on each visit.
+        var job = state!.Next(jobs);
+        bool posted = job != null && state.Status(job) is Stage.Available or Stage.Accepted;
+        var layer = location.Map.GetLayer("Buildings");
+        for (int y = 0; y < board.Height; y++)
+            for (int x = 0; x < board.Width; x++)
+                layer.Tiles[board.X+x, board.Y+y].TileIndex =
+                    y * board.Width * 2 + x + (posted ? board.Width : 0);
+    }
+
+    private bool AtBoard() => Game1.player.TilePoint.Y == board.Bottom
+        && board.Contains(Game1.player.TilePoint.X, board.Bottom - 1);
 
     private void Tick()
     {
@@ -177,22 +244,30 @@ public sealed class ModEntry : Mod
             SpriteEffects.None, (Sign.Y * 64 + 32) / 10000f);
     }
 
+    private static void DrawLabel(SpriteBatch batch, Vector2 position, string label)
+    {
+        var size = Game1.smallFont.MeasureString(label);
+        int x = (int)(position.X - size.X / 2);
+        int y = (int)(position.Y - size.Y - 12);
+        var box = new Rectangle(x - 12, y - 6, (int)size.X + 24, (int)size.Y + 12);
+        batch.Draw(Game1.staminaRect, box, new Color(65, 36, 33) * 0.92f);
+        batch.DrawString(Game1.smallFont, label, new Vector2(x, y), new Color(255, 237, 176));
+    }
+
     private void Draw(object? sender, RenderedWorldEventArgs e)
     {
         if (!Context.IsWorldReady || Game1.eventUp || !PlayingSolo) return;
+        if (Game1.currentLocation.Name == Camp) DrawBasket(e.SpriteBatch);
         if (Game1.currentLocation.Name == "Mountain")
         {
             if (Near(Sign, 2) && Context.IsPlayerFree)
-            {
-                var p = SignPosition();
-                string label = T("trail");
-                var size = Game1.smallFont.MeasureString(label);
-                int x = (int)(p.X + 32 - size.X / 2);
-                int y = (int)(p.Y - size.Y - 12);
-                var box = new Rectangle(x - 12, y - 6, (int)size.X + 24, (int)size.Y + 12);
-                e.SpriteBatch.Draw(Game1.staminaRect, box, new Color(65, 36, 33) * 0.92f);
-                e.SpriteBatch.DrawString(Game1.smallFont, label, new Vector2(x, y), new Color(255, 237, 176));
-            }
+                DrawLabel(e.SpriteBatch, SignPosition() + new Vector2(32, 0), T("trail"));
+        }
+        else if (Game1.currentLocation.Name == Camp && Context.IsPlayerFree && AtBoard()
+            && Game1.player.FacingDirection == 0)
+        {
+            var p = Game1.GlobalToLocal(Game1.viewport, new Vector2(board.Center.X * 64, board.Top * 64));
+            DrawLabel(e.SpriteBatch, p, T("board"));
         }
         else if (visitor != null && Game1.currentLocation.Name == Camp && state?.Next(jobs) != null)
         {
@@ -208,7 +283,8 @@ public sealed class ModEntry : Mod
         if (e.Button == SButton.F8)
         {
             Helper.Input.Suppress(e.Button);
-            Game1.drawObjectDialogue(Summary());
+            Game1.drawObjectDialogue(string.Join("^", new[] { Summary(), VisitSummary(), TripSummary() }
+                .Where(s => s.Length > 0)));
             return;
         }
         if (!e.Button.IsActionButton()) return;
@@ -222,6 +298,21 @@ public sealed class ModEntry : Mod
         else if (Game1.currentLocation.Name == Camp)
         {
             if (Targets(Exit)) { Helper.Input.Suppress(e.Button); Return(); }
+            else if (Targets(BasketTile) && Baskets().Any() && (Game1.player.TilePoint.X >= board.Right || e.Cursor.Tile.ToPoint() == BasketTile))
+            {
+                Helper.Input.Suppress(e.Button);
+                CollectBasket();
+            }
+            else if (AtBoard() && (Game1.player.FacingDirection == 0 || board.Contains(e.Cursor.Tile.ToPoint())))
+            {
+                Helper.Input.Suppress(e.Button);
+                OpenBoard();
+            }
+            else if (guestNpc != null && Targets(guestNpc.TilePoint))
+            {
+                Helper.Input.Suppress(e.Button);
+                Game1.drawObjectDialogue(T($"guest.{present!.Id}.talk"));
+            }
             else if (visitor != null && Targets(visitor.TilePoint)) { Helper.Input.Suppress(e.Button); Talk(); }
         }
     }
@@ -234,7 +325,7 @@ public sealed class ModEntry : Mod
         var job = state.Next(jobs);
         return job == null ? T("finished") : state.Status(job) switch {
             Stage.Accepted => JobText(job, "need") + " " + T("directions"),
-            Stage.Sent => T("sent"),
+            Stage.Sent => T("board.wait"),
             _ => T("directions")
         };
     }
@@ -255,10 +346,18 @@ public sealed class ModEntry : Mod
                 yield return new Stock(i, item.QualifiedItemId, item.Stack, item.Quality);
     }
 
+    private static void RemoveStock(int slot, int amount)
+    {
+        var item = Game1.player.Items[slot];
+        if (item.Stack == amount) Game1.player.Items[slot] = null;
+        else item.Stack -= amount;
+    }
+
     private void Talk()
     {
         if (state == null || visitor == null) return;
         visitor.faceDirection(2);
+        if (AppointmentNow() is Story story) { TalkStory(story); return; }
         if (!state.CampEstablished)
         {
             Ask(T("intro"), "listen", "skip", listen => {
@@ -281,7 +380,7 @@ public sealed class ModEntry : Mod
             case Stage.Available:
                 Ask(JobText(job, "offer"), "accept", "later", accept => {
                     if (!accept) return;
-                    state.Accept(job);
+                    state.Accept(job, jobs);
                     Game1.drawObjectDialogue(JobText(job, "need"));
                 });
                 break;
@@ -293,16 +392,12 @@ public sealed class ModEntry : Mod
                 }
                 Ask(JobText(job, "confirm"), "give", "later", confirm => {
                     if (!confirm) return;
-                    bool sent = state.Deliver(job, Inventory(), (slot, amount) => {
-                        var item = Game1.player.Items[slot];
-                        if (item.Stack == amount) Game1.player.Items[slot] = null;
-                        else item.Stack -= amount;
-                    }, id => Game1.addMailForTomorrow(id));
-                    if (sent) { Game1.playSound("Ship"); Say("sent"); }
+                    bool sent = state.Deliver(job, Inventory(), RemoveStock, id => Game1.addMailForTomorrow(id));
+                    if (sent) { UpdateBoard(Game1.currentLocation); Game1.playSound("Ship"); Say(SentKey(job)); }
                     else Game1.drawObjectDialogue(JobText(job, "need"));
                 });
                 break;
-            case Stage.Sent: Say("sent"); break;
+            case Stage.Sent: Say(SentKey(job)); break;
         }
     }
 }

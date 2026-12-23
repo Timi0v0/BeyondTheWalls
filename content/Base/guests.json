@@ -1,0 +1,4 @@
+[
+  { "Id": "roadworker", "Sprite": "Guests/Roadworker", "Start": 900, "End": 1700 },
+  { "Id": "cook", "Sprite": "Guests/Cook", "Start": 1000, "End": 1800 }
+]

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$GamePath = $env:STARDEW_GAME_PATH, [string]$ModsPath, [switch]$Test)
+param([string]$GamePath = $env:STARDEW_GAME_PATH, [string]$ModsPath, [switch]$Test, [switch]$WithPost)
 $ErrorActionPreference = 'Stop'
 if (!$GamePath) {
     $GamePath = @("D:\Steam\steamapps\common\Stardew Valley", "${env:ProgramFiles(x86)}\Steam\steamapps\common\Stardew Valley") |
@@ -24,6 +24,14 @@ try {
     $dist = New-Item -ItemType Directory -Path dist -Force
     $zip = Join-Path $dist "BeyondTheWalls-$($meta.Version).zip"
     Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
+    if ($WithPost) {
+        $post = Join-Path $stage "BeyondTheWalls.Post"
+        Copy-Item -LiteralPath content/Post -Destination $post -Recurse
+        $postMeta = Get-Content -LiteralPath "$post/manifest.json" -Raw | ConvertFrom-Json
+        $extra = Join-Path $dist "BeyondTheWalls.Post-$($postMeta.Version).zip"
+        Compress-Archive -LiteralPath $post -DestinationPath $extra -Force
+        Write-Output $extra
+    }
     if ($ModsPath) {
         foreach ($folder in Get-ChildItem -LiteralPath $stage -Directory) {
             $dest = New-Item -ItemType Directory -Path (Join-Path $ModsPath $folder.Name) -Force

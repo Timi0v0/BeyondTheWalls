@@ -1,0 +1,12 @@
+{
+  "Route": "post.town",
+  "Nights": 1,
+  "Appointment": { "Id": "post.yu", "Start": 900, "End": 1700 },
+  "Supplies": [
+    { "ItemId": "(O)262", "Quantity": 5 },
+    { "ItemId": "(O)428", "Quantity": 1 }
+  ],
+  "LetterChoice": "forward",
+  "BasketChoice": "share",
+  "Gift": { "ItemId": "(O)472", "Quantity": 5 }
+}

@@ -5,5 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/Core/Progress.cs" Link="Progress.cs" />
+    <Compile Include="../../src/Core/Visits.cs" Link="Visits.cs" />
+    <Compile Include="../../src/Core/Expeditions.cs" Link="Expeditions.cs" />
+    <Compile Include="../../src/Core/Stories.cs" Link="Stories.cs" />
   </ItemGroup>
 </Project>

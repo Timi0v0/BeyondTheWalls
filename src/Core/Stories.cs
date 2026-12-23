@@ -1,0 +1,102 @@
+namespace BeyondTheWalls;
+
+// One courier errand per optional content pack. Narrative and IDs belong to the pack.
+public sealed class StoryDefinition
+{
+    public string Route { get; set; } = "";
+    public int Nights { get; set; }
+    public Cargo[] Supplies { get; set; } = Array.Empty<Cargo>();
+    public Guest Appointment { get; set; } = new();
+    public string LetterChoice { get; set; } = "";
+    public string BasketChoice { get; set; } = "";
+    public Cargo Gift { get; set; } = new("",0);
+
+    public void Validate(string owner)
+    {
+        if (string.IsNullOrWhiteSpace(Route) || Nights is < 1 or > 112
+            || Supplies is not { Length: > 0 } || Supplies.Any(c => c?.Valid() != true)
+            || Supplies.DistinctBy(c => c.ItemId).Count() != Supplies.Length
+            || Gift?.Valid() != true || string.IsNullOrWhiteSpace(LetterChoice)
+            || string.IsNullOrWhiteSpace(BasketChoice) || LetterChoice == BasketChoice
+            || Appointment == null || string.IsNullOrWhiteSpace(Appointment.Id))
+            throw new InvalidDataException("Invalid story definition.");
+        Appointment.Id = "addon." + owner + "." + Appointment.Id;
+        Appointment.Sprite = "visitor";
+        Guest.Validate(new[] { Appointment });
+    }
+}
+
+public enum StoryStage { Available, Preparing, Away, AwaitingReply, Complete }
+
+public sealed class StoryProgress
+{
+    public int Version { get; set; } = 1;
+    public StoryStage Stage { get; set; }
+    public Expedition? Trip { get; set; }
+    public string? Reply { get; set; }
+    public int? Decided { get; set; }
+    public bool FollowupSent { get; set; }
+    public int? GiftYear { get; set; }
+
+    public bool Accept(StoryDefinition story, VisitCalendar calendar, int day)
+    {
+        if (Version != 1 || Stage != StoryStage.Available || !calendar.Book(story.Appointment,day)) return false;
+        Stage = StoryStage.Preparing;
+        return true;
+    }
+
+    public void Resume(StoryDefinition story, VisitCalendar calendar, int day)
+    {
+        if (Version == 1 && Stage == StoryStage.Preparing && calendar.Date(story.Appointment) == null)
+            calendar.Book(story.Appointment, day);
+    }
+
+    public bool Depart(StoryDefinition story, VisitCalendar calendar, int day, int time,
+        IEnumerable<Stock> stock, Action<int,int> remove)
+    {
+        if (Version != 1 || Stage != StoryStage.Preparing || calendar.On(day) != story.Appointment
+            || !story.Appointment.Present(time)) return false;
+        Trip = Expedition.Start(story.Route,story.Supplies,day,story.Nights,stock,remove);
+        if (Trip == null) return false;
+        Stage = StoryStage.Away;
+        calendar.Finish(story.Appointment,day);
+        return true;
+    }
+
+    // TotalDays is zero-based, with 112 days per year and 28 per season.
+    public void Advance(StoryDefinition story, int day, Action<string> deliver)
+    {
+        if (Version != 1) return;
+        if (Stage == StoryStage.Away && Trip?.Return(day,"report",deliver) == true)
+        {
+            deliver("personal");
+            Stage = StoryStage.AwaitingReply;
+        }
+        if (Stage == StoryStage.Complete && Reply == story.LetterChoice && !FollowupSent
+            && day/112 > Decided/112)
+        {
+            deliver("followup");
+            FollowupSent = true;
+        }
+    }
+
+    public bool Decide(StoryDefinition story, string choice, int day, bool read)
+    {
+        if (Version != 1 || Stage != StoryStage.AwaitingReply || !read
+            || choice != story.LetterChoice && choice != story.BasketChoice) return false;
+        Reply = choice;
+        Decided = day;
+        Stage = StoryStage.Complete;
+        return true;
+    }
+
+    public bool HasBasket(StoryDefinition story, int day) => Version == 1 && Stage == StoryStage.Complete
+        && Reply == story.BasketChoice && day % 112 < 28 && day >= Decided;
+
+    public bool Collect(StoryDefinition story, int day, Func<Cargo,bool> give)
+    {
+        if (!HasBasket(story,day) || GiftYear >= day/112 || !give(story.Gift)) return false;
+        GiftYear = day/112;
+        return true;
+    }
+}

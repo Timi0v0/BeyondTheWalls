@@ -15,7 +15,7 @@ var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllT
 var test = JsonDocument.Parse(File.ReadAllText("tests/fixtures/second.json")).RootElement;
 var second = test.GetProperty("request").Deserialize<Supply>()!;
 Check(jobs.All(j => j.Id != second.Id), "fixture excluded by default");
-jobs.Add(second);
+jobs.Insert(1,second);
 foreach (var text in test.GetProperty("texts").EnumerateObject()) texts.Add(text.Name, text.Value.GetString()!);
 Supply.Validate(jobs);
 foreach (var job in jobs)
@@ -26,11 +26,11 @@ var a = jobs[0];
 var state = new Progress();
 var farmB = new Progress();
 Progress Reload() => JsonSerializer.Deserialize<Progress>(JsonSerializer.Serialize(state))!;
-state.Accept(a);
+state.Accept(a, jobs);
 Check(state.Status(a) == Stage.Available, "requires introduction");
 state.Meet();
 state.Meet();
-state.Accept(a);
+state.Accept(a, jobs);
 state = Reload();
 Check(state.CampEstablished && state.Status(a) == Stage.Accepted, "persist acceptance");
 Check(!farmB.CampEstablished && farmB.Status(a) == Stage.Available, "farm isolation");
@@ -42,20 +42,20 @@ Check(!Ship(a) && removed.Count == 0 && letters.Count == 0, "no partial deductio
 stock.Add(new Stock(2,a.ItemId,2,0));
 Check(Ship(a) && removed.SequenceEqual(new[] { (2,2), (0,1) }), "prefer lowest quality across slots");
 state = Reload();
-state.Accept(a);
+state.Accept(a, jobs);
 state.Reconcile(a, false);
 Check(state.Status(a) == Stage.Sent && !Ship(a) && letters.Count == 1, "do not resend");
 state.Reconcile(a, true);
 state = Reload();
 state.Reconcile(a, true);
 Check(!Ship(a) && state.Next(jobs) == second, "advance queue once");
-state.Accept(second);
+state.Accept(second, jobs);
 Check(Ship(second) && removed.Last() == (1,2) && letters.Distinct().Count() == 2, "data-only second job");
 state.Reconcile(second, true);
-Check(Reload().Next(jobs) == null, "all done");
+Check(Reload().Next(jobs) == jobs[2], "new request after fixture");
 state = new Progress { Version = Progress.CurrentVersion + 1 };
 state.Meet();
-state.Accept(a);
+state.Accept(a, jobs);
 Check(!state.CanWrite() && !Ship(a) && state.Requests.Count == 0 && !state.CampEstablished, "future format read-only");
 
 var map = XDocument.Load(root + "assets/camp.tmx").Root!;
@@ -76,4 +76,190 @@ while (todo.TryDequeue(out var p))
 Check(Enumerable.Range(14,9).All(x => reachable.Contains((x,12))), "all visitor positions reachable");
 Check(Enumerable.Range(17,3).All(x => reachable.Contains((x,22))), "all exits reachable");
 Check(!reachable.Contains((18,14)) && !reachable.Contains((13,9)), "fire and tent blocked");
+Check(width == 36 && height == 24 && layers["Back"].All(gid => gid > 0), "complete ground");
+var props = map.Element("properties")!.Elements("property")
+    .ToDictionary(p => (string)p.Attribute("name")!, p => (string)p.Attribute("value")!);
+Check(props["Warp"] == "17 22 Mountain 18 29 18 22 Mountain 18 29 19 22 Mountain 18 29", "south warps");
+var sheets = map.Elements("tileset").ToDictionary(s => (string)s.Attribute("name")!);
+Check(sheets.Values.All(s => File.Exists(root + "assets/" + (string)s.Element("image")!.Attribute("source")!)),
+    "all tilesheets exist");
+var validIds = sheets.Values.SelectMany(s => Enumerable.Range((int)s.Attribute("firstgid")!,
+    (int)s.Attribute("tilecount")!)).ToHashSet();
+Check(layers.Values.SelectMany(ids => ids).All(id => id == 0 || validIds.Contains(id)), "valid map tile references");
+int Building(int x, int y) => layers["Buildings"][y*width+x];
+int First(string key) => (int)sheets[key].Attribute("firstgid")!;
+var fire = sheets["Campfire"].Elements("tile").ToDictionary(t => (int)t.Attribute("id")!,
+    t => t.Element("animation")!.Elements("frame").ToArray());
+Check(fire.Count == 6 && fire.All(pair =>
+    pair.Value.Select(f => (int)f.Attribute("tileid")!).SequenceEqual(Enumerable.Range(0,4).Select(i => pair.Key+i*3))
+    && pair.Value.All(f => (int)f.Attribute("duration")! == 160)), "four synchronized fire frames");
+Check(Enumerable.Range(0,6).All(i => fire.ContainsKey(Building(17+i%3,14+i/3)-First("Campfire"))), "animated fire footprint");
+var board = props["BTWBoard"].Split(' ').Select(int.Parse).ToArray();
+Check(board.SequenceEqual(new[] {22,15,4,3}) && (int)sheets["NoticeBoard"].Attribute("columns")! == 8
+    && (int)sheets["NoticeBoard"].Attribute("tilecount")! == 24, "two noticeboard states");
+Check(Enumerable.Range(0,12).All(i => Building(board[0]+i%4,board[1]+i/4)
+    == First("NoticeBoard")+i%4+8*(i/4)), "solid noticeboard with empty default");
+Check(Enumerable.Range(18,8).All(x => reachable.Contains((x,18))), "walk from entrance along board");
+Check(Enumerable.Range(12,7).All(y => reachable.Contains((20,y))), "east path around fire");
+Check(Building(7,16) != 0 && Building(28,17) != 0 && Building(16,20) != 0 && Building(20,20) != 0,
+    "boulders and southern fences");
+Check(layers["Front"][20*width+20] == First("Sign")+1 && reachable.Contains((19,19)), "exit marker and approach");
+Check(new[] {"board", "board.jobs", "board.guests", "board.wait", "sent", "finished"}.All(texts.ContainsKey), "noticeboard text");
+var shipped = jobs.Where(job => job != second).ToArray();
+var guests = JsonSerializer.Deserialize<Guest[]>(File.ReadAllText(root+"guests.json"))!;
+Guest.Validate(guests);
+Check(guests.Length >= 2 && guests.All(g => File.Exists(root+"assets/"+g.Sprite+".png")
+    && texts.ContainsKey($"guest.{g.Id}.name") && texts.ContainsKey($"guest.{g.Id}.talk")), "visitor data");
+Check(reachable.Contains((25,12)) && reachable.Contains((25,13)), "visitor slot and approach");
+state = new Progress();
+state.Meet();
+state.Accept(shipped[1],shipped);
+Check(state.Requests.Count==0, "board rejects locked jobs");
+state = JsonSerializer.Deserialize<Progress>("""{"Version":1,"CampEstablished":true,"Requests":{"first-harvest":3}}""")!;
+Check(state.Visits.Count==0 && state.CanAccept(shipped[1],shipped), "upgrade completed v0.1 farm");
+state.Accept(shipped[1],shipped);
+Check(!state.CanAccept(shipped[1],shipped) && Reload().Status(shipped[1])==Stage.Accepted,"accept once");
+var holidays = new HashSet<int>{28,29};
+var calendar = new VisitCalendar(state,guests,holidays.Contains);
+var firstGuest = guests[0];
+var secondGuest = guests[1];
+Check(calendar.Book(firstGuest,27) && calendar.Date(firstGuest)==30, "skip festivals across season");
+Check(!calendar.Book(firstGuest,27), "reject duplicate booking");
+Check(calendar.Book(secondGuest,27) && calendar.Date(secondGuest)==31, "queue second visitor");
+Check(farmB.Visits.Count==0,"visits isolated per save");
+state = Reload();
+calendar = new VisitCalendar(state,guests,holidays.Contains);
+calendar.BeginDay(30);
+Check(calendar.On(30)==firstGuest && calendar.On(31)==secondGuest, "reload bookings");
+Check(!calendar.Cancel(firstGuest,30) && !calendar.Book(firstGuest,30), "today fixed");
+Check(calendar.Cancel(secondGuest,30) && calendar.On(31)==null && calendar.Book(secondGuest,30),"release and rebook");
+Check(firstGuest.Present(firstGuest.Start) && !firstGuest.Present(firstGuest.End)
+    && !firstGuest.Present(firstGuest.Start-10), "visit time bounds");
+holidays.Add(30);
+calendar.BeginDay(30);
+Check(calendar.On(30)==null && calendar.On(31)==secondGuest && calendar.On(32)==firstGuest, "new festival conflict");
+calendar.BeginDay(33);
+Check(state.Visits.Count==0 && calendar.Book(firstGuest,33),"missed visits can be rebooked");
+Check(new VisitCalendar(state,guests,_=>true).NextFree(33)==null, "bounded calendar");
+state.Version++;
+Check(!calendar.Book(secondGuest,33) && !calendar.Cancel(firstGuest,33), "future calendar read only");
+
+var routes = JsonSerializer.Deserialize<Route[]>(File.ReadAllText(root+"routes.json"))!;
+Route.Validate(routes,shipped);
+var ridge = routes.Single(r => r.Id == "ridge");
+var stream = routes.Single(r => r.Id == "stream");
+Check(texts.ContainsKey("board.trips") && routes.All(r => texts.ContainsKey($"trip.{r.Id}.name")
+    && texts.ContainsKey($"trip.{r.Id}.result") && texts.ContainsKey(r.Requires+".title")
+    && texts[$"trip.{r.Id}.letter"].Contains("%item id {{reward}} {{count}} %%[#]")), "route translations and attachment");
+bool InvalidRoutes(params Route[] data)
+{
+    try { Route.Validate(data,shipped); return false; }
+    catch (InvalidDataException) { return true; }
+}
+Check(InvalidRoutes(ridge,ridge), "reject duplicate route ids");
+Check(InvalidRoutes(new Route {Id="bad", Requires="unknown", Nights=1, Supplies=ridge.Supplies,
+    Reward=ridge.Reward}), "validate route prerequisites");
+Check(InvalidRoutes(new Route {Id="bad", Requires=a.Id, Nights=0, Supplies=ridge.Supplies,
+    Reward=ridge.Reward}), "reject same day settlement");
+Check(!state.CanDepart(stream), "future farm cannot depart");
+state = new Progress();
+state.Meet();
+state.Requests[a.Id] = Stage.Sent;
+Check(!state.CanDepart(ridge), "await first reply before departing");
+state = JsonSerializer.Deserialize<Progress>("""{"Version":1,"CampEstablished":true,"Requests":{"first-harvest":3}}""")!;
+Check(state.Expeditions.Count==0 && routes.All(state.CanDepart), "legacy save can choose either route");
+stock = new() { new(0,"(O)216",3,2), new(1,"(O)216",1,0) };
+letters.Clear();
+removed.Clear();
+bool SendTeam(Route r,int day) => state.Depart(r,day,stock,(i,n) => removed.Add((i,n)));
+bool ReturnTeam(int day) => state.Settle(day,routes,letters.Contains,letters.Add);
+Check(!SendTeam(ridge,27) && removed.Count==0 && state.ActiveTrip()==null, "missing torch consumes no bread");
+stock.Add(new Stock(2,"(O)93",1,0));
+Check(SendTeam(ridge,27) && removed.SequenceEqual(new[] {(1,1),(0,1),(2,1)}), "all supplies by quality");
+state = Reload();
+Check(state.ActiveTrip() is { Departed:27, Due:29 } away && away.Supplies.SequenceEqual(ridge.Supplies),
+    "persist departure, due date and supplies across season");
+Check(!ReturnTeam(28) && letters.Count==0 && !SendTeam(ridge,28) && !state.CanDepart(stream)
+    && removed.Count==3, "one team, no early settlement or double charge");
+Check(!state.Settle(29,new[]{stream},letters.Contains,letters.Add) && state.ActiveTrip()!=null, "keep missing route pending");
+state.Version++;
+Check(!ReturnTeam(29) && letters.Count==0, "future farm cannot settle");
+state.Version--;
+Check(ReturnTeam(32) && letters.SequenceEqual(new[]{ridge.Letter}), "missed return date posts once");
+state = Reload();
+Check(!ReturnTeam(32) && !ReturnTeam(33) && !state.CanDepart(ridge) && state.CanDepart(stream)
+    && state.Expeditions[ridge.Id].Settled==32 && state.Expeditions[ridge.Id].Result==ridge.Letter
+    && letters.Count==1, "persist result and unlock next trip");
+stock = new() { new(0,"(O)403",1,0), new(1,"(O)388",5,0) };
+Check(SendTeam(stream,111) && state.ActiveTrip()?.Due==112, "second trip crosses year");
+letters.Add(stream.Letter);
+Check(ReturnTeam(112) && letters.Count==2 && state.ActiveTrip()==null, "existing mail settles without reposting");
+Check(farmB.Expeditions.Count==0 && state.Expeditions.Count==2, "expeditions isolated per farm");
+
+const string optional = "content/Post/";
+var manifest = JsonDocument.Parse(File.ReadAllText(optional+"manifest.json")).RootElement;
+var owner = manifest.GetProperty("UniqueID").GetString()!;
+var story = JsonSerializer.Deserialize<StoryDefinition>(File.ReadAllText(optional+"story.json"))!;
+story.Validate(owner);
+var storyText = JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(optional+"i18n/default.json"))!;
+Check(new[] { "title","visitor","intro","route","offer","confirm","sent","notice","report","personal",
+    "question","letterChoice","basketChoice","letterEnd","basketEnd","followup" }.All(storyText.ContainsKey), "story text");
+Check(!File.Exists(root+"story.json") && !texts.Keys.Any(key=>key.StartsWith("post.")), "no dependency in base content");
+var enrolled = guests.Append(story.Appointment).ToArray();
+state = new Progress();
+calendar = new VisitCalendar(state,enrolled,_=>false);
+var saga = new StoryProgress();
+StoryProgress Restore() => JsonSerializer.Deserialize<StoryProgress>(JsonSerializer.Serialize(saga))!;
+Check(!saga.Accept(story,calendar,8) && state.Visits.Count==0,"hidden before camp");
+state.Meet();
+Check(calendar.Book(firstGuest,8) && saga.Accept(story,calendar,8) && calendar.On(10)==story.Appointment,
+    "first opening after existing guest");
+Check(!saga.Accept(story,calendar,8) && state.Visits.Count==2,"no duplicate visit");
+state = Reload();
+calendar = new VisitCalendar(state,guests,_=>false);
+calendar.BeginDay(9);
+Check(calendar.On(9)==firstGuest && state.Visits.Count==1 && calendar.Book(secondGuest,9)
+    && calendar.On(10)==secondGuest,"disable frees slot and preserves other guests");
+saga = Restore();
+calendar = new VisitCalendar(state,enrolled,day=>day==11);
+saga.Resume(story,calendar,9);
+Check(calendar.On(12)==story.Appointment,"resume after another booking and festival");
+calendar.BeginDay(13);
+saga.Resume(story,calendar,13);
+Check(calendar.On(14)==story.Appointment,"missed visit automatically rebooks");
+stock = new() { new(0,"(O)262",6,0) };
+removed.Clear();
+bool DepartStory(int day,int time) => saga.Depart(story,calendar,day,time,stock,(i,n)=>removed.Add((i,n)));
+Check(!DepartStory(14,1000) && removed.Count==0,"missing cloth costs nothing");
+stock.Add(new Stock(1,"(O)428",1,0));
+Check(!DepartStory(13,1000) && !DepartStory(14,1700) && removed.Count==0, "appointment required");
+Check(DepartStory(14,900) && removed.SequenceEqual(new[]{(0,5),(1,1)}),"spend once on departure");
+Check(calendar.On(14)==null,"finished appointment removed on departure");
+saga = Restore();
+Check(!DepartStory(14,1000) && saga.Trip is {RouteId:"post.town",Due:15} && removed.Count==2,"reload departure");
+letters.Clear();
+saga.Advance(story,14,letters.Add);
+Check(letters.Count==0,"no early mail");
+saga = Restore();
+saga.Advance(story,25,letters.Add);
+saga = Restore();
+saga.Advance(story,26,letters.Add);
+Check(saga.Stage==StoryStage.AwaitingReply && letters.SequenceEqual(new[]{"report","personal"}),"overdue story delivers once");
+Check(!saga.Decide(story,"forward",26,false) && !saga.Decide(story,"Later",26,true),"unread or postponed reply");
+var alternative = Restore();
+Check(saga.Decide(story,"forward",113,true) && !saga.Decide(story,"share",113,true), "lock reply once");
+saga.Advance(story,200,letters.Add);
+Check(letters.Count==2 && !saga.HasBasket(story,113),"spring based on decision day");
+saga.Advance(story,224,letters.Add);
+saga = Restore();
+saga.Advance(story,340,letters.Add);
+Check(letters.SequenceEqual(new[]{"report","personal","followup"}),"one followup after reload");
+saga = alternative;
+Check(saga.Decide(story,"share",26,true) && !saga.Collect(story,26,_=>false) && saga.GiftYear==null,"full bag can retry");
+Check(saga.Collect(story,26,g=>g.ItemId=="(O)472" && g.Quantity==5),"spring gift");
+saga = Restore();
+Check(!saga.Collect(story,27,_=>true) && !saga.HasBasket(story,28) && saga.Collect(story,112,_=>true),
+    "one basket gift per spring");
+saga.Version++;
+Check(!saga.Collect(story,224,_=>true),"future extension save untouched");
 Console.WriteLine($"{checks} checks passed.");

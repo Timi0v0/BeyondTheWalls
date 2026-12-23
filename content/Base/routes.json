@@ -1,0 +1,22 @@
+[
+  {
+    "Id": "stream",
+    "Requires": "first-harvest",
+    "Nights": 1,
+    "Supplies": [
+      { "ItemId": "(O)403", "Quantity": 1 },
+      { "ItemId": "(O)388", "Quantity": 5 }
+    ],
+    "Reward": { "ItemId": "(O)535", "Quantity": 2 }
+  },
+  {
+    "Id": "ridge",
+    "Requires": "first-harvest",
+    "Nights": 2,
+    "Supplies": [
+      { "ItemId": "(O)216", "Quantity": 2 },
+      { "ItemId": "(O)93", "Quantity": 1 }
+    ],
+    "Reward": { "ItemId": "(O)378", "Quantity": 8 }
+  }
+]
