@@ -121,6 +121,7 @@ state.Meet();
 state.Accept(shipped[1],shipped);
 Check(state.Requests.Count==0, "board rejects locked jobs");
 state = JsonSerializer.Deserialize<Progress>("""{"Version":1,"CampEstablished":true,"Requests":{"first-harvest":3}}""")!;
+SaveMigration.Upgrade(state,()=>{});
 Check(state.Visits.Count==0 && state.CanAccept(shipped[1],shipped), "upgrade completed v0.1 farm");
 state.Accept(shipped[1],shipped);
 Check(!state.CanAccept(shipped[1],shipped) && Reload().Status(shipped[1])==Stage.Accepted,"accept once");
@@ -172,6 +173,7 @@ state.Meet();
 state.Requests[a.Id] = Stage.Sent;
 Check(!state.CanDepart(ridge), "await first reply before departing");
 state = JsonSerializer.Deserialize<Progress>("""{"Version":1,"CampEstablished":true,"Requests":{"first-harvest":3}}""")!;
+SaveMigration.Upgrade(state,()=>{});
 Check(state.Expeditions.Count==0 && routes.All(state.CanDepart), "legacy save can choose either route");
 stock = new() { new(0,"(O)216",3,2), new(1,"(O)216",1,0) };
 letters.Clear();
@@ -271,6 +273,7 @@ Check(!saga.Collect(story,224,_=>true),"future extension save untouched");
 var plan = JsonSerializer.Deserialize<KitchenPlan>(File.ReadAllText(root+"kitchen.json"))!;
 plan.Validate(shipped);
 state = JsonSerializer.Deserialize<Progress>("""{"Version":1,"CampEstablished":true,"Requests":{"first-harvest":2}}""")!;
+SaveMigration.Upgrade(state,()=>{});
 stock = new() { new(0,"(O)388",40,0), new(1,"(O)390",20,0) };
 removed.Clear();
 bool Give(string id, int count) => state.Donate(plan,111,new Cargo(id,count),stock,(i,n)=>removed.Add((i,n)));
@@ -320,6 +323,7 @@ Check(new[]{west,stove}.All(r=>Enumerable.Range(r[0],r[2]).All(x=>after.Contains
 Check(story.Letters().All(storyText.ContainsKey) && new[] { "outside","outsideOffer","outsideConfirm",
     "outsideSent","sealedOffer","escapeQuestion" }.All(storyText.ContainsKey), "outside route translations");
 state = JsonSerializer.Deserialize<Progress>("""{"Version":1,"CampEstablished":true}""")!;
+SaveMigration.Upgrade(state,()=>{});
 Check(state.Crossing==CrossingState.Unknown && state.AwayUntil.Count==0 && !state.CanOpen(routes)
     && !state.Repair(1) && !story.CanGoOutside(state),"old saves start unknown");
 state.Expeditions[stream.Id] = new Expedition { Settled=1 };
@@ -411,4 +415,5 @@ state.SealCrossing(21);
 state.Travel(Progress.Courier,27);
 Check(!Dispatch(true) && !state.Repair(21) && removed.Count==0 && state.Crossing==CrossingState.Open
     && state.AwayUntil.Count==0,"future farm refuses world and travel changes");
+MigrationChecks.Run(Check,story,a);
 Console.WriteLine($"{checks} checks passed.");

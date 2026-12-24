@@ -1,9 +1,9 @@
 {
   "Name": "Beyond the Walls - Mountain Camp",
   "Author": "Timi0v0",
-  "Version": "0.3.1",
+  "Version": "0.3.2",
   "Description": "Mountain camp, visitor and supplies for the technical preview.",
   "UniqueID": "Timi0v0.BeyondTheWalls.Base",
-  "ContentPackFor": { "UniqueID": "Timi0v0.BeyondTheWalls", "MinimumVersion": "0.3.1" },
+  "ContentPackFor": { "UniqueID": "Timi0v0.BeyondTheWalls", "MinimumVersion": "0.3.2" },
   "UpdateKeys": []
 }

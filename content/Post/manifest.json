@@ -1,12 +1,12 @@
 {
   "Name": "Beyond the Walls - 北山邮路",
   "Author": "Timi0v0",
-  "Version": "0.3.1",
+  "Version": "0.3.2",
   "Description": "七封没有寄到的家书。可选的镇内寻访短篇。",
   "UniqueID": "Timi0v0.BeyondTheWalls.Post",
-  "ContentPackFor": { "UniqueID": "Timi0v0.BeyondTheWalls", "MinimumVersion": "0.3.1" },
+  "ContentPackFor": { "UniqueID": "Timi0v0.BeyondTheWalls", "MinimumVersion": "0.3.2" },
   "Dependencies": [
-    { "UniqueID": "Timi0v0.BeyondTheWalls.Base", "MinimumVersion": "0.3.1" }
+    { "UniqueID": "Timi0v0.BeyondTheWalls.Base", "MinimumVersion": "0.3.2" }
   ],
   "UpdateKeys": []
 }

@@ -19,11 +19,11 @@ public sealed class Supply
     }
 }
 
-public enum Stage { Available, Accepted, Sent, Complete }
+public enum Stage { Available = 0, Accepted = 1, Sent = 2, Complete = 3 }
 
 public sealed partial class Progress
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
     public int Version { get; set; } = CurrentVersion;
     public bool CampEstablished { get; set; }
     public Dictionary<string, Stage> Requests { get; set; } = new();

@@ -32,11 +32,12 @@ public sealed class StoryDefinition
     }
 }
 
-public enum StoryStage { Available, Preparing, Away, AwaitingReply, Complete }
+public enum StoryStage { Available = 0, Preparing = 1, Away = 2, AwaitingReply = 3, Complete = 4 }
 
 public sealed class StoryProgress
 {
-    public int Version { get; set; } = 1;
+    public const int CurrentVersion = 2;
+    public int Version { get; set; } = CurrentVersion;
     public StoryStage Stage { get; set; }
     public Expedition? Trip { get; set; }
     public bool UsedCrossing { get; set; }
@@ -47,14 +48,14 @@ public sealed class StoryProgress
 
     public bool Accept(StoryDefinition story, VisitCalendar calendar, int day)
     {
-        if (Version != 1 || Stage != StoryStage.Available || !calendar.Book(story.Appointment,day)) return false;
+        if (Version != CurrentVersion || Stage != StoryStage.Available || !calendar.Book(story.Appointment,day)) return false;
         Stage = StoryStage.Preparing;
         return true;
     }
 
     public void Resume(StoryDefinition story, VisitCalendar calendar, int day)
     {
-        if (Version == 1 && Stage == StoryStage.Preparing && calendar.Date(story.Appointment) == null)
+        if (Version == CurrentVersion && Stage == StoryStage.Preparing && calendar.Date(story.Appointment) == null)
             calendar.Book(story.Appointment, day);
     }
 
@@ -62,7 +63,7 @@ public sealed class StoryProgress
         IEnumerable<Stock> stock, Action<int,int> remove, bool outside = false)
     {
         var farm = calendar.Farm;
-        if (!farm.CanWrite() || Version != 1 || Stage != StoryStage.Preparing || calendar.On(day) != story.Appointment
+        if (!farm.CanWrite() || Version != CurrentVersion || Stage != StoryStage.Preparing || calendar.On(day) != story.Appointment
             || !calendar.Present(story.Appointment,day) || outside && !story.CanGoOutside(farm)
             || !story.Appointment.Present(time)) return false;
         Trip = Expedition.Start(outside ? story.OutsideRoute! : story.Route,story.Supplies,day,story.Nights,stock,remove);
@@ -78,7 +79,7 @@ public sealed class StoryProgress
     // TotalDays is zero-based, with 112 days per year and 28 per season.
     public void Advance(StoryDefinition story, Progress farm, int day, Action<string> deliver)
     {
-        if (Version != 1 || !farm.CanWrite()) return;
+        if (Version != CurrentVersion || !farm.CanWrite()) return;
         if (Stage == StoryStage.Away && Trip is { } trip && day >= trip.Due)
         {
             bool diverted = UsedCrossing && farm.ClosureDays.Any(d => d >= trip.Departed && d < trip.Due);
@@ -97,7 +98,7 @@ public sealed class StoryProgress
 
     public bool Decide(StoryDefinition story, string choice, int day, bool read)
     {
-        if (Version != 1 || Stage != StoryStage.AwaitingReply || !read
+        if (Version != CurrentVersion || Stage != StoryStage.AwaitingReply || !read
             || choice != story.LetterChoice && choice != story.BasketChoice) return false;
         Reply = choice;
         Decided = day;
@@ -105,7 +106,7 @@ public sealed class StoryProgress
         return true;
     }
 
-    public bool HasBasket(StoryDefinition story, int day) => Version == 1 && Stage == StoryStage.Complete
+    public bool HasBasket(StoryDefinition story, int day) => Version == CurrentVersion && Stage == StoryStage.Complete
         && Reply == story.BasketChoice && day % 112 < 28 && day >= Decided;
 
     public bool Collect(StoryDefinition story, int day, Func<Cargo,bool> give)

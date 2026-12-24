@@ -7,7 +7,7 @@ namespace BeyondTheWalls;
 
 public sealed partial class ModEntry
 {
-    private sealed record Story(IContentPack Pack, StoryDefinition Data, StoryProgress Progress)
+    private sealed record Story(IContentPack Pack, StoryDefinition Data, StoryProgress Progress, bool Migrated = false)
     {
         public string Text(string key) => Pack.Translation.Get(key);
         public string Key => "story-" + Pack.Manifest.UniqueID.ToLowerInvariant();
@@ -17,7 +17,7 @@ public sealed partial class ModEntry
     private readonly List<Story> stories = new();
     private Guest[] AllGuests() => guests.Concat(stories.Select(s => s.Data.Appointment)).ToArray();
 
-    private void ReadStories()
+    private void ReadStories(Action backup)
     {
         foreach (var owner in Helper.ContentPacks.GetOwned().Where(p => p.HasFile("story.json"))
             .OrderBy(p => p.Manifest.UniqueID, StringComparer.OrdinalIgnoreCase))
@@ -33,14 +33,15 @@ public sealed partial class ModEntry
                 foreach (string key in keys)
                     if (!owner.Translation.Get(key).HasValue()) throw new InvalidDataException("Missing story text: "+key);
                 var story = new Story(owner,data,new StoryProgress());
-                var saved = Helper.Data.ReadSaveData<StoryProgress>(story.Key);
-                if (saved != null) story = story with { Progress = saved };
-                if (story.Progress.Version != 1 || !Enum.IsDefined(story.Progress.Stage)
-                    || story.Progress.Stage == StoryStage.Away && story.Progress.Trip == null)
-                    throw new InvalidDataException("Unsupported story save");
+                var saved = SavedRecord<StoryProgress>(story.Key,"Version","Stage");
+                if (saved != null)
+                {
+                    bool migrated = SaveMigration.Upgrade(saved,data,backup);
+                    story = story with { Progress = saved, Migrated = migrated };
+                }
                 stories.Add(story);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (migrationStatus != "backup-failed")
             {
                 Monitor.Log($"Skipped {owner.Manifest.UniqueID}: {ex.Message}", LogLevel.Warn);
             }
@@ -52,7 +53,7 @@ public sealed partial class ModEntry
         if (!PlayingSolo || state == null) return;
         Helper.Data.WriteSaveData(SaveKey,state);
         foreach (var s in stories)
-            if (s.Progress.Stage != StoryStage.Available)
+            if (s.Migrated || s.Progress.Stage != StoryStage.Available)
                 Helper.Data.WriteSaveData(s.Key,s.Progress);
     }
 

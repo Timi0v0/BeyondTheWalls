@@ -1,0 +1,33 @@
+{
+  "progress": {
+    "Expeditions": {},
+    "Version": 1,
+    "CampEstablished": true,
+    "Requests": { "first-harvest": "Complete", "tent-pegs": "Complete" },
+    "Visits": {},
+    "LetterArchive": {
+      "Timi0v0.BeyondTheWalls.Post.Mail.notice": "预约",
+      "Timi0v0.BeyondTheWalls.Post.Mail.report": "报告",
+      "Timi0v0.BeyondTheWalls.Post.Mail.personal": "私人信"
+    }
+  },
+  "post": {
+    "Version": 1,
+    "Stage": "Complete",
+    "Trip": {
+      "RouteId": "post.town",
+      "Supplies": [
+        { "ItemId": "(O)262", "Quantity": 5 },
+        { "ItemId": "(O)428", "Quantity": 1 }
+      ],
+      "Departed": 241,
+      "Due": 242,
+      "Settled": 243,
+      "Result": "report"
+    },
+    "Reply": "share",
+    "Decided": 243,
+    "FollowupSent": false,
+    "GiftYear": 2
+  }
+}

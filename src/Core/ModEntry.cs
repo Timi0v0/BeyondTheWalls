@@ -23,6 +23,8 @@ public sealed partial class ModEntry : Mod
     private Texture2D sign = null!;
     private Action? pending;
     private bool writable;
+    private bool readAttempted;
+    private string migrationStatus = "current";
     private bool PlayingSolo => writable && Context.IsMainPlayer && !Context.IsMultiplayer;
 
     public override void Entry(IModHelper helper)
@@ -71,6 +73,7 @@ public sealed partial class ModEntry : Mod
             state = null;
             calendar = null;
             writable = false;
+            readAttempted = false;
             Helper.GameContent.InvalidateCache("Data/mail");
         };
         events.GameLoop.UpdateTicked += (_, _) => Tick();
@@ -79,7 +82,7 @@ public sealed partial class ModEntry : Mod
         events.Display.RenderedWorld += Draw;
         events.Input.ButtonPressed += Press;
         Helper.ConsoleCommands.Add("btw_status", "Show saved camp and request progress.", (_, _) =>
-            Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} writable={writable} story.camp_established={state.CampEstablished} "
+            Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} migration={migrationStatus} writable={writable} story.camp_established={state.CampEstablished} "
                 + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")) + " " + TripSummary()
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}")), LogLevel.Info));
@@ -120,37 +123,61 @@ public sealed partial class ModEntry : Mod
             });
     }
 
+    private TModel? SavedRecord<TModel>(string key, params string[] required) where TModel : class
+    {
+        // Check the envelope first: model initializers must not turn truncated saves into new farms.
+        var raw = Helper.Data.ReadSaveData<Dictionary<string,object>>(key);
+        if (raw == null) return null;
+        SaveMigration.RequireFields(raw.Where(pair => pair.Value != null).Select(pair => pair.Key),required);
+        var model = Helper.Data.ReadSaveData<TModel>(key) ?? throw new InvalidDataException($"Empty record {key}.");
+        if (model is Progress { Version: Progress.CurrentVersion })
+            SaveMigration.RequireFields(raw.Keys,"Expeditions","Visits","LetterArchive","KitchenDonations",
+                "KitchenOpens","LastSoup","Crossing","ReopensOn","ClosureDays","AwayUntil");
+        if (model is StoryProgress { Version: StoryProgress.CurrentVersion })
+            SaveMigration.RequireFields(raw.Keys,"Trip","UsedCrossing","Reply","Decided","FollowupSent","GiftYear");
+        return model;
+    }
+
     private void Read()
     {
         stories.Clear();
         state = null;
         calendar = null;
         writable = false;
+        migrationStatus = "current";
         if (!Context.IsMainPlayer || Context.IsMultiplayer) return;
+        readAttempted = true;
         try
         {
-            state = Helper.Data.ReadSaveData<Progress>(SaveKey) ?? new Progress();
-            writable = state.CanWrite() && state.Requests != null && state.Visits != null
-                && state.Expeditions != null && state.LetterArchive != null && state.KitchenDonations != null
-                && state.AwayUntil != null && state.ClosureDays != null && Enum.IsDefined(state.Crossing);
-            if (writable)
+            void Backup()
             {
-                ReadStories();
-                calendar = new VisitCalendar(state, AllGuests(), Festival);
-                Helper.GameContent.InvalidateCache("Data/mail");
+                if (migrationStatus == "backed-up") return;
+                migrationStatus = "backup-failed";
+                string path = FarmBackup.Create(Constants.CurrentSavePath);
+                migrationStatus = "backed-up";
+                Monitor.Log($"升级前的农场备份已校验。{path}",LogLevel.Info);
             }
+            var loaded = SavedRecord<Progress>(SaveKey,"Version","CampEstablished","Requests") ?? new Progress();
+            SaveMigration.Upgrade(loaded,Backup);
+            ReadStories(Backup);
+            state = loaded;
+            calendar = new VisitCalendar(state, AllGuests(), Festival);
+            Helper.GameContent.InvalidateCache("Data/mail");
+            writable = true;
+            if (migrationStatus == "backed-up")
+                Monitor.Log("存档兼容检查通过。下次正常保存时写入新版进度。",LogLevel.Info);
         }
         catch (Exception ex)
         {
             writable = false;
             Monitor.Log($"Cannot read camp data: {ex.Message}", LogLevel.Error);
         }
-        if (!writable) Monitor.Log("Incompatible data. Camp progress is read-only.", LogLevel.Warn);
+        if (!writable) Monitor.Log("未能安全加载营地进度，本模组已停止写入。请先退出到标题画面，检查版本和备份。", LogLevel.Warn);
     }
 
     private void DayStarted()
     {
-        if (state == null && Context.IsMainPlayer && !Context.IsMultiplayer) Read();
+        if (!readAttempted && Context.IsMainPlayer && !Context.IsMultiplayer) Read();
         if (!PlayingSolo || state == null) return;
         state.BeginWorldDay(Today);
         calendar!.BeginDay(Today);
