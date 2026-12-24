@@ -7,9 +7,9 @@ namespace BeyondTheWalls;
 
 public sealed partial class ModEntry
 {
-    private sealed record Story(IContentPack Pack, StoryDefinition Data, StoryProgress Progress, bool Migrated = false)
+    private sealed record Story(IContentPack Pack, StoryDefinition Data, StoryProgress Progress, string ResidentName, bool Migrated = false)
     {
-        public string Text(string key) => Pack.Translation.Get(key);
+        public string Text(string key) => Pack.Translation.Get(key,new { resident = ResidentName });
         public string Key => "story-" + Pack.Manifest.UniqueID.ToLowerInvariant();
         public string Letter(string kind) => Pack.Manifest.UniqueID + ".Mail." + kind;
     }
@@ -32,7 +32,7 @@ public sealed partial class ModEntry
                     keys = keys.Concat(new[] { "outside","outsideOffer","outsideConfirm","outsideSent","sealedOffer","escapeQuestion" });
                 foreach (string key in keys)
                     if (!owner.Translation.Get(key).HasValue()) throw new InvalidDataException("Missing story text: "+key);
-                var story = new Story(owner,data,new StoryProgress());
+                var story = new Story(owner,data,new StoryProgress(),ResidentName);
                 var saved = SavedRecord<StoryProgress>(story.Key,"Version","Stage");
                 if (saved != null)
                 {
@@ -51,6 +51,7 @@ public sealed partial class ModEntry
     private void SaveProgress()
     {
         if (!PlayingSolo || state == null) return;
+        ArchiveCampLetters(false);
         Helper.Data.WriteSaveData(SaveKey,state);
         foreach (var s in stories)
             if (s.Migrated || s.Progress.Stage != StoryStage.Available)
@@ -141,7 +142,7 @@ public sealed partial class ModEntry
         int day = calendar!.Date(guest)!.Value;
         if (calendar.On(Today) != null || day > Today+1)
             StoryMail(s,"notice",s.Pack.Translation.Get("notice",new {
-                date = DateLabel(day), hours = Hours(guest), where = GuestPlace(day)
+                resident = ResidentName, date = DateLabel(day), hours = Hours(guest), where = GuestPlace(day)
             }));
     }
 

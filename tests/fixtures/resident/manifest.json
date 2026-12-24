@@ -1,0 +1,8 @@
+{
+  "Name": "Beyond the Walls - Resident fixture",
+  "Author": "Local",
+  "Version": "1.0.0",
+  "Description": "Resident loader test. Supply both images separately.",
+  "UniqueID": "Local.BTW.ResidentCheck",
+  "ContentPackFor": { "UniqueID": "Timi0v0.BeyondTheWalls", "MinimumVersion": "0.3.3" }
+}

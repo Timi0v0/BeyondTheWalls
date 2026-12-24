@@ -416,4 +416,5 @@ state.Travel(Progress.Courier,27);
 Check(!Dispatch(true) && !state.Repair(21) && removed.Count==0 && state.Crossing==CrossingState.Open
     && state.AwayUntil.Count==0,"future farm refuses world and travel changes");
 MigrationChecks.Run(Check,story,a);
+ResidentChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

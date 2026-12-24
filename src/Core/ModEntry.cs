@@ -60,7 +60,7 @@ public sealed partial class ModEntry : Mod
             return;
         }
         var events = Helper.Events;
-        events.GameLoop.GameLaunched += (_, _) => sign = Texture("sign");
+        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); };
         events.Content.AssetRequested += LoadData;
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
@@ -82,7 +82,7 @@ public sealed partial class ModEntry : Mod
         events.Display.RenderedWorld += Draw;
         events.Input.ButtonPressed += Press;
         Helper.ConsoleCommands.Add("btw_status", "Show saved camp and request progress.", (_, _) =>
-            Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} migration={migrationStatus} writable={writable} story.camp_established={state.CampEstablished} "
+            Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} migration={migrationStatus} writable={writable} story.camp_established={state.CampEstablished} resident={ResidentId} met={state.HasMet(ResidentId)} "
                 + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")) + " " + TripSummary()
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}")), LogLevel.Info));
@@ -92,10 +92,10 @@ public sealed partial class ModEntry : Mod
         Monitor.Log($"Mountain Camp ready. Requests: {jobs.Length}", LogLevel.Info);
     }
 
-    private string T(string key) => pack.Translation.Get(key);
+    private string T(string key) => Speaker(key).Translation.Get(key,new { resident = ResidentName });
     private Texture2D Texture(string key) => pack.ModContent.Load<Texture2D>($"assets/{key}.png");
     private string JobText(Supply job, string part) =>
-        pack.Translation.Get($"{job.Id}.{part}", new { count = job.Quantity, item = ItemRegistry.GetDataOrErrorItem(job.ItemId).DisplayName });
+        Speaker($"{job.Id}.{part}").Translation.Get($"{job.Id}.{part}", new { resident = ResidentName, count = job.Quantity, item = ItemRegistry.GetDataOrErrorItem(job.ItemId).DisplayName });
 
     private void LoadData(object? sender, AssetRequestedEventArgs e)
     {
@@ -112,14 +112,9 @@ public sealed partial class ModEntry : Mod
                 foreach (var story in stories)
                     foreach (string kind in story.Data.Letters())
                         mail[story.Letter(kind)] = story.Text(kind);
+                foreach (var (id,text) in CampLetters(false)) mail[id] = text;
                 if (state?.LetterArchive != null)
                     foreach (var pair in state.LetterArchive) mail[pair.Key] = pair.Value;
-                mail[Welcome] = T("welcome");
-                mail[Opening] = T("build.letter");
-                foreach (var job in jobs) mail[job.Letter] = T(job.Id + ".letter");
-                foreach (var route in routes)
-                    mail[route.Letter] = pack.Translation.Get($"trip.{route.Id}.letter",
-                        new { reward = route.Reward.ItemId, count = route.Reward.Quantity });
             });
     }
 
@@ -161,6 +156,7 @@ public sealed partial class ModEntry : Mod
             SaveMigration.Upgrade(loaded,Backup);
             ReadStories(Backup);
             state = loaded;
+            if (resident != null) ArchiveCampLetters(true);
             calendar = new VisitCalendar(state, AllGuests(), Festival);
             Helper.GameContent.InvalidateCache("Data/mail");
             writable = true;
@@ -202,9 +198,8 @@ public sealed partial class ModEntry : Mod
         visitor = null;
     }
 
-    private int TargetX() => AppointmentNow() != null ? GuestTile.X
-        : Game1.currentLocation.IsRainingHere() || Game1.timeOfDay >= 1800 ? 14
-        : Game1.timeOfDay < 1200 ? 18 : 22;
+    private int TargetX() => schedule.Position(Game1.timeOfDay,Game1.currentLocation.IsRainingHere(),
+        AppointmentNow() != null ? GuestTile.X : null);
 
     private void Warped(object? sender, WarpedEventArgs e)
     {
@@ -218,9 +213,9 @@ public sealed partial class ModEntry : Mod
             ApplyLayout(e.NewLocation);
             if (state!.Present(Progress.Courier,Today))
             {
-                var sprite = new AnimatedSprite(pack.ModContent.GetInternalAssetName("assets/visitor.png").BaseName, 0, 16, 32);
-                visitor = new NPC(sprite, new Vector2(TargetX(), 12) * 64, 2, "Timi0v0_BTW_Courier") {
-                    AllowDynamicAppearance = false, Portrait = Texture("portrait"), displayName = T("name"), currentLocation = e.NewLocation,
+                var sprite = new AnimatedSprite(ResidentPack.ModContent.GetInternalAssetName("assets/visitor.png").BaseName, 0, 16, 32);
+                visitor = new NPC(sprite, new Vector2(TargetX(), 12) * 64, 2, NpcName) {
+                    AllowDynamicAppearance = false, Portrait = ResidentTexture("portrait"), displayName = ResidentName, currentLocation = e.NewLocation,
                     farmerPassesThrough = true
                 };
                 e.NewLocation.characters.Add(visitor);
@@ -264,7 +259,7 @@ public sealed partial class ModEntry : Mod
         float dx = TargetX() * 64 - visitor.Position.X;
         if (dx == 0) return;
         visitor.Position += new Vector2(Math.Clamp(dx, -2, 2), 0);
-        visitor.faceDirection(dx > 0 ? 1 : 3);
+        visitor.faceDirection(Math.Abs(dx) <= 2 ? 2 : dx > 0 ? 1 : 3);
         visitor.Sprite.CurrentFrame = Math.Abs(dx) <= 2 ? 0 : (dx > 0 ? 4 : 12) + (int)(Game1.ticks / 10 % 4);
     }
 
@@ -406,25 +401,35 @@ public sealed partial class ModEntry : Mod
     private void Talk()
     {
         if (state == null || visitor == null) return;
-        visitor.faceDirection(2);
-        if (AppointmentNow() is Story story) { TalkStory(story); return; }
-        if (!state.CampEstablished)
+        FaceFarmer();
+        if (!state.HasMet(ResidentId))
         {
             Ask(T("intro"), "listen", "skip", listen => {
-                state.Meet();
+                state.MeetResident(ResidentId,Today);
                 if (listen) Say("story");
-                else Offer();
+                else ContinueTalk();
             });
             return;
         }
-        Offer();
+        ContinueTalk();
+    }
+
+    private void ContinueTalk()
+    {
+        if (AppointmentNow() is Story story) TalkStory(story);
+        else Offer();
     }
 
     private void Offer()
     {
         if (state == null) return;
         var job = state.Next(jobs);
-        if (job == null) { Say(jobs.Last().Id + ".thanks"); return; }
+        if (job == null)
+        {
+            Say(resident == null ? jobs.Last().Id + ".thanks" : Game1.currentLocation.IsRainingHere()
+                ? "rain" : Game1.timeOfDay >= 1800 ? "evening" : "again");
+            return;
+        }
         switch (state.Status(job))
         {
             case Stage.Available:
@@ -442,7 +447,10 @@ public sealed partial class ModEntry : Mod
                 }
                 Ask(JobText(job, "confirm"), "give", "later", confirm => {
                     if (!confirm) return;
-                    bool sent = state.Deliver(job, Inventory(), RemoveStock, id => Game1.addMailForTomorrow(id));
+                    bool sent = state.Deliver(job, Inventory(), RemoveStock, id => {
+                        state.LetterArchive.TryAdd(id,T(job.Id+".letter"));
+                        Game1.addMailForTomorrow(id);
+                    });
                     if (sent) { UpdateBoard(Game1.currentLocation); Game1.playSound("Ship"); Say(SentKey(job)); }
                     else Game1.drawObjectDialogue(JobText(job, "need"));
                 });
