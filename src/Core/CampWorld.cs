@@ -47,7 +47,7 @@ public sealed partial class ModEntry
             } : null,T(open ? "world.repairConfirm" : "world.openConfirm"),button);
         bool here = farm.Present(Progress.Courier,Today);
         string work = farm.Present(Progress.Repairer,Today) ? T("world.offDuty") : ReturnDate(Progress.Repairer);
-        var courier = new BoardRow(ResidentTexture("visitor"),new Rectangle(0,0,16,32),T("name")+"　·　"+T("world.courier"),
+        var courier = new BoardRow(ResidentTexture("visitor"),new Rectangle(0,0,schedule.FrameWidth,schedule.FrameHeight),T("name")+"　·　"+T("world.courier"),
             here ? T("world.home") : ReturnDate(Progress.Courier),
             T(here ? "world.help" : "world.hold"),T(here ? "world.present" : "board.away"));
         return new BoardPage(T("world.worker"),work,T("world.access"),T("world.townRoute"),

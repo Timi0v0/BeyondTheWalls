@@ -149,6 +149,7 @@ public sealed partial class ModEntry
     private void ReplyStory(Story s)
     {
         Game1.exitActiveMenu();
+        SetExpression("post.reply");
         Game1.currentLocation.createQuestionDialogue(s.Text(s.Progress.Trip?.Result == "evacuated"
             ? "escapeQuestion" : "question"),new[] {
             new Response(s.Data.LetterChoice,s.Text("letterChoice")),
@@ -162,6 +163,7 @@ public sealed partial class ModEntry
 
     private void TalkStory(Story s)
     {
+        SetExpression("post.offer");
         bool canCross = s.Data.CanGoOutside(state!);
         var choices = new List<Response> { new("Story",s.Text("route")) };
         if (canCross) choices.Add(new Response("Outside",s.Text("outside")));
@@ -180,6 +182,7 @@ public sealed partial class ModEntry
                 Game1.drawObjectDialogue(T("story.short")+"^"+cost);
                 return;
             }
+            SetExpression("post.confirm");
             Ask(s.Text(outside ? "outsideConfirm" : "confirm")+"^"+cost,"story.depart","story.later",yes => {
                 if (!yes || !PlayingSolo) return;
                 if (outside && !s.Data.CanGoOutside(state!)) { TalkStory(s); return; }

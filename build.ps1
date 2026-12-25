@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$GamePath = $env:STARDEW_GAME_PATH, [string]$ModsPath, [switch]$Test, [switch]$WithPost)
+param([string]$GamePath = $env:STARDEW_GAME_PATH, [string]$ModsPath, [switch]$Test, [switch]$WithPost, [switch]$WithArmin)
 $ErrorActionPreference = 'Stop'
 if (!$GamePath) {
     $GamePath = @("D:\Steam\steamapps\common\Stardew Valley", "${env:ProgramFiles(x86)}\Steam\steamapps\common\Stardew Valley") |
@@ -20,16 +20,20 @@ try {
     $stage = Join-Path $PSScriptRoot ('.local/package-' + [guid]::NewGuid())
     $core = New-Item -ItemType Directory -Path "$stage/BeyondTheWalls" -Force
     Copy-Item -LiteralPath src/Core/manifest.json,src/Core/bin/Release/net6.0/BeyondTheWalls.dll -Destination $core
-    Copy-Item -LiteralPath content/Base -Destination "$stage/BeyondTheWalls.Base" -Recurse
+    Copy-Item -LiteralPath content/Base -Destination "$stage/BeyondTheWalls.Base" -Exclude 'chara_detail_*.png' -Recurse
+    if (Get-ChildItem -LiteralPath "$stage/BeyondTheWalls.Base" -Recurse -Filter 'chara_detail_*.png') {
+        throw 'Reference images must stay outside the release package.'
+    }
     $dist = New-Item -ItemType Directory -Path dist -Force
     $zip = Join-Path $dist "BeyondTheWalls-$($meta.Version).zip"
     Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
-    if ($WithPost) {
-        $post = Join-Path $stage "BeyondTheWalls.Post"
-        Copy-Item -LiteralPath content/Post -Destination $post -Recurse
-        $postMeta = Get-Content -LiteralPath "$post/manifest.json" -Raw | ConvertFrom-Json
-        $extra = Join-Path $dist "BeyondTheWalls.Post-$($postMeta.Version).zip"
-        Compress-Archive -LiteralPath $post -DestinationPath $extra -Force
+    foreach ($name in 'Post','Armin') {
+        if (($name -eq 'Post' -and !$WithPost) -or ($name -eq 'Armin' -and !$WithArmin)) { continue }
+        $addon = Join-Path $stage "BeyondTheWalls.$name"
+        Copy-Item -LiteralPath "content/$name" -Destination $addon -Recurse
+        $addonMeta = Get-Content -LiteralPath "$addon/manifest.json" -Raw | ConvertFrom-Json
+        $extra = Join-Path $dist "BeyondTheWalls.$name-$($addonMeta.Version).zip"
+        Compress-Archive -LiteralPath $addon -DestinationPath $extra -Force
         Write-Output $extra
     }
     if ($ModsPath) {

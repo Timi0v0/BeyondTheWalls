@@ -8,11 +8,20 @@ public sealed partial class ModEntry
 {
     private IContentPack? resident;
     private ResidentSchedule schedule = new();
+    private readonly ResidentMotion motion = new();
+    private int chatIndex;
+    private static string PortraitFile(int index) => index == 0 ? "portrait" : $"Faces/{index:D2}";
     private IContentPack ResidentPack => resident ?? pack;
     private string ResidentId => resident?.Manifest.UniqueID.ToLowerInvariant() ?? Progress.Courier;
     private string ResidentName => ResidentPack.Translation.Get("name");
     private string NpcName => resident == null ? "Timi0v0_BTW_Courier" : "Timi0v0_BTW_Resident_" + ResidentId;
-    private Texture2D ResidentTexture(string key) => ResidentPack.ModContent.Load<Texture2D>($"assets/{key}.png");
+    private Dictionary<string,Texture2D> residentTextures = new();
+    private Texture2D ResidentTexture(string key)
+    {
+        if (!residentTextures.TryGetValue(key,out var texture) || texture.IsDisposed)
+            residentTextures[key] = texture = ResidentPack.ModContent.Load<Texture2D>($"assets/{key}.png");
+        return texture;
+    }
 
     private void LoadResident()
     {
@@ -36,6 +45,17 @@ public sealed partial class ModEntry
             var sprite = owner.ModContent.Load<Texture2D>("assets/visitor.png");
             var portrait = owner.ModContent.Load<Texture2D>("assets/portrait.png");
             data.Validate(sprite.Width,sprite.Height,portrait.Width,portrait.Height);
+            var textures = new Dictionary<string,Texture2D> { ["visitor"] = sprite, ["portrait"] = portrait };
+            for (int index = 1; index < data.PortraitCount; index++)
+            {
+                var face = owner.ModContent.Load<Texture2D>($"assets/{PortraitFile(index)}.png");
+                data.Validate(sprite.Width,sprite.Height,face.Width,face.Height);
+                textures[PortraitFile(index)] = face;
+            }
+            foreach (string key in data.Chatter)
+                if (!owner.Translation.Get(key).HasValue())
+                    throw new InvalidDataException("Missing conversation: " + key);
+            residentTextures = textures;
             schedule = data;
             resident = owner;
             Monitor.Log($"Camp resident: {ResidentId} ({ResidentName})",LogLevel.Info);
@@ -48,6 +68,25 @@ public sealed partial class ModEntry
 
     private IContentPack Speaker(string key) =>
         resident != null && resident.Translation.Get(key).HasValue() ? resident : pack;
+
+    private void SetExpression(string key)
+    {
+        if (visitor != null && schedule.PortraitCount > 1)
+            visitor.Portrait = ResidentTexture(PortraitFile(schedule.Expression(key)));
+    }
+
+    private void Say(string key, string? message = null)
+    {
+        SetExpression(key);
+        Game1.DrawDialogue(new Dialogue(visitor,null,message ?? T(key)));
+    }
+
+    private void ExplainJob(Supply job)
+    {
+        string text = JobText(job,"need");
+        if (schedule.PortraitCount > 1) Say(job.Id+".need",text);
+        else Game1.drawObjectDialogue(text);
+    }
 
     private IEnumerable<KeyValuePair<string,string>> CampLetters(bool legacy)
     {

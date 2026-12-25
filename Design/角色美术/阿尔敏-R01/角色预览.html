@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阿尔敏 · 营地角色图鉴</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#203734;color:#f4e4bd;font:16px/1.6 "Microsoft YaHei",sans-serif}main{max-width:1080px;margin:20px auto;padding:0 20px}header,section{display:flex;align-items:center;gap:18px}h1{font: bold 32px SimSun,serif;margin:10px 0}small{letter-spacing:3px;color:#dbaf6d}section{background:#eed7a1;color:#4c2e24;border:4px solid #af6736;padding:12px 22px;min-height:200px;border-radius:8px;box-shadow:inset 0 0 0 3px #ffc974}article{flex:1}p{font-size:20px;line-height:1.65;margin:0}strong{display:block;color:#85452c;margin-bottom:8px}img,i{image-rendering:pixelated}img{display:block;width:100%}#face{width:160px;border:2px solid #bd844b;background:#e3ba7c}i{display:block;flex:none;width:80px;height:128px;background-image:url('../../../content/Armin/assets/visitor.png');background-size:320px 1024px;background-position:var(--x,0px) var(--y,0px)}
+div{display:grid;gap:10px;margin:16px 0}#faces{grid-template-columns:repeat(6,1fr)}#poses{grid-template-columns:repeat(8,1fr)}button{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#345047;border:2px solid #536954;border-radius:6px;color:inherit;font:inherit;cursor:pointer;padding:4px;gap:4px}button:hover,button[aria-pressed=true]{background:#526b54;border-color:#fdd178}#faces img{max-width:116px}label{margin-left:auto}a{color:inherit}footer{font-size:14px} @media(max-width:900px){#faces{grid-template-columns:repeat(3,1fr)}#poses{grid-template-columns:repeat(3,1fr)}#face{width:100px}section{gap:10px;padding:12px}section i{display:none}p{font-size:16px}}
+@media(max-width:360px){#poses{grid-template-columns:repeat(2,1fr)}small{display:none}}
+</style>
+<main><header><h1>阿尔敏</h1><small>北山营地　/　Q 版</small><label><input type="checkbox" checked> 播放动作</label></header>
+<section><i></i><article><strong></strong><p></p></article><img id="face" alt="对话立绘"></section>
+<div id="faces"></div>
+<div id="poses"></div>
+<footer><details><summary>展开对比旧版与新版</summary><div style="display:flex;gap:30px"><aside>旧版<i style="background-image:url(旧版小人.png);width:64px;background-size:256px 1024px;background-position:0 0"></i></aside><aside>新版<i style="background-position:0 0"></i></aside></div></details>点击表情或动作查看细节。方向键左右切换表情，上下切换动作。　<a href="表情原稿.png">查看表情原稿</a></footer></main>
+<script>
+const names='平静 微笑 开心 惊讶 生气 悲伤 害羞 思考 担忧 坚定 疲惫 恐惧'.split(' ')
+const poses='向下 向右 向上 向左 待机 挥手 读图 递信'.split(' ')
+const lines=["从这里到你家，一共要拐三个弯。我都记下来了。","我在地图上给你家画了一扇小小的门。这样就不会认错了。","我画的是一头牛！你也觉得像土豆吗？","等等……那片蓝色一直连到纸外面去了吗？","他们明明知道那座桥断了，怎么还能让人往那边走？","这张图上，有几个地方我已经没法带朋友去看了。","你说这张图画得很好？其实，背面已经被我画坏三次了。","如果沿着溪流走，天黑前应该能到下一个路口。","云压得这么低……希望山上的人记得带上油布。","我会再走一遍这条路。我要确保每个人都能回来。","我只想把最后一条线描完……天怎么已经亮了？","刚才那声响……你也听到了吗？等一下，先别靠近坡边。"]
+const q=s=>document.querySelector(s), asset=n=>'../../../content/Armin/assets/'+(n?'Faces/'+String(n).padStart(2,'0'):'portrait')+'.png'
+let mood=0,pose=6,frame=0
+function pick(selector,n){q(selector).querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',n===i))}
+function face(n){mood=(n+12)%12;q('#face').src=asset(mood);q('strong').textContent='阿尔敏　·　'+names[mood];q('p').textContent=lines[mood];pick('#faces',mood)}
+function move(n){pose=(n+8)%8;q('section i').style.setProperty('--y',-128*pose+'px');pick('#poses',pose);renderFrames()}
+for(const [set,list,change] of [['#faces',names,face],['#poses',poses,move]])list.forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=(set==='#faces'?'<img alt="" src="'+asset(i)+'">':'<i style="--y:'+(-128*i)+'px"></i>')+name
+ b.onclick=()=>change(i)
+ q(set).append(b)
+})
+face(1);move(6)
+q('input').checked=!matchMedia('(prefers-reduced-motion:reduce)').matches
+function renderFrames(){
+ const playing=q('input').checked
+ document.querySelectorAll('section i,#poses i').forEach(el=>{
+   const row=Number.parseInt(el.style.getPropertyValue('--y'))/-128
+   const poster=row===5?2:row>=6?3:0
+   const col=!playing?poster:row===4?[0,0,1,0,0,2,3,0][frame%8]:row>4?[0,1,2,3,3,2,1,0][frame%8]:frame%4
+   el.style.setProperty('--x',-80*col+'px')
+ })
+}
+q('input').onchange=renderFrames
+renderFrames()
+setInterval(()=>{if(q('input').checked){frame=(frame+1)%32;renderFrames()}},165)
+document.onkeydown=e=>{const k=e.key;if(!k.startsWith('Arrow'))return;e.preventDefault();if(k==='ArrowLeft'||k==='ArrowRight')face(mood+(k==='ArrowLeft'?-1:1));else move(pose+(k==='ArrowUp'?-1:1))}
+</script></html>

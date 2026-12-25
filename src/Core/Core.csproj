@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>BeyondTheWalls</AssemblyName>
-    <Version>0.3.3</Version>
+    <Version>0.4.0</Version>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
   </PropertyGroup>
   <ItemGroup>

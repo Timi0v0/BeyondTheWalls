@@ -248,8 +248,9 @@ internal sealed class BoardMenu : IClickableMenu
             int y = r.Y;
             Panel(r,selected==i ? Pine : Amber,Cream,selected==i ? 4 : 2);
             Panel(new Rectangle(48,y+18,84,84),new Color(210,143,71),new Color(255,222,155));
-            int w = row.Source.Width == row.Source.Height ? 60 : 38;
-            b.Draw(row.Icon,Screen(new Rectangle(90-w/2,y+60-(w==60?30:38),w,w==60?60:76)),row.Source,Color.White);
+            int h = row.Source.Width == row.Source.Height ? 60 : 76;
+            int w = (int)Math.Round(h * row.Source.Width / (double)row.Source.Height);
+            b.Draw(row.Icon,Screen(new Rectangle(90-w/2,y+60-h/2,w,h)),row.Source,Color.White);
             Label(row.Title,new Rectangle(150,y+7,480,37),Ink,false,true);
             Label(row.Detail,new Rectangle(150,y+46,492,30),Bark);
             Label(row.Hint,new Rectangle(150,y+78,492,30),Pine);

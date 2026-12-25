@@ -26,6 +26,46 @@ internal static class ResidentChecks
         check(Reject(() => schedule.Validate(64,128,128,64)), "wrong portrait size rejected");
         check(Reject(() => new ResidentSchedule { MorningX = 13 }.Validate(64,128,64,64)), "blocked position rejected");
 
+        const string root = "content/Armin/";
+        var armin = JsonSerializer.Deserialize<ResidentSchedule>(File.ReadAllText(root+"resident.json"))!;
+        var lines = JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(root+"i18n/default.json"))!;
+        static (int Width,int Height) Size(string file)
+        {
+            using var input = File.OpenRead(root+"assets/"+file+".png");
+            Span<byte> header = stackalloc byte[24];
+            input.ReadExactly(header);
+            if (!header[1..4].SequenceEqual("PNG"u8)) throw new InvalidDataException(file);
+            return (System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[16..]),
+                System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[20..]));
+        }
+        var size = Size("visitor");
+        check(size==(320,1024) && armin.HighResolution && armin.ExtraActions, "high resolution action sheet");
+        for (int i=0; i<12; i++)
+        {
+            var portrait = Size(i == 0 ? "portrait" : $"Faces/{i:D2}");
+            armin.Validate(size.Width,size.Height,portrait.Width,portrait.Height);
+            check(portrait==(64,64) && lines.ContainsKey(armin.Chatter[i]),"portrait and chat "+i);
+        }
+        check(armin.Chatter.Select(armin.Expression).Order().SequenceEqual(Enumerable.Range(0,12)),
+            "all twelve expressions reachable in conversation");
+        check(armin.Greeting(false,900,12)==armin.Chatter[0] && armin.Greeting(false,1800,1)=="evening"
+            && armin.Greeting(true,1830,2)=="rain","chatter cycle, weather and time");
+        check(armin.Expression("missing")==0 && schedule.Expression("intro")==0,"neutral fallback");
+        check(Reject(() => armin.Validate(64,128,64,64)) && Reject(() => armin.Validate(320,1024,64,32)),
+            "bad atlas or portrait refused");
+        armin.Expressions["bad"] = 12;
+        check(Reject(() => armin.Validate(320,1024,64,64)),"expression index range");
+
+        var motion = new ResidentMotion();
+        foreach (var (action,start) in new[]{(ResidentGesture.Wave,20),(ResidentGesture.Letter,28)})
+        {
+            motion.Begin(action);
+            var frames = Enumerable.Range(0,80).Select(i => motion.Advance()).ToArray();
+            check(frames.Min()==start && frames.Max()==start+3 && motion.Advance()==16,"gesture returns to idle");
+        }
+        var idle = Enumerable.Range(0,480).Select(i => motion.Advance()).ToHashSet();
+        check(idle.SetEquals(new[]{16,17,18,19,25,26,27}),"idle blink and map cycle");
+
         const string id = "local.btw.residentcheck";
         var farm = JsonSerializer.Deserialize<Progress>("""{"Version":2,"CampEstablished":true,"Requests":{"first-harvest":3}}""")!;
         check(farm.HasMet(Progress.Courier) && !farm.HasMet(id), "existing camp is not a personal meeting");

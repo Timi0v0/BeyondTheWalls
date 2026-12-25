@@ -136,6 +136,7 @@ public sealed partial class ModEntry : Mod
     private void Read()
     {
         stories.Clear();
+        chatIndex = 0;
         state = null;
         calendar = null;
         writable = false;
@@ -213,12 +214,21 @@ public sealed partial class ModEntry : Mod
             ApplyLayout(e.NewLocation);
             if (state!.Present(Progress.Courier,Today))
             {
-                var sprite = new AnimatedSprite(ResidentPack.ModContent.GetInternalAssetName("assets/visitor.png").BaseName, 0, 16, 32);
+                var sprite = new AnimatedSprite(ResidentPack.ModContent.GetInternalAssetName("assets/visitor.png").BaseName,
+                    0, schedule.FrameWidth, schedule.FrameHeight);
                 visitor = new NPC(sprite, new Vector2(TargetX(), 12) * 64, 2, NpcName) {
                     AllowDynamicAppearance = false, Portrait = ResidentTexture("portrait"), displayName = ResidentName, currentLocation = e.NewLocation,
                     farmerPassesThrough = true
                 };
+                if (schedule.HighResolution)
+                {
+                    // NPC drawing multiplies Scale by four. Keep movement and interaction on the original tile.
+                    visitor.forceOneTileWide.Value = true;
+                    visitor.Scale = 0.25f;
+                    visitor.breather.Value = false;
+                }
                 e.NewLocation.characters.Add(visitor);
+                motion.Begin(ResidentGesture.Wave);
             }
             SyncGuest();
             Game1.showGlobalMessage(T("arrive"));
@@ -257,7 +267,16 @@ public sealed partial class ModEntry : Mod
         }
         if (visitor == null || Game1.currentLocation.Name != Camp) return;
         float dx = TargetX() * 64 - visitor.Position.X;
-        if (dx == 0) return;
+        if (dx == 0)
+        {
+            if (schedule.ExtraActions)
+            {
+                if (visitor.FacingDirection != 2) visitor.faceDirection(2);
+                visitor.Sprite.CurrentFrame = motion.Advance();
+            }
+            return;
+        }
+        motion.Begin(ResidentGesture.Rest);
         visitor.Position += new Vector2(Math.Clamp(dx, -2, 2), 0);
         visitor.faceDirection(Math.Abs(dx) <= 2 ? 2 : dx > 0 ? 1 : 3);
         visitor.Sprite.CurrentFrame = Math.Abs(dx) <= 2 ? 0 : (dx > 0 ? 4 : 12) + (int)(Game1.ticks / 10 % 4);
@@ -375,8 +394,6 @@ public sealed partial class ModEntry : Mod
         };
     }
 
-    private void Say(string key) => Game1.DrawDialogue(new Dialogue(visitor, null, T(key)));
-
     private void Ask(string prompt, string yes, string no, Action<bool> next)
     {
         Game1.currentLocation.createQuestionDialogue(prompt, new[] {
@@ -401,9 +418,11 @@ public sealed partial class ModEntry : Mod
     private void Talk()
     {
         if (state == null || visitor == null) return;
+        motion.Begin(ResidentGesture.Rest);
         FaceFarmer();
         if (!state.HasMet(ResidentId))
         {
+            SetExpression("intro");
             Ask(T("intro"), "listen", "skip", listen => {
                 state.MeetResident(ResidentId,Today);
                 if (listen) Say("story");
@@ -426,33 +445,44 @@ public sealed partial class ModEntry : Mod
         var job = state.Next(jobs);
         if (job == null)
         {
-            Say(resident == null ? jobs.Last().Id + ".thanks" : Game1.currentLocation.IsRainingHere()
-                ? "rain" : Game1.timeOfDay >= 1800 ? "evening" : "again");
+            string key = resident == null ? jobs.Last().Id + ".thanks"
+                : schedule.Greeting(Game1.currentLocation.IsRainingHere(),Game1.timeOfDay,chatIndex);
+            if (schedule.Chatter.Length > 0 && key != "rain" && key != "evening")
+                chatIndex = (chatIndex + 1) % schedule.Chatter.Length;
+            Say(key);
             return;
         }
         switch (state.Status(job))
         {
             case Stage.Available:
+                SetExpression(job.Id+".offer");
                 Ask(JobText(job, "offer"), "accept", "later", accept => {
                     if (!accept) return;
                     state.Accept(job, jobs);
-                    Game1.drawObjectDialogue(JobText(job, "need"));
+                    ExplainJob(job);
                 });
                 break;
             case Stage.Accepted:
                 if (Inventory().Where(i => i.Id == job.ItemId).Sum(i => i.Count) < job.Quantity)
                 {
-                    Game1.drawObjectDialogue(JobText(job, "need"));
+                    ExplainJob(job);
                     return;
                 }
+                SetExpression(job.Id+".confirm");
                 Ask(JobText(job, "confirm"), "give", "later", confirm => {
                     if (!confirm) return;
                     bool sent = state.Deliver(job, Inventory(), RemoveStock, id => {
                         state.LetterArchive.TryAdd(id,T(job.Id+".letter"));
                         Game1.addMailForTomorrow(id);
                     });
-                    if (sent) { UpdateBoard(Game1.currentLocation); Game1.playSound("Ship"); Say(SentKey(job)); }
-                    else Game1.drawObjectDialogue(JobText(job, "need"));
+                    if (sent)
+                    {
+                        UpdateBoard(Game1.currentLocation);
+                        motion.Begin(ResidentGesture.Letter);
+                        Game1.playSound("Ship");
+                        Say(SentKey(job));
+                    }
+                    else ExplainJob(job);
                 });
                 break;
             case Stage.Sent: Say(SentKey(job)); break;

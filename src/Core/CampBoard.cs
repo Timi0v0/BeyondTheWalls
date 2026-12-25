@@ -25,7 +25,7 @@ public sealed partial class ModEntry
         });
     }
 
-    private string SentKey(Supply job) => pack.Translation.Get(job.Id + ".sent").HasValue()
+    private string SentKey(Supply job) => Speaker(job.Id + ".sent").Translation.Get(job.Id + ".sent").HasValue()
         ? job.Id + ".sent" : "sent";
     private string NameOf(Guest g) => stories.FirstOrDefault(s => s.Data.Appointment == g)?.Text("visitor")
         ?? T($"guest.{g.Id}.name");
