@@ -424,4 +424,5 @@ MigrationChecks.Run(Check,story,a);
 ResidentChecks.Run(Check);
 GatheringChecks.Run(Check);
 CompanionChecks.Run(Check);
+EpisodeChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

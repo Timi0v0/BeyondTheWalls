@@ -23,6 +23,8 @@ public static class SaveMigration
             throw new InvalidDataException($"Unsupported farm data version {farm.Version}.");
         if (farm.Requests == null || farm.Requests.Any(r => string.IsNullOrWhiteSpace(r.Key) || !Enum.IsDefined(r.Value))
             || farm.FirstMeetings == null || farm.FirstMeetings.Any(m => string.IsNullOrWhiteSpace(m.Key) || m.Value < 0)
+            || farm.Episodes == null || farm.Episodes.Any(e => string.IsNullOrWhiteSpace(e.Key) || e.Value == null
+                || e.Value.Day < 0 || string.IsNullOrWhiteSpace(e.Value.Choice))
             || farm.Memories == null || farm.Memories.Any(m => string.IsNullOrWhiteSpace(m.Key) || m.Value?.Valid() != true)
             || farm.Visits == null || farm.Visits.Values.Any(d => d < 0)
             || farm.Expeditions == null || farm.Expeditions.Any(t => !ValidTrip(t.Value) || t.Key != t.Value.RouteId)

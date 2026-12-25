@@ -1,0 +1,14 @@
+{
+  "Id": "folded-map",
+  "ShowMap": true,
+  "Opening": [
+    "note.pencil", "gate", "player.gate", "wall", "player.fence",
+    "note.path", "school", "player.school", "childhood"
+  ],
+  "Branches": {
+    "farmer": [ "note.river", "edge", "player.flour" ],
+    "armin": [ "player.bridges", "repeat", "player.sea" ]
+  },
+  "Ending": [ "note.fold", "note.mine", "distance", "friends" ],
+  "RecallAt": "chat.03"
+}

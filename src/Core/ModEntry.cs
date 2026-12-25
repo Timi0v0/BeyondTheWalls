@@ -61,7 +61,7 @@ public sealed partial class ModEntry : Mod
             return;
         }
         var events = Helper.Events;
-        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); LoadCompanions(); };
+        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); LoadEpisode(); LoadCompanions(); };
         events.Content.AssetRequested += LoadData;
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
@@ -87,6 +87,7 @@ public sealed partial class ModEntry : Mod
                 + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")) + " " + TripSummary()
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}"))
+                + string.Concat(state.Episodes.Select(e => $" {e.Key}={e.Value.Choice}@{e.Value.Day}"))
                 + string.Concat(state.Memories.Select(m => $" {m.Key}={m.Value.Choice}@{m.Value.Day}:{m.Value.Trusted}")), LogLevel.Info));
         Helper.ConsoleCommands.Add("btw_return", "Return from camp to the mountain.", (_, _) => {
             if (Context.IsWorldReady && Game1.currentLocation.Name == Camp && !Game1.eventUp) Return();
@@ -191,6 +192,7 @@ public sealed partial class ModEntry : Mod
     private void RemoveVisitor()
     {
         pending = null;
+        episodeDismissed = false;
         ClearGathering(false);
         RemoveCompanions();
         RemoveGuest();
@@ -352,7 +354,7 @@ public sealed partial class ModEntry : Mod
         {
             Helper.Input.Suppress(e.Button);
             if (TownDesk) { OpenBoard(true); return; }
-            Game1.drawObjectDialogue(string.Join("^", new[] { Summary(), VisitSummary(), TripSummary(), BuildSummary(), WorldSummary(), FireSummary() }
+            Game1.drawObjectDialogue(string.Join("^", new[] { Summary(), EpisodeHint(), VisitSummary(), TripSummary(), BuildSummary(), WorldSummary(), FireSummary() }
                 .Where(s => s.Length > 0)));
             return;
         }
@@ -454,6 +456,7 @@ public sealed partial class ModEntry : Mod
             });
             return;
         }
+        if (AppointmentNow() == null && InviteToEpisode()) return;
         ContinueTalk();
     }
 
@@ -473,7 +476,7 @@ public sealed partial class ModEntry : Mod
                 : schedule.Greeting(Game1.currentLocation.IsRainingHere(),Game1.timeOfDay,chatIndex);
             if (schedule.Chatter.Length > 0 && key != "rain" && key != "evening")
                 chatIndex = (chatIndex + 1) % schedule.Chatter.Length;
-            Say(key);
+            Say(episode?.Recall(state,ResidentId,key) ?? key);
             return;
         }
         switch (state.Status(job))
