@@ -1,0 +1,69 @@
+{
+  "Host": "timi0v0.beyondthewalls.armin",
+  "Members": [
+    {
+      "Id": "timi0v0.beyondthewalls.reunion.mikasa",
+      "Sprite": "Mikasa",
+      "Start": 1400,
+      "End": 2000,
+      "UnlockScene": "timi0v0.beyondthewalls.reunion.knife",
+      "Expressions": {
+        "guest.timi0v0.beyondthewalls.reunion.mikasa.trusted": 1,
+        "fire.timi0v0.beyondthewalls.reunion.knife.line.1": 2,
+        "fire.timi0v0.beyondthewalls.reunion.knife.line.11": 1,
+        "fire.timi0v0.beyondthewalls.reunion.knife.line.18": 1,
+        "fire.timi0v0.beyondthewalls.reunion.knife.egg.reply": 1
+      }
+    },
+    {
+      "Id": "timi0v0.beyondthewalls.reunion.eren",
+      "Sprite": "Eren",
+      "Start": 1500,
+      "End": 2100,
+      "UnlockScene": "timi0v0.beyondthewalls.reunion.knife",
+      "Expressions": {
+        "guest.timi0v0.beyondthewalls.reunion.eren.trusted": 1,
+        "guest.timi0v0.beyondthewalls.reunion.eren.rain": 2,
+        "fire.timi0v0.beyondthewalls.reunion.knife.line.4": 2,
+        "fire.timi0v0.beyondthewalls.reunion.knife.line.13": 1,
+        "fire.timi0v0.beyondthewalls.reunion.knife.watch.reply": 1
+      }
+    }
+  ],
+  "Scenes": [
+    {
+      "Id": "timi0v0.beyondthewalls.reunion.knife",
+      "RequiresEpisode": "folded-map",
+      "Guests": [
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "timi0v0.beyondthewalls.reunion.eren"
+      ],
+      "Lines": [
+        "note",
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "host",
+        "note",
+        "timi0v0.beyondthewalls.reunion.eren",
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "note",
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "host",
+        "host",
+        "timi0v0.beyondthewalls.reunion.eren",
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "note",
+        "timi0v0.beyondthewalls.reunion.eren",
+        "timi0v0.beyondthewalls.reunion.eren",
+        "note",
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "note",
+        "timi0v0.beyondthewalls.reunion.mikasa"
+      ],
+      "Choices": {
+        "egg": "timi0v0.beyondthewalls.reunion.mikasa",
+        "watch": "timi0v0.beyondthewalls.reunion.eren",
+        "map": "host"
+      }
+    }
+  ]
+}

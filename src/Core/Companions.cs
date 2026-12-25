@@ -22,6 +22,10 @@ public sealed class CompanionPack
             foreach (string part in new[]{"name","intro","again","rain","trusted"})
                 if (!translated($"guest.{g.Id}.{part}"))
                     throw new InvalidDataException($"Missing companion text: {g.Id}.{part}");
+            if (g.UnlockScene != null && !Scenes.Any(s => s.Id == g.UnlockScene && s.Guests.Contains(g.Id)))
+                throw new InvalidDataException("Missing arrival event: "+g.Id);
+            if (g.Expressions == null || g.Expressions.Any(e => e.Value is < 1 or > 63 || !translated(e.Key)))
+                throw new InvalidDataException("Invalid companion expression: "+g.Id);
         }
         Gathering.Validate(Scenes,Members,jobs,translated);
         if (Scenes.Any(s => !s.Id.StartsWith(prefix,StringComparison.Ordinal)

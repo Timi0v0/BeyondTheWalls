@@ -7,10 +7,11 @@ namespace BeyondTheWalls;
 
 public sealed partial class ModEntry
 {
-    private sealed record Companion(Guest Data, IContentPack Owner, Texture2D Portrait, Point Tile)
+    private sealed record Companion(Guest Data, IContentPack Owner, Dictionary<int,Texture2D> Faces, Point Tile)
     {
         public NPC? Actor { get; set; }
         public string Text(string part) => Owner.Translation.Get($"guest.{Data.Id}.{part}");
+        public Texture2D Face(string key) => Faces[Data.Expressions.GetValueOrDefault(key)];
     }
 
     private readonly Dictionary<string,Companion> companions = new();
@@ -35,6 +36,8 @@ public sealed partial class ModEntry
                     var value = owner.Translation.Get(key);
                     return value.HasValue() && !string.IsNullOrWhiteSpace(value);
                 });
+                if (group.Scenes.Any(s => s.RequiresEpisode != null && s.RequiresEpisode != episode?.Id))
+                    throw new InvalidDataException("Missing resident episode for campfire event.");
                 if (companions.Count+group.Members.Length > CompanionPack.Positions.Length)
                     throw new InvalidDataException("No free companion slots.");
                 // Validate the entire pack before registering any actors, text, or scenes.
@@ -42,10 +45,16 @@ public sealed partial class ModEntry
                 foreach (var g in group.Members)
                 {
                     var sheet = owner.ModContent.Load<Texture2D>($"assets/{g.Sprite}.png");
-                    var face = owner.ModContent.Load<Texture2D>($"assets/{g.Sprite}-portrait.png");
-                    new ResidentSchedule().Validate(sheet.Width,sheet.Height,face.Width,face.Height);
+                    var faces = new Dictionary<int,Texture2D>();
+                    foreach (int index in g.Expressions.Values.Append(0).Distinct())
+                    {
+                        string suffix = index == 0 ? "portrait" : $"{index:D2}";
+                        var face = owner.ModContent.Load<Texture2D>($"assets/{g.Sprite}-{suffix}.png");
+                        new ResidentSchedule().Validate(sheet.Width,sheet.Height,face.Width,face.Height);
+                        faces.Add(index,face);
+                    }
                     int x = CompanionPack.Positions[companions.Count+loaded.Count];
-                    loaded.Add(new Companion(g,owner,face,new Point(x,13)));
+                    loaded.Add(new Companion(g,owner,faces,new Point(x,13)));
                 }
                 foreach (var member in loaded) companions.Add(member.Data.Id,member);
                 foreach (var script in group.Scenes) sceneOwners.Add(script,owner);
@@ -68,7 +77,7 @@ public sealed partial class ModEntry
             displayName = member?.Text("name") ?? NameOf(guest), AllowDynamicAppearance = false,
             currentLocation = Game1.currentLocation, farmerPassesThrough = true
         };
-        if (member != null) actor.Portrait = member.Portrait;
+        if (member != null) actor.Portrait = member.Faces[0];
         Game1.currentLocation.characters.Add(actor);
         return actor;
     }
@@ -89,7 +98,7 @@ public sealed partial class ModEntry
         foreach (var member in companions.Values)
         {
             var g = member.Data;
-            if (open && calendar!.Present(g,Today) && g.Present(Game1.timeOfDay))
+            if (open && g.Unlocked(state!) && calendar!.Present(g,Today) && g.Present(Game1.timeOfDay))
                 member.Actor ??= SpawnGuest(g,member.Tile);
             else if (member.Actor is NPC actor)
             {
@@ -105,6 +114,7 @@ public sealed partial class ModEntry
         string key = CompanionPack.Greeting(state!,member.Data.Id,Game1.currentLocation.IsRainingHere());
         state!.MeetResident("guest."+member.Data.Id,Today);
         FaceFarmer(actor);
+        actor.Portrait = member.Face($"guest.{member.Data.Id}.{key}");
         Game1.DrawDialogue(new Dialogue(actor,null,member.Text(key)));
         pending = () => { actor.faceDirection(2); actor.Sprite.CurrentFrame = 0; };
     }

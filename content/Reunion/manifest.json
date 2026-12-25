@@ -1,0 +1,22 @@
+{
+  "Name": "Beyond the Walls - 北山重逢",
+  "Author": "Timi0v0",
+  "Version": "0.4.4",
+  "Description": "艾伦和三笠加入北山营地。完成《地图上空着的地方》后，在篝火旁等候他们。",
+  "UniqueID": "Timi0v0.BeyondTheWalls.Reunion",
+  "ContentPackFor": {
+    "UniqueID": "Timi0v0.BeyondTheWalls",
+    "MinimumVersion": "0.4.4"
+  },
+  "Dependencies": [
+    {
+      "UniqueID": "Timi0v0.BeyondTheWalls.Base",
+      "MinimumVersion": "0.4.4"
+    },
+    {
+      "UniqueID": "Timi0v0.BeyondTheWalls.Armin",
+      "MinimumVersion": "0.4.4"
+    }
+  ],
+  "UpdateKeys": []
+}

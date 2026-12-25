@@ -425,4 +425,5 @@ ResidentChecks.Run(Check);
 GatheringChecks.Run(Check);
 CompanionChecks.Run(Check);
 EpisodeChecks.Run(Check);
+ReunionChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

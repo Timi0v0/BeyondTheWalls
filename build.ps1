@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$GamePath = $env:STARDEW_GAME_PATH, [string]$ModsPath, [switch]$Test, [switch]$WithPost, [switch]$WithArmin)
+param([string]$GamePath = $env:STARDEW_GAME_PATH, [string]$ModsPath, [switch]$Test, [switch]$WithPost, [switch]$WithArmin, [switch]$WithReunion)
 $ErrorActionPreference = 'Stop'
 if (!$GamePath) {
     $GamePath = @("D:\Steam\steamapps\common\Stardew Valley", "${env:ProgramFiles(x86)}\Steam\steamapps\common\Stardew Valley") |
@@ -27,8 +27,9 @@ try {
     $dist = New-Item -ItemType Directory -Path dist -Force
     $zip = Join-Path $dist "BeyondTheWalls-$($meta.Version).zip"
     Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
-    foreach ($name in 'Post','Armin') {
-        if (($name -eq 'Post' -and !$WithPost) -or ($name -eq 'Armin' -and !$WithArmin)) { continue }
+    foreach ($name in 'Post','Armin','Reunion') {
+        if (($name -eq 'Post' -and !$WithPost) -or ($name -eq 'Armin' -and !$WithArmin -and !$WithReunion) -or
+            ($name -eq 'Reunion' -and !$WithReunion)) { continue }
         $addon = Join-Path $stage "BeyondTheWalls.$name"
         Copy-Item -LiteralPath "content/$name" -Destination $addon -Recurse
         $addonMeta = Get-Content -LiteralPath "$addon/manifest.json" -Raw | ConvertFrom-Json

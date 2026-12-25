@@ -6,8 +6,10 @@ public enum GatheringStatus { Locked, Away, Busy, Closed, Ready, Complete }
 public sealed class Gathering
 {
     public const string Host = "host";
+    public const string Narration = "note";
     public string Id { get; set; } = "";
     public string Requires { get; set; } = "";
+    public string? RequiresEpisode { get; set; }
     public string[] Guests { get; set; } = Array.Empty<string>();
     public string[] Lines { get; set; } = Array.Empty<string>();
     public Dictionary<string,string> Choices { get; set; } = new();
@@ -19,15 +21,16 @@ public sealed class Gathering
         foreach (var script in scripts)
         {
             if (string.IsNullOrWhiteSpace(script.Id) || !ids.Add(script.Id)
-                || !jobs.Any(j => j.Id == script.Requires)
+                || (script.RequiresEpisode == null ? !jobs.Any(j => j.Id == script.Requires)
+                    : string.IsNullOrWhiteSpace(script.RequiresEpisode) || script.RequiresEpisode.Contains('/') || script.Requires != "")
                 || script.Guests is not { Length: 2 } || script.Guests.Distinct().Count() != 2
-                || script.Guests.Any(id => id == Host || !guests.Any(g => g.Id == id)))
+                || script.Guests.Any(id => id is Host or Narration || !guests.Any(g => g.Id == id)))
                 throw new InvalidDataException("Invalid gathering or cast: " + script.Id);
             var cast = script.Guests.Append(Host).ToHashSet();
             var actors = guests.Where(g => script.Guests.Contains(g.Id)).ToArray();
             if (actors.Max(g => g.Start) >= actors.Min(g => g.End)
                 || actors.Select(g => g.Actor ?? g.Id).Append(Progress.Courier).Distinct().Count() != 3
-                || script.Lines == null || !cast.SetEquals(script.Lines)
+                || script.Lines == null || !cast.SetEquals(script.Lines.Where(role => role != Narration))
                 || script.Choices is not { Count: >= 1 and <= 3 }
                 || script.Choices.Any(c => string.IsNullOrWhiteSpace(c.Key)
                     || c.Key.Equals("Later",StringComparison.OrdinalIgnoreCase) || !cast.Contains(c.Value)))
@@ -44,7 +47,10 @@ public sealed class Gathering
         var farm = calendar.Farm;
         if (farm.Memories.ContainsKey(Id)) return GatheringStatus.Complete;
         if (!farm.CanWrite() || !farm.CampEstablished || !farm.HasMet(host)
-            || farm.Requests.GetValueOrDefault(Requires) != Stage.Complete) return GatheringStatus.Locked;
+            || (RequiresEpisode != null ? !farm.Episodes.ContainsKey(host+"/"+RequiresEpisode)
+                : farm.Requests.GetValueOrDefault(Requires) != Stage.Complete)
+            || guests.Any(g => Guests.Contains(g.Id) && g.UnlockScene != Id && !g.Unlocked(farm)))
+            return GatheringStatus.Locked;
         if (!farm.Present(Progress.Courier,day) || !farm.Present(host,day)
             || guests.Any(g => Guests.Contains(g.Id) && !calendar.Present(g,day))) return GatheringStatus.Away;
         if (festival || calendar.On(day) != null) return GatheringStatus.Busy;

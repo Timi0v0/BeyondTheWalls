@@ -5,6 +5,9 @@ public sealed class Guest
     public string Id { get; set; } = "";
     public string Sprite { get; set; } = "";
     public string? Actor { get; set; }
+    public string? UnlockScene { get; set; }
+    public Dictionary<string,int> Expressions { get; set; } = new();
+    public bool Unlocked(Progress farm) => UnlockScene == null || farm.Memories.ContainsKey(UnlockScene);
     public int Start { get; set; }
     public int End { get; set; }
     public bool Present(int time) => Start <= time && time < End;

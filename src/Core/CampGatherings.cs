@@ -35,16 +35,21 @@ public sealed partial class ModEntry
     private GatheringStatus FireStatus(Gathering script) =>
         script.Status(calendar!,fireCast,ResidentId,Today,Game1.timeOfDay,Festival(Today));
 
-    private Gathering? NextGathering() =>
-        gatherings.FirstOrDefault(s => FireStatus(s) == GatheringStatus.Ready)
-        ?? gatherings.FirstOrDefault(s => FireStatus(s) is not (GatheringStatus.Complete or GatheringStatus.Locked));
+    // Offer an available reunion first, preserving pack order for ties.
+    private IEnumerable<Gathering> PendingGatherings() =>
+        gatherings.Select(s => (Script: s, Status: FireStatus(s)))
+            .Where(x => x.Status is not (GatheringStatus.Complete or GatheringStatus.Locked))
+            .OrderByDescending(x => x.Status == GatheringStatus.Ready)
+            .ThenByDescending(x => x.Script.RequiresEpisode != null)
+            .Select(x => x.Script);
 
-    private string? FirePrompt() => NextGathering() != null ? T("fire.ready")
+    private string? FirePrompt() => PendingGatherings().Any() ? T("fire.ready")
         : gatherings.Any(s => state!.Memories.ContainsKey(s.Id)) ? T("fire.recall") : null;
 
-    private string FireSummary()
+    private string FireSummary() => string.Join("^", PendingGatherings().Take(2).Select(FireHint));
+
+    private string FireHint(Gathering script)
     {
-        if (NextGathering() is not Gathering script) return "";
         var group = fireCast.Where(g => script.Guests.Contains(g.Id)).ToArray();
         string hours = Hours(new Guest { Start = group.Max(g => g.Start), End = group.Min(g => g.End) });
         string hint = FireStatus(script) switch {
@@ -68,18 +73,22 @@ public sealed partial class ModEntry
                 }).ToString();
             })));
         }
-        var next = NextGathering();
+        var pendingScenes = PendingGatherings().ToArray();
+        var next = pendingScenes.FirstOrDefault();
         if (next == null) { Review(); return; }
         bool ready = FireStatus(next) == GatheringStatus.Ready;
         if (!ready && notes.Length == 0) { Game1.drawObjectDialogue(FireSummary()); return; }
         var options = new List<Response>();
         if (ready) options.Add(new Response("Join",T("fire.join")));
+        var other = pendingScenes.Skip(1).FirstOrDefault(s => FireStatus(s) == GatheringStatus.Ready);
+        if (other != null) options.Add(new Response("Other","《"+FireText(other,"title")+"》"));
         if (notes.Length > 0) options.Add(new Response("Review",T("fire.recall")));
         options.Add(new Response("Later",T("fire.later")));
-        Game1.currentLocation.createQuestionDialogue(ready ? FireText(next,"invite") : FireSummary(),
+        Game1.currentLocation.createQuestionDialogue(ready ? FireText(next,"invite") : FireHint(next),
             options.ToArray(),(_,answer) => pending = () => {
                 if (answer == "Review") Review();
                 else if (answer == "Join") BeginGathering(next);
+                else if (answer == "Other" && other != null) BeginGathering(other);
             });
     }
 
@@ -116,8 +125,13 @@ public sealed partial class ModEntry
     {
         string text = FireText(script,part);
         if (role == Gathering.Host) Say(script.Key(part),text);
-        else if (companions.ContainsKey(role))
-            Game1.DrawDialogue(new Dialogue(gatheringActors[Array.IndexOf(script.Guests,role)],null,text));
+        else if (role == Gathering.Narration) Game1.drawObjectDialogue(text);
+        else if (companions.TryGetValue(role,out var member))
+        {
+            var actor = gatheringActors[Array.IndexOf(script.Guests,role)];
+            actor.Portrait = member.Face(script.Key(part));
+            Game1.DrawDialogue(new Dialogue(actor,null,text));
+        }
         else Game1.drawObjectDialogue(SpeakerName(role)+"　"+text);
     }
 
