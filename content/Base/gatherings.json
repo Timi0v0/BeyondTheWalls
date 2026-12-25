@@ -1,0 +1,9 @@
+[
+  {
+    "Id": "last-bowl",
+    "Requires": "first-harvest",
+    "Guests": [ "roadworker", "cook" ],
+    "Lines": [ "cook", "roadworker", "host" ],
+    "Choices": { "map": "host", "rope": "roadworker", "lid": "cook" }
+  }
+]

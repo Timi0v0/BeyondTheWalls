@@ -42,6 +42,7 @@ public sealed partial class ModEntry : Mod
         Route.Validate(routes, jobs);
         guests = pack.ReadJsonFile<Guest[]>("guests.json") ?? Array.Empty<Guest>();
         Guest.Validate(guests);
+        LoadGatherings();
         try
         {
             var map = XDocument.Load(Path.Combine(pack.DirectoryPath, "assets", "camp.tmx"));
@@ -85,7 +86,8 @@ public sealed partial class ModEntry : Mod
             Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} migration={migrationStatus} writable={writable} story.camp_established={state.CampEstablished} resident={ResidentId} met={state.HasMet(ResidentId)} "
                 + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")) + " " + TripSummary()
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
-                + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}")), LogLevel.Info));
+                + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}"))
+                + string.Concat(state.Memories.Select(m => $" {m.Key}={m.Value.Choice}@{m.Value.Day}:{m.Value.Trusted}")), LogLevel.Info));
         Helper.ConsoleCommands.Add("btw_return", "Return from camp to the mountain.", (_, _) => {
             if (Context.IsWorldReady && Game1.currentLocation.Name == Camp && !Game1.eventUp) Return();
         });
@@ -189,6 +191,7 @@ public sealed partial class ModEntry : Mod
     private void RemoveVisitor()
     {
         pending = null;
+        ClearGathering();
         RemoveGuest();
         RemoveCourier();
     }
@@ -265,6 +268,7 @@ public sealed partial class ModEntry : Mod
             run();
             return;
         }
+        if (gatheringActors.Count > 0) ClearGathering();
         if (visitor == null || Game1.currentLocation.Name != Camp) return;
         float dx = TargetX() * 64 - visitor.Position.X;
         if (dx == 0)
@@ -316,6 +320,10 @@ public sealed partial class ModEntry : Mod
             if (Near(Sign, 2) && Context.IsPlayerFree)
                 DrawLabel(e.SpriteBatch, SignPosition() + new Vector2(32, 0), T("trail"));
         }
+        else if (Game1.currentLocation.Name == Camp && Context.IsPlayerFree && AtFire() && FirePrompt() is string label)
+        {
+            DrawLabel(e.SpriteBatch, Game1.GlobalToLocal(Game1.viewport, new Vector2(18.5f*64,14*64)), label);
+        }
         else if (Game1.currentLocation.Name == Camp && Context.IsPlayerFree && AtKitchen() && Game1.player.FacingDirection == 0)
         {
             var p = Game1.GlobalToLocal(Game1.viewport, new Vector2(kitchenSite.Center.X*64,kitchenSite.Top*64));
@@ -327,7 +335,7 @@ public sealed partial class ModEntry : Mod
             var p = Game1.GlobalToLocal(Game1.viewport, new Vector2(board.Center.X * 64, board.Top * 64));
             DrawLabel(e.SpriteBatch, p, T("board"));
         }
-        else if (visitor != null && Game1.currentLocation.Name == Camp && state?.Next(jobs) != null)
+        else if (visitor != null && gatheringActors.Count == 0 && Game1.currentLocation.Name == Camp && state?.Next(jobs) != null)
         {
             var p = Game1.GlobalToLocal(Game1.viewport, visitor.Position + new Vector2(21, -113 + 4 * MathF.Sin(Game1.ticks / 15f)));
             e.SpriteBatch.DrawString(Game1.dialogueFont, "!", p + new Vector2(2, 2), Color.SaddleBrown);
@@ -342,7 +350,7 @@ public sealed partial class ModEntry : Mod
         {
             Helper.Input.Suppress(e.Button);
             if (TownDesk) { OpenBoard(true); return; }
-            Game1.drawObjectDialogue(string.Join("^", new[] { Summary(), VisitSummary(), TripSummary(), BuildSummary(), WorldSummary() }
+            Game1.drawObjectDialogue(string.Join("^", new[] { Summary(), VisitSummary(), TripSummary(), BuildSummary(), WorldSummary(), FireSummary() }
                 .Where(s => s.Length > 0)));
             return;
         }
@@ -357,6 +365,11 @@ public sealed partial class ModEntry : Mod
         else if (Game1.currentLocation.Name == Camp)
         {
             if (Targets(Exit)) { Helper.Input.Suppress(e.Button); Return(); }
+            else if (AtFire() && FirePrompt() != null)
+            {
+                Helper.Input.Suppress(e.Button);
+                OpenFire();
+            }
             else if (AtKitchen() && (Game1.player.FacingDirection == 0 || kitchenSite.Contains(e.Cursor.Tile.ToPoint())))
             {
                 Helper.Input.Suppress(e.Button);
@@ -375,6 +388,7 @@ public sealed partial class ModEntry : Mod
             else if (guestNpc != null && Targets(guestNpc.TilePoint))
             {
                 Helper.Input.Suppress(e.Button);
+                if (state.CampEstablished) state.MeetResident("guest." + present!.Id,Today);
                 Game1.drawObjectDialogue(T($"guest.{present!.Id}.talk"));
             }
             else if (visitor != null && Targets(visitor.TilePoint)) { Helper.Input.Suppress(e.Button); Talk(); }
