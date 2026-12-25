@@ -27,8 +27,13 @@ public sealed partial class ModEntry
     private static bool AtFire() => Game1.player.TilePoint is { X: >= 17 and <= 19, Y: 16 }
         && Game1.player.FacingDirection == 0;
 
+    private string FireText(Gathering script, string part) =>
+        sceneOwners.TryGetValue(script,out var owner)
+            ? owner.Translation.Get(script.Key(part),new { resident = ResidentName }).ToString()
+            : T(script.Key(part));
+
     private GatheringStatus FireStatus(Gathering script) =>
-        script.Status(calendar!,guests,ResidentId,Today,Game1.timeOfDay,Festival(Today));
+        script.Status(calendar!,fireCast,ResidentId,Today,Game1.timeOfDay,Festival(Today));
 
     private Gathering? NextGathering() =>
         gatherings.FirstOrDefault(s => FireStatus(s) == GatheringStatus.Ready)
@@ -40,14 +45,14 @@ public sealed partial class ModEntry
     private string FireSummary()
     {
         if (NextGathering() is not Gathering script) return "";
-        var group = guests.Where(g => script.Guests.Contains(g.Id)).ToArray();
+        var group = fireCast.Where(g => script.Guests.Contains(g.Id)).ToArray();
         string hours = Hours(new Guest { Start = group.Max(g => g.Start), End = group.Min(g => g.End) });
         string hint = FireStatus(script) switch {
             GatheringStatus.Away => T("fire.away"),
             GatheringStatus.Busy => T("fire.busy"),
             _ => pack.Translation.Get("fire.hours",new { hours }).ToString()
         };
-        return $"《{T(script.Key("title"))}》{hint}";
+        return $"《{FireText(script,"title")}》{hint}";
     }
 
     private void OpenFire()
@@ -58,8 +63,8 @@ public sealed partial class ModEntry
             Game1.drawObjectDialogue(string.Join("^",notes.Select(s => {
                 var entry = state!.Memories[s.Id];
                 return pack.Translation.Get("fire.note",new {
-                    date = DateLabel(entry.Day), title = T(s.Key("title")), name = entry.Name,
-                    memory = T(s.Key(entry.Choice+".memory")), points = state.Trust(entry.Trusted)
+                    date = DateLabel(entry.Day), title = FireText(s,"title"), name = entry.Name,
+                    memory = FireText(s,entry.Choice+".memory"), points = state.Trust(entry.Trusted)
                 }).ToString();
             })));
         }
@@ -71,36 +76,31 @@ public sealed partial class ModEntry
         if (ready) options.Add(new Response("Join",T("fire.join")));
         if (notes.Length > 0) options.Add(new Response("Review",T("fire.recall")));
         options.Add(new Response("Later",T("fire.later")));
-        Game1.currentLocation.createQuestionDialogue(ready ? T(next.Key("invite")) : FireSummary(),
+        Game1.currentLocation.createQuestionDialogue(ready ? FireText(next,"invite") : FireSummary(),
             options.ToArray(),(_,answer) => pending = () => {
                 if (answer == "Review") Review();
                 else if (answer == "Join") BeginGathering(next);
             });
     }
 
-    private void ClearGathering()
+    private void ClearGathering(bool restore = true)
     {
         if (gatheringActors.Count == 0) return;
         foreach (var actor in gatheringActors) actor.currentLocation?.characters.Remove(actor);
         gatheringActors.Clear();
         if (visitor != null) visitor.Position = hostPosition;
+        if (restore) SyncCompanions();
     }
 
     private void BeginGathering(Gathering script)
     {
         if (!PlayingSolo || visitor == null || guestNpc != null || FireStatus(script) != GatheringStatus.Ready) return;
         hostPosition = visitor.Position;
+        RemoveCompanions();
         for (int i = 0; i < script.Guests.Length; i++)
         {
-            var guest = guests.Single(g => g.Id == script.Guests[i]);
-            var path = pack.ModContent.GetInternalAssetName($"assets/{guest.Sprite}.png").BaseName;
-            var actor = new NPC(new AnimatedSprite(path,0,16,32),new Vector2(16+i*4,13)*64,
-                2,"Timi0v0_BTW_Guest_"+guest.Id) {
-                displayName = NameOf(guest), AllowDynamicAppearance = false, farmerPassesThrough = true,
-                currentLocation = Game1.currentLocation
-            };
-            gatheringActors.Add(actor);
-            Game1.currentLocation.characters.Add(actor);
+            var guest = fireCast.Single(g => g.Id == script.Guests[i]);
+            gatheringActors.Add(SpawnGuest(guest,new Point(16+i*4,13)));
         }
         visitor.Position = new Vector2(18,12)*64;
         visitor.faceDirection(2);
@@ -110,12 +110,15 @@ public sealed partial class ModEntry
     }
 
     private string SpeakerName(string role) => role == Gathering.Host ? ResidentName
-        : NameOf(guests.Single(g => g.Id == role));
+        : companions.TryGetValue(role,out var member) ? member.Text("name") : NameOf(guests.Single(g => g.Id == role));
 
-    private void SpeakAtFire(string role, string key)
+    private void SpeakAtFire(Gathering script, string role, string part)
     {
-        if (role == Gathering.Host) Say(key);
-        else Game1.drawObjectDialogue(SpeakerName(role)+"　"+T(key));
+        string text = FireText(script,part);
+        if (role == Gathering.Host) Say(script.Key(part),text);
+        else if (companions.ContainsKey(role))
+            Game1.DrawDialogue(new Dialogue(gatheringActors[Array.IndexOf(script.Guests,role)],null,text));
+        else Game1.drawObjectDialogue(SpeakerName(role)+"　"+text);
     }
 
     // Tick runs the next line only after the previous dialogue has closed.
@@ -123,21 +126,21 @@ public sealed partial class ModEntry
     {
         if (index < script.Lines.Length)
         {
-            SpeakAtFire(script.Lines[index],script.Key($"line.{index}"));
+            SpeakAtFire(script,script.Lines[index],$"line.{index}");
             pending = () => ShowGathering(script,index+1);
             return;
         }
-        var options = script.Choices.Keys.Select(k => new Response(k,T(script.Key(k+".option"))))
+        var options = script.Choices.Keys.Select(k => new Response(k,FireText(script,k+".option")))
             .Append(new Response("Later",T("fire.later"))).ToArray();
-        Game1.currentLocation.createQuestionDialogue(T(script.Key("question")),options,(_,answer) => pending = () => {
+        Game1.currentLocation.createQuestionDialogue(FireText(script,"question"),options,(_,answer) => pending = () => {
             if (!PlayingSolo || !script.Choices.TryGetValue(answer,out var role)) { ClearGathering(); return; }
             string name = SpeakerName(role);
-            if (!script.Complete(calendar!,guests,ResidentId,Today,Game1.timeOfDay,Festival(Today),answer,name))
+            if (!script.Complete(calendar!,fireCast,ResidentId,Today,Game1.timeOfDay,Festival(Today),answer,name))
             {
                 ClearGathering();
                 return;
             }
-            SpeakAtFire(role,script.Key(answer+".reply"));
+            SpeakAtFire(script,role,answer+".reply");
             pending = () => {
                 ClearGathering();
                 Game1.showGlobalMessage(pack.Translation.Get("fire.trust",new { name }));

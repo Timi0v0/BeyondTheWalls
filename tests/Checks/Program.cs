@@ -312,6 +312,9 @@ Place("WestBoard",1);
 var after = Walkable(upgraded);
 var fireTiles = new[] { (16,13),(18,12),(20,13),(17,16),(18,16),(19,16) };
 Check(fireTiles.All(reachable.Contains) && fireTiles.All(after.Contains),"all campfire actors and approaches in both layouts");
+var places = CompanionPack.Positions.Select(x=>(x,13)).ToArray();
+Check(places.Distinct().Count()==places.Length && !places.Intersect(fireTiles).Any()
+    && places.All(reachable.Contains) && places.All(after.Contains),"companion tiles free in both layouts");
 var west = Layout("WestBoard");
 var stove = Layout("Kitchen");
 var slot = Layout("WestGuest");
@@ -420,4 +423,5 @@ Check(!Dispatch(true) && !state.Repair(21) && removed.Count==0 && state.Crossing
 MigrationChecks.Run(Check,story,a);
 ResidentChecks.Run(Check);
 GatheringChecks.Run(Check);
+CompanionChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

@@ -21,51 +21,44 @@ try {
     }
 } finally { $source.Dispose() }
 
-# Each cel is registered to the boot baseline. Directions are down/right/up/left.
-$art = Join-Path $root 'Design/角色美术/阿尔敏-R01'
-$views = [Drawing.Bitmap]::FromFile("$art/Q版三视图.png")
-$walk = [Drawing.Bitmap]::FromFile("$art/Q版步伐.png")
-$blink = [Drawing.Bitmap]::FromFile("$art/Q版表情.png")
-$actions = [Drawing.Bitmap]::FromFile("$art/Q版动作.png")
-$sheet = [Drawing.Bitmap]::new(320,1024)
-$g = [Drawing.Graphics]::FromImage($sheet)
-$g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-$g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::Half
-function Write-Cel([int]$slot, $texture, [int]$cx, [int]$y, [int]$h, [int]$w, [int]$height=122, [int]$dx=0) {
-    $x = ($slot%4)*80+40-$w/2+$dx
-    $top = [math]::Floor($slot/4)*128+126-$height
-    $width = [int]($h*$w/$height)
-    $src = [Drawing.Rectangle]::new($cx-$width/2,$y,$width,$h)
-    $dest = [Drawing.Rectangle]::new($x,$top,$w,$height)
-    $g.DrawImage($texture,$dest,$src,[Drawing.GraphicsUnit]::Pixel)
-}
+# Each block is one direction or gesture. The four columns are individual frames.
+$symbols = '#ahglysfmrwWnbkXcvtM'
+$palette = '371c19 804021 ba6118 ec8b17 ffb02a fff3a5 e9985d ffca92 9d512d f6ab73 ffe3aa fff1cd 1c2032 385070 593021 c49661 b85825 70963d 54753c b0242b'.Split(' ')
+$colors = foreach ($hex in $palette) { [Drawing.ColorTranslator]::FromHtml('#' + $hex) }
+$rows = @(Get-Content -LiteralPath "$root/Design/角色美术/阿尔敏-R01/动作像素.txt" | Where-Object { $_ })
+if ($rows.Count -ne 256) { throw 'Expected 8 rows of 32 pixels.' }
+$sheet = [Drawing.Bitmap]::new(64,256)
 try {
-    foreach ($i in 0,2,16,19,20,24,28) { Write-Cel $i $views 319 26 833 80 }
-    Write-Cel 17 $views 319 26 833 80 121
-    Write-Cel 18 $blink 275 10 682 80
-    foreach ($i in 4,6) { Write-Cel $i $views 860 26 833 80 }
-    foreach ($i in 8,10) { Write-Cel $i $views 1439 26 833 80 }
-    foreach ($k in 0,1) {
-        $y = 12+512*$k
-        Write-Cel (1+2*$k) $walk 292 $y 476 78 120
-        Write-Cel (5+2*$k) $walk 756 $y 467 80 120
-        Write-Cel (9+2*$k) $walk 1229 $y 468 80 120
-    }
-    $unmirrored = $g.Save()
-    $g.TranslateTransform(320,384)
-    $g.ScaleTransform(-1,1)
-    foreach ($i in 1,3) { Write-Cel $i $views 860 26 833 80 }
-    Write-Cel 2 $walk 756 12 467 80 120
-    Write-Cel 0 $walk 756 524 467 80 120
-    $g.Restore($unmirrored)
-    for ($i=0; $i -lt 3; $i++) {
-        $x = @(238,630,1022)[$i]
-        Write-Cel (21+$i) $actions $x 5 374 78
-        Write-Cel (25+$i) $actions $x 423 374 78
-        Write-Cel (29+$i) $actions $x 841 374 78
+    for ($y=0; $y -lt $rows.Count; $y++) {
+        $row = $rows[$y].Replace(' ','')
+        if ($row.Length -ne 64) { throw "Bad row width at $y" }
+        for ($x=0; $x -lt 64; $x++) {
+            if ($row[$x] -eq '.') { continue }
+            $index = $symbols.IndexOf($row[$x])
+            if ($index -lt 0) { throw "Unknown palette index at $x, $y" }
+            $sheet.SetPixel($x,$y,$colors[$index])
+        }
     }
     $sheet.Save("$assets/visitor.png",[Drawing.Imaging.ImageFormat]::Png)
-} finally {
-    $g.Dispose()
-    foreach ($bitmap in $sheet,$views,$walk,$blink,$actions) { $bitmap.Dispose() }
-}
+} finally { $sheet.Dispose() }
+
+# Each block is one direction or gesture. The four columns are individual frames.
+$symbols = '#ahglysfmrwWnbkXcvtM'
+$palette = '371c19 804021 ba6118 ec8b17 ffb02a fff3a5 e9985d ffca92 9d512d f6ab73 ffe3aa fff1cd 1c2032 385070 593021 c49661 b85825 70963d 54753c b0242b'.Split(' ')
+$colors = foreach ($hex in $palette) { [Drawing.ColorTranslator]::FromHtml('#' + $hex) }
+$rows = @(Get-Content -LiteralPath "$root/Design/角色美术/阿尔敏-R01/动作像素.txt" | Where-Object { $_ })
+if ($rows.Count -ne 256) { throw 'Expected 8 rows of 32 pixels.' }
+$sheet = [Drawing.Bitmap]::new(64,256)
+try {
+    for ($y=0; $y -lt $rows.Count; $y++) {
+        $row = $rows[$y].Replace(' ','')
+        if ($row.Length -ne 64) { throw "Bad row width at $y" }
+        for ($x=0; $x -lt 64; $x++) {
+            if ($row[$x] -eq '.') { continue }
+            $index = $symbols.IndexOf($row[$x])
+            if ($index -lt 0) { throw "Unknown palette index at $x, $y" }
+            $sheet.SetPixel($x,$y,$colors[$index])
+        }
+    }
+    $sheet.Save("$assets/visitor.png",[Drawing.Imaging.ImageFormat]::Png)
+} finally { $sheet.Dispose() }

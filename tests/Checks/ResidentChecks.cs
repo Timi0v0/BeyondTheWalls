@@ -39,7 +39,16 @@ internal static class ResidentChecks
                 System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[20..]));
         }
         var size = Size("visitor");
-        check(size==(320,1024) && armin.HighResolution && armin.ExtraActions, "high resolution action sheet");
+        check(size==(64,256) && !armin.HighResolution && armin.ExtraActions, "pixel action sheet");
+        var pixels = File.ReadAllLines("Design/角色美术/阿尔敏-R01/动作像素.txt").Where(l=>l.Length>0)
+            .Select(l=>l.Split(' ')).ToArray();
+        check(pixels.Length==256 && pixels.All(line=>line.Length==4 && line.All(s=>s.Length==16)),
+            "32 complete frames in pixel source");
+        string Frame(int i) => string.Concat(pixels.Skip(i/4*32).Take(32).Select(row=>row[i%4]));
+        check(Enumerable.Range(0,32).All(i=>Frame(i).Any(p=>p!='.')) &&
+            new[]{0,4,8,12,18,22,27,31}.Select(Frame).Distinct().Count()==8,
+            "four distinct directions, blink, wave, map, letter");
+        new ResidentSchedule { HighResolution=true, ExtraActions=true }.Validate(320,1024,64,64);
         for (int i=0; i<12; i++)
         {
             var portrait = Size(i == 0 ? "portrait" : $"Faces/{i:D2}");
@@ -51,10 +60,10 @@ internal static class ResidentChecks
         check(armin.Greeting(false,900,12)==armin.Chatter[0] && armin.Greeting(false,1800,1)=="evening"
             && armin.Greeting(true,1830,2)=="rain","chatter cycle, weather and time");
         check(armin.Expression("missing")==0 && schedule.Expression("intro")==0,"neutral fallback");
-        check(Reject(() => armin.Validate(64,128,64,64)) && Reject(() => armin.Validate(320,1024,64,32)),
+        check(Reject(() => armin.Validate(64,128,64,64)) && Reject(() => armin.Validate(64,256,64,32)),
             "bad atlas or portrait refused");
         armin.Expressions["bad"] = 12;
-        check(Reject(() => armin.Validate(320,1024,64,64)),"expression index range");
+        check(Reject(() => armin.Validate(64,256,64,64)),"expression index range");
 
         var motion = new ResidentMotion();
         foreach (var (action,start) in new[]{(ResidentGesture.Wave,20),(ResidentGesture.Letter,28)})

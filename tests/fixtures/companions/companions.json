@@ -1,0 +1,16 @@
+{
+  "Host": "Timi0v0.BeyondTheWalls.Armin",
+  "Members": [
+    { "Id": "local.camppair.west", "Sprite": "West", "Start": 900, "End": 1600 },
+    { "Id": "local.camppair.east", "Sprite": "East", "Start": 1000, "End": 1700 }
+  ],
+  "Scenes": [
+    {
+      "Id": "local.camppair.bell",
+      "Requires": "first-harvest",
+      "Guests": [ "local.camppair.west", "local.camppair.east" ],
+      "Lines": [ "local.camppair.west", "host", "local.camppair.east" ],
+      "Choices": { "tree": "local.camppair.west", "gate": "local.camppair.east" }
+    }
+  ]
+}

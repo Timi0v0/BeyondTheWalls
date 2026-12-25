@@ -61,11 +61,11 @@ public sealed partial class ModEntry : Mod
             return;
         }
         var events = Helper.Events;
-        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); };
+        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); LoadCompanions(); };
         events.Content.AssetRequested += LoadData;
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
-        events.GameLoop.TimeChanged += (_, _) => SyncGuest();
+        events.GameLoop.TimeChanged += (_, _) => { SyncGuest(); SyncCompanions(); };
         events.GameLoop.DayEnding += (_, _) => RemoveVisitor();
         events.GameLoop.Saving += (_, _) => SaveProgress();
         events.GameLoop.ReturnedToTitle += (_, _) => {
@@ -191,7 +191,8 @@ public sealed partial class ModEntry : Mod
     private void RemoveVisitor()
     {
         pending = null;
-        ClearGathering();
+        ClearGathering(false);
+        RemoveCompanions();
         RemoveGuest();
         RemoveCourier();
     }
@@ -234,6 +235,7 @@ public sealed partial class ModEntry : Mod
                 motion.Begin(ResidentGesture.Wave);
             }
             SyncGuest();
+            SyncCompanions();
             Game1.showGlobalMessage(T("arrive"));
         }
         catch (Exception ex)
@@ -385,6 +387,13 @@ public sealed partial class ModEntry : Mod
                 Helper.Input.Suppress(e.Button);
                 OpenBoard();
             }
+            else if (companions.Values.FirstOrDefault(c => c.Actor != null && Targets(c.Tile)
+                && (c.Tile == Game1.player.GetGrabTile().ToPoint() || c.Tile == e.Cursor.Tile.ToPoint()
+                    || (visitor == null || !Targets(visitor.TilePoint)) && (guestNpc == null || !Targets(guestNpc.TilePoint)))) is Companion member)
+            {
+                Helper.Input.Suppress(e.Button);
+                TalkCompanion(member);
+            }
             else if (guestNpc != null && Targets(guestNpc.TilePoint))
             {
                 Helper.Input.Suppress(e.Button);
@@ -433,12 +442,13 @@ public sealed partial class ModEntry : Mod
     {
         if (state == null || visitor == null) return;
         motion.Begin(ResidentGesture.Rest);
-        FaceFarmer();
+        FaceFarmer(visitor);
         if (!state.HasMet(ResidentId))
         {
             SetExpression("intro");
             Ask(T("intro"), "listen", "skip", listen => {
                 state.MeetResident(ResidentId,Today);
+                SyncCompanions();
                 if (listen) Say("story");
                 else ContinueTalk();
             });

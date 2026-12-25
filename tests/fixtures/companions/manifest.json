@@ -1,0 +1,8 @@
+{
+  "Name": "北山伙伴测试",
+  "Author": "Beyond the Walls QA",
+  "Version": "1.0.0",
+  "Description": "仅供测试。使用营地现有访客素材。",
+  "UniqueID": "Local.CampPair",
+  "ContentPackFor": { "UniqueID": "Timi0v0.BeyondTheWalls", "MinimumVersion": "0.4.2" }
+}

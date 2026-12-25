@@ -109,11 +109,11 @@ public sealed partial class ModEntry
                 state!.LetterArchive.TryAdd(id,text);
     }
 
-    private void FaceFarmer()
+    private static void FaceFarmer(NPC actor)
     {
-        var delta = Game1.player.TilePoint - visitor!.TilePoint;
+        var delta = Game1.player.TilePoint - actor.TilePoint;
         int direction = Math.Abs(delta.X) > Math.Abs(delta.Y) ? (delta.X > 0 ? 1 : 3) : (delta.Y < 0 ? 0 : 2);
-        visitor.faceDirection(direction);
-        visitor.Sprite.CurrentFrame = direction switch { 0 => 8, 1 => 4, 3 => 12, _ => 0 };
+        actor.faceDirection(direction);
+        actor.Sprite.CurrentFrame = direction switch { 0 => 8, 1 => 4, 3 => 12, _ => 0 };
     }
 }

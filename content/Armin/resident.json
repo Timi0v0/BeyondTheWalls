@@ -2,7 +2,7 @@
   "MorningX": 17,
   "AfternoonX": 21,
   "ShelterX": 14,
-  "HighResolution": true,
+  "HighResolution": false,
   "ExtraActions": true,
   "PortraitCount": 12,
   "Expressions": {

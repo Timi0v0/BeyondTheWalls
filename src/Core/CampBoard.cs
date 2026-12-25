@@ -70,13 +70,7 @@ public sealed partial class ModEntry
         if (guest == null || !calendar.Present(guest,Today) || !guest.Present(Game1.timeOfDay)) { RemoveGuest(); return; }
         if (present == guest) return;
         RemoveGuest();
-        var path = pack.ModContent.GetInternalAssetName($"assets/{guest.Sprite}.png").BaseName;
-        guestNpc = new NPC(new AnimatedSprite(path, 0, 16, 32), GuestTile.ToVector2()*64,
-            2, "Timi0v0_BTW_Guest_" + guest.Id) {
-            displayName = NameOf(guest), AllowDynamicAppearance = false, farmerPassesThrough = true,
-            currentLocation = Game1.currentLocation
-        };
-        Game1.currentLocation.characters.Add(guestNpc);
+        guestNpc = SpawnGuest(guest,GuestTile);
         present = guest;
     }
 
