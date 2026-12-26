@@ -7,6 +7,13 @@
   "PortraitCount": 12,
   "Expressions": {
     "intro": 1,
+    "opening.name": 8,
+    "opening.height": 7,
+    "opening.hat": 2,
+    "opening.friends": 9,
+    "opening.warn": 11,
+    "opening.hat.recall": 1,
+    "opening.friends.recall": 5,
     "fire.timi0v0.beyondthewalls.reunion.knife.shelf.armin": 11,
     "fire.timi0v0.beyondthewalls.reunion.knife.shelf.farmer": 1,
     "fire.timi0v0.beyondthewalls.reunion.knife.shelf.pot": 2,

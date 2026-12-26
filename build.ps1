@@ -37,6 +37,11 @@ try {
         Compress-Archive -LiteralPath $addon -DestinationPath $extra -Force
         Write-Output $extra
     }
+    if ($WithReunion) {
+        $trio = Join-Path $dist "BeyondTheWalls-Trio-$($meta.Version).zip"
+        Compress-Archive -LiteralPath "$stage/BeyondTheWalls","$stage/BeyondTheWalls.Base","$stage/BeyondTheWalls.Armin","$stage/BeyondTheWalls.Reunion" -DestinationPath $trio -Force
+        Write-Output $trio
+    }
     if ($ModsPath) {
         foreach ($folder in Get-ChildItem -LiteralPath $stage -Directory) {
             $dest = New-Item -ItemType Directory -Path (Join-Path $ModsPath $folder.Name) -Force

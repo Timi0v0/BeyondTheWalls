@@ -59,12 +59,13 @@ public sealed partial class ModEntry
     }
 
     private void StoryMail(Story story, string kind, string? message = null)
+        => SendArchivedLetter(story.Letter(kind),message ?? story.Text(kind));
+
+    private void SendArchivedLetter(string key,string message)
     {
-        var key = story.Letter(kind);
         var archive = state!.LetterArchive;
-        archive.TryAdd(key,message ?? story.Text(kind));
-        // A mailbox can already hold the old asset this tick. Publish the dated
-        // appointment note there too. Future loads use the archived copy.
+        archive.TryAdd(key,message);
+        // Publish to the current mailbox as well as the archive used on subsequent loads.
         var mail = Game1.content.Load<Dictionary<string,string>>("Data/mail");
         mail[key] = archive[key];
         if (!Game1.player.mailReceived.Contains(key) && !Game1.player.mailbox.Contains(key))

@@ -61,7 +61,7 @@ public sealed partial class ModEntry : Mod
             return;
         }
         var events = Helper.Events;
-        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); LoadEpisode(); LoadCompanions(); LoadShelves(); };
+        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); LoadOpening(); LoadEpisode(); LoadCompanions(); LoadShelves(); };
         events.Content.AssetRequested += LoadData;
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
@@ -70,6 +70,7 @@ public sealed partial class ModEntry : Mod
         events.GameLoop.Saving += (_, _) => SaveProgress();
         events.GameLoop.ReturnedToTitle += (_, _) => {
             RemoveVisitor();
+            landslide = false;
             stories.Clear();
             state = null;
             calendar = null;
@@ -184,10 +185,10 @@ public sealed partial class ModEntry : Mod
         if (!PlayingSolo || state == null) return;
         state.BeginWorldDay(Today);
         calendar!.BeginDay(Today);
-        Game1.addMail(Welcome);
         bool Arrived(string id) => Game1.player.mailbox.Contains(id) || Game1.player.mailReceived.Contains(id);
         if (Upgraded && !Arrived(Opening)) Game1.addMail(Opening);
         foreach (var job in jobs) state.Reconcile(job, Arrived(job.Letter));
+        SendTrailLetter();
         state.Settle(Today, routes, Arrived, id => Game1.addMail(id));
         AdvanceStories();
         shelfReminder = shelfArt.Keys.Any(s=>ShelfStatus(s)==GatheringStatus.Ready);
@@ -239,7 +240,8 @@ public sealed partial class ModEntry : Mod
                     visitor.breather.Value = false;
                 }
                 e.NewLocation.characters.Add(visitor);
-                motion.Begin(ResidentGesture.Wave);
+                if (AwaitingRescue) visitor.Sprite.CurrentFrame = 27;
+                else motion.Begin(ResidentGesture.Wave);
             }
             SyncGuest();
             SyncCompanions();
@@ -277,6 +279,12 @@ public sealed partial class ModEntry : Mod
             run();
             return;
         }
+        if (landslide && PlayingSolo && !Game1.eventUp)
+        {
+            landslide = false;
+            Game1.playSound("thunder");
+            Game1.showGlobalMessage(TrailText("rumble"));
+        }
         if (gatheringActors.Count > 0) ClearGathering();
         if (shelfReminder && HomeShelf() is Gathering shelf)
         {
@@ -290,7 +298,7 @@ public sealed partial class ModEntry : Mod
             if (schedule.ExtraActions)
             {
                 if (visitor.FacingDirection != 2) visitor.faceDirection(2);
-                visitor.Sprite.CurrentFrame = motion.Advance();
+                visitor.Sprite.CurrentFrame = AwaitingRescue ? 27 : motion.Advance();
             }
             return;
         }
@@ -364,6 +372,7 @@ public sealed partial class ModEntry : Mod
         {
             Helper.Input.Suppress(e.Button);
             if (TownDesk) { OpenBoard(true); return; }
+            if (AtMemoryFlag()) { InviteOpening(true); return; }
             if (HomeShelf() is Gathering shelf) OfferShelf(shelf);
             else ShowProgress();
             return;
@@ -420,12 +429,14 @@ public sealed partial class ModEntry : Mod
 
     private string Summary()
     {
-        if (state?.CampEstablished != true) return T("directions");
+        string directions = AwaitingRescue ? TrailText("hint") : T("directions");
+        if (state?.CampEstablished != true) return directions;
         var job = state.Next(jobs);
-        return job == null ? T("finished") : state.Status(job) switch {
-            Stage.Accepted => JobText(job, "need") + " " + T("directions"),
+        if (job == null) return AwaitingRescue ? directions : T("finished");
+        return state.Status(job) switch {
+            Stage.Accepted => JobText(job, "need") + " " + directions,
             Stage.Sent => T("board.wait"),
-            _ => T("directions")
+            _ => directions
         };
     }
 
@@ -457,6 +468,7 @@ public sealed partial class ModEntry : Mod
         FaceFarmer(visitor);
         if (!state.HasMet(ResidentId))
         {
+            if (AwaitingRescue) { InviteOpening(false); return; }
             SetExpression("intro");
             Ask(T("intro"), "listen", "skip", listen => {
                 state.MeetResident(ResidentId,Today);
@@ -486,6 +498,7 @@ public sealed partial class ModEntry : Mod
                 : schedule.Greeting(Game1.currentLocation.IsRainingHere(),Game1.timeOfDay,chatIndex);
             if (schedule.Chatter.Length > 0 && key != "rain" && key != "evening")
                 chatIndex = (chatIndex + 1) % schedule.Chatter.Length;
+            if (trailArt != null) key = TrailOpening.Recall(state,ResidentId,key);
             Say(episode?.Recall(state,ResidentId,key) ?? key);
             return;
         }

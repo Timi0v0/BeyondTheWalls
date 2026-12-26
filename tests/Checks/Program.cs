@@ -430,6 +430,7 @@ ResidentChecks.Run(Check);
 GatheringChecks.Run(Check);
 CompanionChecks.Run(Check);
 EpisodeChecks.Run(Check);
+OpeningChecks.Run(Check);
 ReunionChecks.Run(Check);
 DinnerChecks.Run(Check);
 ShelfChecks.Run(Check);
