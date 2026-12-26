@@ -88,6 +88,8 @@ public sealed partial class ModEntry : Mod
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}"))
                 + string.Concat(state.Episodes.Select(e => $" {e.Key}={e.Value.Choice}@{e.Value.Day}"))
+                + string.Concat(state.Memories.Where(m=>m.Value.Dinner!=null).Select(m =>
+                    $" {m.Key}.dinner={m.Value.Dinner!.Food}/{m.Value.Dinner.Introduction}@{m.Value.Dinner.Day}"))
                 + string.Concat(state.Memories.Select(m => $" {m.Key}={m.Value.Choice}@{m.Value.Day}:{m.Value.Trusted}")), LogLevel.Info));
         Helper.ConsoleCommands.Add("btw_return", "Return from camp to the mountain.", (_, _) => {
             if (Context.IsWorldReady && Game1.currentLocation.Name == Camp && !Game1.eventUp) Return();
@@ -213,6 +215,7 @@ public sealed partial class ModEntry : Mod
         if (!e.IsLocalPlayer) return;
         RemoveVisitor();
         if (PlayingSolo && TownDesk) Game1.showGlobalMessage(T("world.townEntry"));
+        if (PlayingSolo && e.NewLocation.Name=="Saloon") pending = PickUpDinner;
         if (e.NewLocation.Name != Camp) return;
         if (!PlayingSolo) { pending = Return; return; }
         try

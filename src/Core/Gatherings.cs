@@ -3,10 +3,11 @@ namespace BeyondTheWalls;
 public enum GatheringStatus { Locked, Away, Busy, Closed, Ready, Complete }
 
 // The host is a role in the script. Save the person who actually attended.
-public sealed class Gathering
+public sealed partial class Gathering
 {
     public const string Host = "host";
     public const string Narration = "note";
+    public static readonly int[] GuestPositions = { 16,20,14,22,12 };
     public string Id { get; set; } = "";
     public string Requires { get; set; } = "";
     public string? RequiresEpisode { get; set; }
@@ -23,13 +24,14 @@ public sealed class Gathering
             if (string.IsNullOrWhiteSpace(script.Id) || !ids.Add(script.Id)
                 || (script.RequiresEpisode == null ? !jobs.Any(j => j.Id == script.Requires)
                     : string.IsNullOrWhiteSpace(script.RequiresEpisode) || script.RequiresEpisode.Contains('/') || script.Requires != "")
-                || script.Guests is not { Length: 2 } || script.Guests.Distinct().Count() != 2
+                || script.Guests is not { Length: >= 2 } || script.Guests.Length > GuestPositions.Length
+                || script.Guests.Distinct().Count() != script.Guests.Length
                 || script.Guests.Any(id => id is Host or Narration || !guests.Any(g => g.Id == id)))
                 throw new InvalidDataException("Invalid gathering or cast: " + script.Id);
             var cast = script.Guests.Append(Host).ToHashSet();
             var actors = guests.Where(g => script.Guests.Contains(g.Id)).ToArray();
             if (actors.Max(g => g.Start) >= actors.Min(g => g.End)
-                || actors.Select(g => g.Actor ?? g.Id).Append(Progress.Courier).Distinct().Count() != 3
+                || actors.Select(g => g.Actor ?? g.Id).Append(Progress.Courier).Distinct().Count() != script.Guests.Length+1
                 || script.Lines == null || !cast.SetEquals(script.Lines.Where(role => role != Narration))
                 || script.Choices is not { Count: >= 1 and <= 3 }
                 || script.Choices.Any(c => string.IsNullOrWhiteSpace(c.Key)
@@ -37,6 +39,13 @@ public sealed class Gathering
                 throw new InvalidDataException("Invalid gathering dialogue or hours: " + script.Id);
             var keys = new[] { "title","invite","question" }.Concat(script.Lines.Select((_,i) => $"line.{i}"))
                 .Concat(script.Choices.Keys.SelectMany(c => new[] { c+".option", c+".reply", c+".memory" }));
+            if (script.DinnerAt != 0)
+            {
+                if (script.Guests.Length != 2 || script.DinnerAt < actors.Max(g=>g.Start)
+                    || script.DinnerAt >= actors.Min(g=>g.End) || script.DinnerAt%10 != 0 || script.DinnerAt%100 >= 60)
+                    throw new InvalidDataException("Invalid dinner time or cast.");
+                keys = keys.Concat(SharedDinner.Parts.Select(p=>"dinner."+p));
+            }
             foreach (var key in keys.Select(script.Key))
                 if (!translated(key)) throw new InvalidDataException("Missing text: " + key);
         }
@@ -51,6 +60,13 @@ public sealed class Gathering
                 : farm.Requests.GetValueOrDefault(Requires) != Stage.Complete)
             || guests.Any(g => Guests.Contains(g.Id) && g.UnlockScene != Id && !g.Unlocked(farm)))
             return GatheringStatus.Locked;
+        return Availability(calendar,guests,host,day,time,festival);
+    }
+
+    private GatheringStatus Availability(VisitCalendar calendar,Guest[] guests,string host,int day,int time,bool festival)
+    {
+        var farm = calendar.Farm;
+        if (!farm.CanWrite()) return GatheringStatus.Locked;
         if (!farm.Present(Progress.Courier,day) || !farm.Present(host,day)
             || guests.Any(g => Guests.Contains(g.Id) && !calendar.Present(g,day))) return GatheringStatus.Away;
         if (festival || calendar.On(day) != null) return GatheringStatus.Busy;
@@ -73,6 +89,7 @@ public sealed class Gathering
 
 public sealed class SharedMemory
 {
+    public SharedDinner? Dinner { get; set; }
     public int Day { get; set; } = -1;
     public string Choice { get; set; } = "";
     public string[] Participants { get; set; } = Array.Empty<string>();
@@ -80,7 +97,8 @@ public sealed class SharedMemory
     public string Name { get; set; } = "";
 
     public bool Valid() => Day >= 0 && !string.IsNullOrWhiteSpace(Choice) && !string.IsNullOrWhiteSpace(Name)
-        && Participants is { Length: 3 } && Participants.Distinct().Count() == 3
+        && Participants is { Length: >= 3 } && Participants.Length <= Gathering.GuestPositions.Length+1
+        && Participants.Distinct().Count() == Participants.Length && (Dinner == null || Dinner.Valid(Day))
         && !Participants.Any(string.IsNullOrWhiteSpace) && Participants.Contains(Trusted);
 }
 

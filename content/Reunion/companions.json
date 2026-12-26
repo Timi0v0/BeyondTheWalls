@@ -8,6 +8,7 @@
       "End": 2000,
       "UnlockScene": "timi0v0.beyondthewalls.reunion.knife",
       "Expressions": {
+        "fire.timi0v0.beyondthewalls.reunion.knife.dinner.laterReply": 1,
         "guest.timi0v0.beyondthewalls.reunion.mikasa.trusted": 1,
         "fire.timi0v0.beyondthewalls.reunion.knife.line.1": 2,
         "fire.timi0v0.beyondthewalls.reunion.knife.line.11": 1,
@@ -22,6 +23,7 @@
       "End": 2100,
       "UnlockScene": "timi0v0.beyondthewalls.reunion.knife",
       "Expressions": {
+        "fire.timi0v0.beyondthewalls.reunion.knife.dinner.bread": 1,
         "guest.timi0v0.beyondthewalls.reunion.eren.trusted": 1,
         "guest.timi0v0.beyondthewalls.reunion.eren.rain": 2,
         "fire.timi0v0.beyondthewalls.reunion.knife.line.4": 2,
@@ -34,6 +36,7 @@
     {
       "Id": "timi0v0.beyondthewalls.reunion.knife",
       "RequiresEpisode": "folded-map",
+      "DinnerAt": 1700,
       "Guests": [
         "timi0v0.beyondthewalls.reunion.mikasa",
         "timi0v0.beyondthewalls.reunion.eren"

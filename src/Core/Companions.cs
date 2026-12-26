@@ -6,7 +6,7 @@ public sealed class CompanionPack
     public string? Host { get; set; }
     public Guest[] Members { get; set; } = Array.Empty<Guest>();
     public Gathering[] Scenes { get; set; } = Array.Empty<Gathering>();
-    public static readonly int[] Positions = { 13,23,9,27 };
+    public static readonly int[] Positions = { 13,23,9,27,7,29 };
 
     public void Validate(string packId, Guest[] existing, Gathering[] scenes, Supply[] jobs, Func<string,bool> translated)
     {
@@ -27,7 +27,8 @@ public sealed class CompanionPack
             if (g.Expressions == null || g.Expressions.Any(e => e.Value is < 1 or > 63 || !translated(e.Key)))
                 throw new InvalidDataException("Invalid companion expression: "+g.Id);
         }
-        Gathering.Validate(Scenes,Members,jobs,translated);
+        // A later pack can invite partners from an already loaded companion pack.
+        Gathering.Validate(Scenes,existing.Concat(Members).ToArray(),jobs,translated);
         if (Scenes.Any(s => !s.Id.StartsWith(prefix,StringComparison.Ordinal)
             || scenes.Any(old => old.Id.Equals(s.Id,StringComparison.OrdinalIgnoreCase))))
             throw new InvalidDataException("Conflicting companion event ID.");

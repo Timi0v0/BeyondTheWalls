@@ -313,6 +313,11 @@ var after = Walkable(upgraded);
 var fireTiles = new[] { (16,13),(18,12),(20,13),(17,16),(18,16),(19,16) };
 Check(fireTiles.All(reachable.Contains) && fireTiles.All(after.Contains),"all campfire actors and approaches in both layouts");
 var places = CompanionPack.Positions.Select(x=>(x,13)).ToArray();
+Check(places.Length>=5 && places.All(p=>new[]{p.x-1,p.x+1}.Any(x=>reachable.Contains((x,13)) && after.Contains((x,13)))),
+    "approach every companion in both layouts");
+Check(Gathering.GuestPositions.Length==5 && Gathering.GuestPositions.Distinct().Count()==5
+    && Gathering.GuestPositions.All(x=>reachable.Contains((x,13)) && after.Contains((x,13))),
+    "six cast positions with host in both layouts");
 Check(places.Distinct().Count()==places.Length && !places.Intersect(fireTiles).Any()
     && places.All(reachable.Contains) && places.All(after.Contains),"companion tiles free in both layouts");
 var west = Layout("WestBoard");
@@ -426,4 +431,5 @@ GatheringChecks.Run(Check);
 CompanionChecks.Run(Check);
 EpisodeChecks.Run(Check);
 ReunionChecks.Run(Check);
+DinnerChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");
