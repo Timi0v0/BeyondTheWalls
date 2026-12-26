@@ -39,6 +39,11 @@ public sealed partial class Gathering
                 throw new InvalidDataException("Invalid gathering dialogue or hours: " + script.Id);
             var keys = new[] { "title","invite","question" }.Concat(script.Lines.Select((_,i) => $"line.{i}"))
                 .Concat(script.Choices.Keys.SelectMany(c => new[] { c+".option", c+".reply", c+".memory" }));
+            if (script.HasShelf)
+            {
+                if (script.DinnerAt==0) throw new InvalidDataException("Shelf requires a dinner.");
+                keys = keys.Concat(BowlShelf.Parts.Select(p=>"shelf."+p));
+            }
             if (script.DinnerAt != 0)
             {
                 if (script.Guests.Length != 2 || script.DinnerAt < actors.Max(g=>g.Start)
@@ -89,6 +94,7 @@ public sealed partial class Gathering
 
 public sealed class SharedMemory
 {
+    public int? ShelfDay { get; set; }
     public SharedDinner? Dinner { get; set; }
     public int Day { get; set; } = -1;
     public string Choice { get; set; } = "";
@@ -99,6 +105,7 @@ public sealed class SharedMemory
     public bool Valid() => Day >= 0 && !string.IsNullOrWhiteSpace(Choice) && !string.IsNullOrWhiteSpace(Name)
         && Participants is { Length: >= 3 } && Participants.Length <= Gathering.GuestPositions.Length+1
         && Participants.Distinct().Count() == Participants.Length && (Dinner == null || Dinner.Valid(Day))
+        && (ShelfDay == null || ShelfDay > Dinner?.Day)
         && !Participants.Any(string.IsNullOrWhiteSpace) && Participants.Contains(Trusted);
 }
 

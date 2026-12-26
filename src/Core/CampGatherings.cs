@@ -71,8 +71,11 @@ public sealed partial class ModEntry
                     date = DateLabel(entry.Day), title = FireText(s,"title"), name = entry.Name,
                     memory = FireText(s,entry.Choice+".memory"), points = state.Trust(entry.Trusted)
                 }).ToString();
-                return s.DinnerAt!=0 && entry.Dinner?.Day is int day
-                    ? note+"^"+DateLabel(day)+"　"+FireText(s,"dinner."+entry.Dinner.Introduction+".note") : note;
+                if (s.DinnerAt!=0 && entry.Dinner?.Day is int day)
+                    note+="^"+DateLabel(day)+"　"+FireText(s,"dinner."+entry.Dinner.Introduction+".note");
+                if (s.HasShelf && entry.ShelfDay is int found)
+                    note+="^"+DateLabel(found)+"　"+ShelfText(s,"note")+"^"+ShelfText(s,"loan")+"^"+ShelfText(s,"return");
+                return note.Replace("\n","^");
             })));
         }
         var pendingScenes = PendingGatherings().ToArray();

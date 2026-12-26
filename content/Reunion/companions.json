@@ -24,6 +24,7 @@
       "UnlockScene": "timi0v0.beyondthewalls.reunion.knife",
       "Expressions": {
         "fire.timi0v0.beyondthewalls.reunion.knife.dinner.bread": 1,
+        "fire.timi0v0.beyondthewalls.reunion.knife.shelf.eren": 1,
         "guest.timi0v0.beyondthewalls.reunion.eren.trusted": 1,
         "guest.timi0v0.beyondthewalls.reunion.eren.rain": 2,
         "fire.timi0v0.beyondthewalls.reunion.knife.line.4": 2,
@@ -37,6 +38,7 @@
       "Id": "timi0v0.beyondthewalls.reunion.knife",
       "RequiresEpisode": "folded-map",
       "DinnerAt": 1700,
+      "HasShelf": true,
       "Guests": [
         "timi0v0.beyondthewalls.reunion.mikasa",
         "timi0v0.beyondthewalls.reunion.eren"

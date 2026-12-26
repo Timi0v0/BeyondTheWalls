@@ -61,7 +61,7 @@ public sealed partial class ModEntry : Mod
             return;
         }
         var events = Helper.Events;
-        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); LoadEpisode(); LoadCompanions(); };
+        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); LoadEpisode(); LoadCompanions(); LoadShelves(); };
         events.Content.AssetRequested += LoadData;
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
@@ -88,6 +88,7 @@ public sealed partial class ModEntry : Mod
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}"))
                 + string.Concat(state.Episodes.Select(e => $" {e.Key}={e.Value.Choice}@{e.Value.Day}"))
+                + string.Concat(state.Memories.Where(m=>m.Value.ShelfDay!=null).Select(m=>$" {m.Key}.shelf@{m.Value.ShelfDay}"))
                 + string.Concat(state.Memories.Where(m=>m.Value.Dinner!=null).Select(m =>
                     $" {m.Key}.dinner={m.Value.Dinner!.Food}/{m.Value.Dinner.Introduction}@{m.Value.Dinner.Day}"))
                 + string.Concat(state.Memories.Select(m => $" {m.Key}={m.Value.Choice}@{m.Value.Day}:{m.Value.Trusted}")), LogLevel.Info));
@@ -189,6 +190,7 @@ public sealed partial class ModEntry : Mod
         foreach (var job in jobs) state.Reconcile(job, Arrived(job.Letter));
         state.Settle(Today, routes, Arrived, id => Game1.addMail(id));
         AdvanceStories();
+        shelfReminder = shelfArt.Keys.Any(s=>ShelfStatus(s)==GatheringStatus.Ready);
     }
 
     private void RemoveVisitor()
@@ -276,6 +278,11 @@ public sealed partial class ModEntry : Mod
             return;
         }
         if (gatheringActors.Count > 0) ClearGathering();
+        if (shelfReminder && HomeShelf() is Gathering shelf)
+        {
+            shelfReminder=false;
+            Game1.showGlobalMessage(ShelfText(shelf,"reminder"));
+        }
         if (visitor == null || Game1.currentLocation.Name != Camp) return;
         float dx = TargetX() * 64 - visitor.Position.X;
         if (dx == 0)
@@ -357,8 +364,8 @@ public sealed partial class ModEntry : Mod
         {
             Helper.Input.Suppress(e.Button);
             if (TownDesk) { OpenBoard(true); return; }
-            Game1.drawObjectDialogue(string.Join("^", new[] { Summary(), EpisodeHint(), VisitSummary(), TripSummary(), BuildSummary(), WorldSummary(), FireSummary() }
-                .Where(s => s.Length > 0)));
+            if (HomeShelf() is Gathering shelf) OfferShelf(shelf);
+            else ShowProgress();
             return;
         }
         if (!e.Button.IsActionButton()) return;

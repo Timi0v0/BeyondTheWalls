@@ -432,4 +432,5 @@ CompanionChecks.Run(Check);
 EpisodeChecks.Run(Check);
 ReunionChecks.Run(Check);
 DinnerChecks.Run(Check);
+ShelfChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

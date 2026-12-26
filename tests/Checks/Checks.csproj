@@ -8,6 +8,7 @@
     <Compile Include="../../src/Core/ResidentEpisodes.cs" Link="ResidentEpisodes.cs" />
     <Compile Include="../../src/Core/Gatherings.cs" Link="Gatherings.cs" />
     <Compile Include="../../src/Core/SharedDinner.cs" Link="SharedDinner.cs" />
+    <Compile Include="../../src/Core/BowlShelf.cs" Link="BowlShelf.cs" />
     <Compile Include="../../src/Core/Companions.cs" Link="Companions.cs" />
     <Compile Include="../../src/Core/Progress.cs" Link="Progress.cs" />
     <Compile Include="../../src/Core/SaveMigration.cs" Link="SaveMigration.cs" />
