@@ -91,6 +91,10 @@
       "RequiresTable": "timi0v0.beyondthewalls.reunion.knife",
       "AfterScene": "timi0v0.beyondthewalls.scouts.fire",
       "PostsNotice": true,
+      "SeaGuests": [
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "timi0v0.beyondthewalls.reunion.eren"
+      ],
       "Guests": [
         "timi0v0.beyondthewalls.reunion.mikasa",
         "timi0v0.beyondthewalls.reunion.eren",

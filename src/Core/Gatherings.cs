@@ -61,6 +61,10 @@ public sealed partial class Gathering
             if (script.ParcelLine is int index) keys=keys.Concat(new[] { $"line.{index}.soup",$"line.{index}.bread" });
             if (script.PostsNotice) keys=keys.Concat(script.Choices.Keys.SelectMany(c=>
                 new[] { c+".board",c+".detail",c+".hint" }));
+            if (script.SeaGuests==null || script.HasSea && (script.RequiresEpisode==null || script.SeaGuests.Length!=2
+                || script.SeaGuests.Distinct().Count()!=2 || script.SeaGuests.Except(script.Guests).Any()))
+                throw new InvalidDataException("Invalid seaside companions.");
+            if (script.HasSea) keys=keys.Concat(FirstSea.Parts.Select(p=>"sea."+p));
             if (script.HasShelf)
             {
                 if (script.DinnerAt==0) throw new InvalidDataException("Shelf requires a dinner.");
@@ -124,6 +128,7 @@ public sealed partial class Gathering
 
 public sealed class SharedMemory
 {
+    public SeaVisit? Sea { get; set; }
     public EpisodeRecord? Parcel { get; set; }
     public int? ShelfDay { get; set; }
     public SharedDinner? Dinner { get; set; }
@@ -138,6 +143,7 @@ public sealed class SharedMemory
         && Participants.Distinct().Count() == Participants.Length && (Dinner == null || Dinner.Valid(Day))
         && (ShelfDay == null || ShelfDay > Dinner?.Day)
         && (Parcel == null || Parcel.Day > ShelfDay && Parcel.Choice is "soup" or "bread")
+        && (Sea == null || Sea.Valid(Day))
         && !Participants.Any(string.IsNullOrWhiteSpace) && Participants.Contains(Trusted);
 }
 

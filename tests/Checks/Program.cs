@@ -436,4 +436,5 @@ DinnerChecks.Run(Check);
 ShelfChecks.Run(Check);
 TableChecks.Run(Check);
 ScoutsChecks.Run(Check);
+SeaChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

@@ -7,6 +7,11 @@
   "PortraitCount": 12,
   "Expressions": {
     "intro": 1,
+    "sea.invite": 7,
+    "sea.wait": 8,
+    "sea.return": 1,
+    "sea.sight": 3,
+    "sea.promise": 2,
     "fire.timi0v0.beyondthewalls.reunion.knife.table.welcome": 7,
     "fire.timi0v0.beyondthewalls.reunion.knife.table.count": 3,
     "opening.name": 8,

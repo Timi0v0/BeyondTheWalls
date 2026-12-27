@@ -52,7 +52,7 @@ public sealed partial class ModEntry
             ? shelfArt.Keys.FirstOrDefault(s=>ShelfStatus(s)==GatheringStatus.Ready) : null;
 
     private void ShowProgress() =>
-        Game1.drawObjectDialogue(string.Join("^",new[] { Summary(), TableHint(), ShelfHint(), EpisodeHint(), VisitSummary(),
+        Game1.drawObjectDialogue(string.Join("^",new[] { Summary(), SeaHint(), TableHint(), ShelfHint(), EpisodeHint(), VisitSummary(),
             TripSummary(), BuildSummary(), WorldSummary(), FireSummary() }.Where(s=>s.Length>0)));
 
     private void OfferShelf(Gathering scene)

@@ -16,6 +16,7 @@ internal abstract class IllustratedMenu : IClickableMenu
 
     protected readonly Func<string,string> text;
     private readonly Texture2D art;
+    protected virtual Texture2D IllustrationArt => art;
     private readonly string location;
     private float zoom;
     protected Point hover=new(-1,-1);
@@ -112,7 +113,7 @@ internal abstract class IllustratedMenu : IClickableMenu
         Panel(Close,Ink,Close.Contains(hover)?Gold:Brass);
         Label("×",Close,Ink,true);
         Panel(new(20,72,680,456),Ink,Brass,2);
-        b.Draw(art,Screen(Illustration),Color.White);
+        b.Draw(IllustrationArt,Screen(Illustration),Color.White);
         Panel(new(708,72,308,456),Ink,Brass,4);
         Panel(new(716,80,292,440),Rust,Paper);
         Corners(new(722,86,280,428),Brass);

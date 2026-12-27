@@ -69,6 +69,7 @@ public sealed partial class ModEntry : Mod
             LoadCompanions();
             LoadShelves();
             LoadTables();
+            LoadSeaside();
         };
         events.Content.AssetRequested += LoadData;
         events.GameLoop.SaveLoaded += (_, _) => Read();
@@ -97,6 +98,8 @@ public sealed partial class ModEntry : Mod
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}"))
                 + string.Concat(state.Episodes.Select(e => $" {e.Key}={e.Value.Choice}@{e.Value.Day}"))
+                + string.Concat(state.Memories.Where(m=>m.Value.Sea!=null).Select(m=>
+                    $" {m.Key}.sea={m.Value.Sea!.Trip?.Choice??"later"}@{m.Value.Sea.Trip?.Day??m.Value.Sea.Deferred}"))
                 + string.Concat(state.Memories.Where(m=>m.Value.ShelfDay!=null).Select(m=>$" {m.Key}.shelf@{m.Value.ShelfDay}"))
                 + string.Concat(state.Memories.Where(m=>m.Value.Parcel!=null).Select(m=>$" {m.Key}.parcel={m.Value.Parcel!.Choice}@{m.Value.Parcel.Day}"))
                 + string.Concat(state.Memories.Where(m=>m.Value.Dinner!=null).Select(m =>
@@ -201,11 +204,13 @@ public sealed partial class ModEntry : Mod
         state.Settle(Today, routes, Arrived, id => Game1.addMail(id));
         AdvanceStories();
         TableLetters();
+        seaPrompted=false;
         shelfReminder = shelfArt.Keys.Any(s=>ShelfStatus(s)==GatheringStatus.Ready);
     }
 
     private void RemoveVisitor()
     {
+        RemoveSeaVisitor();
         pending = null;
         episodeDismissed = false;
         ClearGathering(false);
@@ -229,6 +234,8 @@ public sealed partial class ModEntry : Mod
         RemoveVisitor();
         if (PlayingSolo && TownDesk) Game1.showGlobalMessage(T("world.townEntry"));
         if (PlayingSolo && e.NewLocation.Name=="Saloon") pending = PickUpDinner;
+        if (PlayingSolo && e.OldLocation?.Name=="FarmHouse" && e.NewLocation.Name=="Farm")
+            pending = GreetAtDoor;
         if (e.NewLocation.Name != Camp) return;
         if (!PlayingSolo) { pending = Return; return; }
         try
@@ -282,6 +289,7 @@ public sealed partial class ModEntry : Mod
     private void Tick()
     {
         if (!Context.IsPlayerFree) return;
+        RemoveSeaVisitor();
         if (pending != null)
         {
             var run = pending;
@@ -384,6 +392,7 @@ public sealed partial class ModEntry : Mod
             if (TownDesk) { OpenBoard(true); return; }
             if (AtMemoryFlag()) { InviteOpening(true); return; }
             if (SaloonTable() is Gathering table) { OfferTable(table); return; }
+            if (HomeSea() is Gathering sea) { InviteSea(sea); return; }
             if (HomeShelf() is Gathering shelf) OfferShelf(shelf);
             else ShowProgress();
             return;

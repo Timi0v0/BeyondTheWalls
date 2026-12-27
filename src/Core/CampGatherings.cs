@@ -78,6 +78,8 @@ public sealed partial class ModEntry
                     note+="^"+DateLabel(found)+"　"+ShelfText(s,"note")+"^"+ShelfText(s,"loan")+"^"+ShelfText(s,"return");
                 if (s.HasTable && entry.Parcel is EpisodeRecord parcel)
                     note+="^"+DateLabel(parcel.Day)+"　"+TableText(s,parcel.Choice+".note");
+                if (s.HasSea && entry.Sea?.Trip is EpisodeRecord trip)
+                    note+="^"+DateLabel(trip.Day)+"　"+SeaText(s,trip.Choice+".note");
                 return note.Replace("\n","^");
             })));
         }
