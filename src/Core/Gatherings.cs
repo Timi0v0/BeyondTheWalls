@@ -44,6 +44,11 @@ public sealed partial class Gathering
                 if (script.DinnerAt==0) throw new InvalidDataException("Shelf requires a dinner.");
                 keys = keys.Concat(BowlShelf.Parts.Select(p=>"shelf."+p));
             }
+            if (script.HasTable)
+            {
+                if (!script.HasShelf) throw new InvalidDataException("Six chairs requires a cupboard scene.");
+                keys = keys.Concat(SixChairs.Parts.Select(p=>"table."+p));
+            }
             if (script.DinnerAt != 0)
             {
                 if (script.Guests.Length != 2 || script.DinnerAt < actors.Max(g=>g.Start)
@@ -61,6 +66,7 @@ public sealed partial class Gathering
         var farm = calendar.Farm;
         if (farm.Memories.ContainsKey(Id)) return GatheringStatus.Complete;
         if (!farm.CanWrite() || !farm.CampEstablished || !farm.HasMet(host)
+            || RequiresTable!=null && farm.Memories.GetValueOrDefault(RequiresTable)?.Parcel==null
             || (RequiresEpisode != null ? !farm.Episodes.ContainsKey(host+"/"+RequiresEpisode)
                 : farm.Requests.GetValueOrDefault(Requires) != Stage.Complete)
             || guests.Any(g => Guests.Contains(g.Id) && g.UnlockScene != Id && !g.Unlocked(farm)))
@@ -94,6 +100,7 @@ public sealed partial class Gathering
 
 public sealed class SharedMemory
 {
+    public EpisodeRecord? Parcel { get; set; }
     public int? ShelfDay { get; set; }
     public SharedDinner? Dinner { get; set; }
     public int Day { get; set; } = -1;
@@ -106,6 +113,7 @@ public sealed class SharedMemory
         && Participants is { Length: >= 3 } && Participants.Length <= Gathering.GuestPositions.Length+1
         && Participants.Distinct().Count() == Participants.Length && (Dinner == null || Dinner.Valid(Day))
         && (ShelfDay == null || ShelfDay > Dinner?.Day)
+        && (Parcel == null || Parcel.Day > ShelfDay && Parcel.Choice is "soup" or "bread")
         && !Participants.Any(string.IsNullOrWhiteSpace) && Participants.Contains(Trusted);
 }
 

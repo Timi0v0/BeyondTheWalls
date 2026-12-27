@@ -29,6 +29,8 @@ public sealed class CompanionPack
         }
         // A later pack can invite partners from an already loaded companion pack.
         Gathering.Validate(Scenes,existing.Concat(Members).ToArray(),jobs,translated);
+        if (Scenes.Any(s=>s.RequiresTable!=null && !scenes.Any(old=>old.HasTable && old.Id==s.RequiresTable)))
+            throw new InvalidDataException("Missing prerequisite table in an earlier pack.");
         if (Scenes.Any(s => !s.Id.StartsWith(prefix,StringComparison.Ordinal)
             || scenes.Any(old => old.Id.Equals(s.Id,StringComparison.OrdinalIgnoreCase))))
             throw new InvalidDataException("Conflicting companion event ID.");

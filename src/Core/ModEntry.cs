@@ -61,7 +61,15 @@ public sealed partial class ModEntry : Mod
             return;
         }
         var events = Helper.Events;
-        events.GameLoop.GameLaunched += (_, _) => { sign = Texture("sign"); LoadResident(); LoadOpening(); LoadEpisode(); LoadCompanions(); LoadShelves(); };
+        events.GameLoop.GameLaunched += (_, _) => {
+            sign = Texture("sign");
+            LoadResident();
+            LoadOpening();
+            LoadEpisode();
+            LoadCompanions();
+            LoadShelves();
+            LoadTables();
+        };
         events.Content.AssetRequested += LoadData;
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
@@ -90,6 +98,7 @@ public sealed partial class ModEntry : Mod
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}"))
                 + string.Concat(state.Episodes.Select(e => $" {e.Key}={e.Value.Choice}@{e.Value.Day}"))
                 + string.Concat(state.Memories.Where(m=>m.Value.ShelfDay!=null).Select(m=>$" {m.Key}.shelf@{m.Value.ShelfDay}"))
+                + string.Concat(state.Memories.Where(m=>m.Value.Parcel!=null).Select(m=>$" {m.Key}.parcel={m.Value.Parcel!.Choice}@{m.Value.Parcel.Day}"))
                 + string.Concat(state.Memories.Where(m=>m.Value.Dinner!=null).Select(m =>
                     $" {m.Key}.dinner={m.Value.Dinner!.Food}/{m.Value.Dinner.Introduction}@{m.Value.Dinner.Day}"))
                 + string.Concat(state.Memories.Select(m => $" {m.Key}={m.Value.Choice}@{m.Value.Day}:{m.Value.Trusted}")), LogLevel.Info));
@@ -191,6 +200,7 @@ public sealed partial class ModEntry : Mod
         SendTrailLetter();
         state.Settle(Today, routes, Arrived, id => Game1.addMail(id));
         AdvanceStories();
+        TableLetters();
         shelfReminder = shelfArt.Keys.Any(s=>ShelfStatus(s)==GatheringStatus.Ready);
     }
 
@@ -373,6 +383,7 @@ public sealed partial class ModEntry : Mod
             Helper.Input.Suppress(e.Button);
             if (TownDesk) { OpenBoard(true); return; }
             if (AtMemoryFlag()) { InviteOpening(true); return; }
+            if (SaloonTable() is Gathering table) { OfferTable(table); return; }
             if (HomeShelf() is Gathering shelf) OfferShelf(shelf);
             else ShowProgress();
             return;

@@ -75,6 +75,8 @@ public sealed partial class ModEntry
                     note+="^"+DateLabel(day)+"　"+FireText(s,"dinner."+entry.Dinner.Introduction+".note");
                 if (s.HasShelf && entry.ShelfDay is int found)
                     note+="^"+DateLabel(found)+"　"+ShelfText(s,"note")+"^"+ShelfText(s,"loan")+"^"+ShelfText(s,"return");
+                if (s.HasTable && entry.Parcel is EpisodeRecord parcel)
+                    note+="^"+DateLabel(parcel.Day)+"　"+TableText(s,parcel.Choice+".note");
                 return note.Replace("\n","^");
             })));
         }

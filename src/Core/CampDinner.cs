@@ -35,6 +35,7 @@ public sealed partial class ModEntry
                 Game1.drawObjectDialogue(FireText(scene,"dinner.pickup"));
                 return;
             }
+        if (SaloonTable() is Gathering table) OfferTable(table);
     }
 
     private IEnumerable<Stock> DinnerStock() => Inventory().Where(item =>

@@ -434,4 +434,5 @@ OpeningChecks.Run(Check);
 ReunionChecks.Run(Check);
 DinnerChecks.Run(Check);
 ShelfChecks.Run(Check);
+TableChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

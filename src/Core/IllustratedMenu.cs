@@ -69,7 +69,7 @@ internal abstract class IllustratedMenu : IClickableMenu
             string line="";
             foreach (char ch in paragraph)
             {
-                if (Game1.smallFont.MeasureString(line+ch).X>238 && !"。，！？”…".Contains(ch))
+                if (Game1.smallFont.MeasureString(line+ch).X>238 && !"。，、！？”…".Contains(ch))
                 {
                     Label(line,new(738,y,250,32),Ink,false,false);
                     y+=34;
