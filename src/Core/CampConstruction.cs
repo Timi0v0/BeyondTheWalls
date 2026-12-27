@@ -75,7 +75,19 @@ public sealed partial class ModEntry
         string hint = Upgraded ? BuildSummary() : state.KitchenOpens != null ? T("build.tomorrow")
             : state.CanBuild(kitchen) ? T("build.rules") : T("build.locked");
         return new BoardPage(T("build.project"),T("build.name"),T("build.progress"),$"{total-left} / {total}",
-            hint,kitchen.Materials.Select(DonationRow).ToArray());
+            hint,Notices().Concat(kitchen.Materials.Select(DonationRow)).ToArray());
+    }
+
+    private IEnumerable<BoardRow> Notices()
+    {
+        foreach (var scene in gatherings.Where(g=>g.PostsNotice))
+        {
+            if (!state!.Memories.TryGetValue(scene.Id,out var entry) || !scene.Choices.ContainsKey(entry.Choice)) continue;
+            string Text(string key) => FireText(scene,entry.Choice+"."+key);
+            var icon=ItemRegistry.GetDataOrErrorItem("(O)388");
+            yield return new BoardRow(icon.GetTexture(),icon.GetSourceRect(),Text("board"),Text("detail"),
+                Text("hint"),entry.Name);
+        }
     }
 
     private BoardRow DonationRow(Cargo cost)

@@ -1,0 +1,120 @@
+{
+  "Host": "timi0v0.beyondthewalls.armin",
+  "Members": [
+    {
+      "Id": "timi0v0.beyondthewalls.scouts.sasha",
+      "Sprite": "Sasha",
+      "Start": 1100,
+      "End": 2000,
+      "UnlockScene": "timi0v0.beyondthewalls.scouts.fire",
+      "Expressions": {
+        "guest.timi0v0.beyondthewalls.scouts.sasha.rain": 2,
+        "guest.timi0v0.beyondthewalls.scouts.sasha.trusted": 1,
+        "fire.timi0v0.beyondthewalls.scouts.fire.line.6": 2,
+        "fire.timi0v0.beyondthewalls.scouts.fire.seed.reply": 1,
+        "fire.timi0v0.beyondthewalls.scouts.key.kitchen.reply": 1
+      }
+    },
+    {
+      "Id": "timi0v0.beyondthewalls.scouts.connie",
+      "Sprite": "Connie",
+      "Start": 1300,
+      "End": 1900,
+      "UnlockScene": "timi0v0.beyondthewalls.scouts.fire",
+      "Expressions": {
+        "guest.timi0v0.beyondthewalls.scouts.connie.rain": 2,
+        "guest.timi0v0.beyondthewalls.scouts.connie.trusted": 1,
+        "fire.timi0v0.beyondthewalls.scouts.fire.line.3": 1,
+        "fire.timi0v0.beyondthewalls.scouts.fire.line.5": 2,
+        "fire.timi0v0.beyondthewalls.scouts.fire.rope.reply": 1,
+        "fire.timi0v0.beyondthewalls.scouts.key.line.5": 2,
+        "fire.timi0v0.beyondthewalls.scouts.key.line.8": 1
+      }
+    },
+    {
+      "Id": "timi0v0.beyondthewalls.scouts.jean",
+      "Sprite": "Jean",
+      "Start": 1500,
+      "End": 2100,
+      "UnlockScene": "timi0v0.beyondthewalls.scouts.fire",
+      "Expressions": {
+        "guest.timi0v0.beyondthewalls.scouts.jean.rain": 2,
+        "guest.timi0v0.beyondthewalls.scouts.jean.trusted": 1,
+        "fire.timi0v0.beyondthewalls.scouts.fire.line.10": 1,
+        "fire.timi0v0.beyondthewalls.scouts.fire.line.12": 2,
+        "fire.timi0v0.beyondthewalls.scouts.fire.wheel.reply": 1,
+        "fire.timi0v0.beyondthewalls.scouts.key.line.4": 2,
+        "fire.timi0v0.beyondthewalls.scouts.key.ledger.reply": 1
+      }
+    }
+  ],
+  "Scenes": [
+    {
+      "Id": "timi0v0.beyondthewalls.scouts.fire",
+      "RequiresEpisode": "folded-map",
+      "RequiresTable": "timi0v0.beyondthewalls.reunion.knife",
+      "ParcelLine": 2,
+      "Guests": [
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "timi0v0.beyondthewalls.reunion.eren",
+        "timi0v0.beyondthewalls.scouts.sasha",
+        "timi0v0.beyondthewalls.scouts.connie",
+        "timi0v0.beyondthewalls.scouts.jean"
+      ],
+      "Lines": [
+        "note",
+        "host",
+        "timi0v0.beyondthewalls.scouts.sasha",
+        "timi0v0.beyondthewalls.scouts.connie",
+        "timi0v0.beyondthewalls.scouts.sasha",
+        "timi0v0.beyondthewalls.scouts.connie",
+        "timi0v0.beyondthewalls.scouts.sasha",
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "timi0v0.beyondthewalls.scouts.jean",
+        "timi0v0.beyondthewalls.reunion.eren",
+        "timi0v0.beyondthewalls.scouts.jean",
+        "note",
+        "timi0v0.beyondthewalls.scouts.jean",
+        "timi0v0.beyondthewalls.scouts.sasha",
+        "host",
+        "timi0v0.beyondthewalls.scouts.connie"
+      ],
+      "Choices": {
+        "seed": "timi0v0.beyondthewalls.scouts.sasha",
+        "rope": "timi0v0.beyondthewalls.scouts.connie",
+        "wheel": "timi0v0.beyondthewalls.scouts.jean"
+      }
+    },
+    {
+      "Id": "timi0v0.beyondthewalls.scouts.key",
+      "RequiresEpisode": "folded-map",
+      "RequiresTable": "timi0v0.beyondthewalls.reunion.knife",
+      "AfterScene": "timi0v0.beyondthewalls.scouts.fire",
+      "PostsNotice": true,
+      "Guests": [
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "timi0v0.beyondthewalls.reunion.eren",
+        "timi0v0.beyondthewalls.scouts.sasha",
+        "timi0v0.beyondthewalls.scouts.connie",
+        "timi0v0.beyondthewalls.scouts.jean"
+      ],
+      "Lines": [
+        "note",
+        "host",
+        "timi0v0.beyondthewalls.reunion.mikasa",
+        "timi0v0.beyondthewalls.scouts.sasha",
+        "timi0v0.beyondthewalls.scouts.jean",
+        "timi0v0.beyondthewalls.scouts.connie",
+        "timi0v0.beyondthewalls.reunion.eren",
+        "note",
+        "timi0v0.beyondthewalls.scouts.connie",
+        "host",
+        "timi0v0.beyondthewalls.scouts.jean"
+      ],
+      "Choices": {
+        "kitchen": "timi0v0.beyondthewalls.scouts.sasha",
+        "ledger": "timi0v0.beyondthewalls.scouts.jean"
+      }
+    }
+  ]
+}

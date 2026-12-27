@@ -50,6 +50,7 @@ public sealed partial class ModEntry
 
     private string FireHint(Gathering script)
     {
+        if (script.WaitingOvernight(state!,Today)) return FireText(script,"tomorrow");
         var group = fireCast.Where(g => script.Guests.Contains(g.Id)).ToArray();
         string hours = Hours(new Guest { Start = group.Max(g => g.Start), End = group.Min(g => g.End) });
         string hint = FireStatus(script) switch {
@@ -156,7 +157,7 @@ public sealed partial class ModEntry
     {
         if (index < script.Lines.Length)
         {
-            SpeakAtFire(script,script.Lines[index],$"line.{index}");
+            SpeakAtFire(script,script.Lines[index],script.LinePart(state!,index));
             pending = () => ShowGathering(script,index+1);
             return;
         }

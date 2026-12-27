@@ -11,10 +11,24 @@ public sealed partial class Gathering
     public string Id { get; set; } = "";
     public string Requires { get; set; } = "";
     public string? RequiresEpisode { get; set; }
+    public string? AfterScene { get; set; }
+    public int? ParcelLine { get; set; }
+    public bool PostsNotice { get; set; }
     public string[] Guests { get; set; } = Array.Empty<string>();
     public string[] Lines { get; set; } = Array.Empty<string>();
     public Dictionary<string,string> Choices { get; set; } = new();
     public string Key(string part) => $"fire.{Id}.{part}";
+
+    public bool WaitingOvernight(Progress farm,int day) => AfterScene!=null
+        && farm.Memories.TryGetValue(AfterScene,out var prior) && day<=prior.Day;
+
+    public string LinePart(Progress farm,int index)
+    {
+        string part=$"line.{index}";
+        if (ParcelLine==index && RequiresTable!=null && farm.Memories.GetValueOrDefault(RequiresTable)?.Parcel is EpisodeRecord parcel)
+            return part+"."+parcel.Choice;
+        return part;
+    }
 
     public static void Validate(Gathering[] scripts, Guest[] guests, Supply[] jobs, Func<string,bool> translated)
     {
@@ -37,8 +51,16 @@ public sealed partial class Gathering
                 || script.Choices.Any(c => string.IsNullOrWhiteSpace(c.Key)
                     || c.Key.Equals("Later",StringComparison.OrdinalIgnoreCase) || !cast.Contains(c.Value)))
                 throw new InvalidDataException("Invalid gathering dialogue or hours: " + script.Id);
+            if (script.AfterScene!=null && (script.AfterScene==script.Id || !ids.Any(id=>id==script.AfterScene)))
+                throw new InvalidDataException("Prerequisite must be an earlier scene in this pack.");
+            if (script.ParcelLine is int line && (script.RequiresTable==null || line<0 || line>=script.Lines.Length))
+                throw new InvalidDataException("Invalid parcel response.");
             var keys = new[] { "title","invite","question" }.Concat(script.Lines.Select((_,i) => $"line.{i}"))
                 .Concat(script.Choices.Keys.SelectMany(c => new[] { c+".option", c+".reply", c+".memory" }));
+            if (script.AfterScene!=null) keys=keys.Append("tomorrow");
+            if (script.ParcelLine is int index) keys=keys.Concat(new[] { $"line.{index}.soup",$"line.{index}.bread" });
+            if (script.PostsNotice) keys=keys.Concat(script.Choices.Keys.SelectMany(c=>
+                new[] { c+".board",c+".detail",c+".hint" }));
             if (script.HasShelf)
             {
                 if (script.DinnerAt==0) throw new InvalidDataException("Shelf requires a dinner.");
@@ -66,11 +88,13 @@ public sealed partial class Gathering
         var farm = calendar.Farm;
         if (farm.Memories.ContainsKey(Id)) return GatheringStatus.Complete;
         if (!farm.CanWrite() || !farm.CampEstablished || !farm.HasMet(host)
+            || AfterScene!=null && !farm.Memories.ContainsKey(AfterScene)
             || RequiresTable!=null && farm.Memories.GetValueOrDefault(RequiresTable)?.Parcel==null
             || (RequiresEpisode != null ? !farm.Episodes.ContainsKey(host+"/"+RequiresEpisode)
                 : farm.Requests.GetValueOrDefault(Requires) != Stage.Complete)
             || guests.Any(g => Guests.Contains(g.Id) && g.UnlockScene != Id && !g.Unlocked(farm)))
             return GatheringStatus.Locked;
+        if (WaitingOvernight(farm,day)) return GatheringStatus.Closed;
         return Availability(calendar,guests,host,day,time,festival);
     }
 

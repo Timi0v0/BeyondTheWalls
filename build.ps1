@@ -1,5 +1,6 @@
 [CmdletBinding()]
-param([string]$GamePath = $env:STARDEW_GAME_PATH, [string]$ModsPath, [switch]$Test, [switch]$WithPost, [switch]$WithArmin, [switch]$WithReunion)
+param([string]$GamePath = $env:STARDEW_GAME_PATH, [string]$ModsPath, [switch]$Test, [switch]$WithPost, [switch]$WithArmin, [switch]$WithReunion, [switch]$WithScouts)
+if ($WithScouts) { $WithReunion = $true }
 $ErrorActionPreference = 'Stop'
 if (!$GamePath) {
     $GamePath = @("D:\Steam\steamapps\common\Stardew Valley", "${env:ProgramFiles(x86)}\Steam\steamapps\common\Stardew Valley") |
@@ -27,9 +28,9 @@ try {
     $dist = New-Item -ItemType Directory -Path dist -Force
     $zip = Join-Path $dist "BeyondTheWalls-$($meta.Version).zip"
     Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
-    foreach ($name in 'Post','Armin','Reunion') {
+    foreach ($name in 'Post','Armin','Reunion','Scouts') {
         if (($name -eq 'Post' -and !$WithPost) -or ($name -eq 'Armin' -and !$WithArmin -and !$WithReunion) -or
-            ($name -eq 'Reunion' -and !$WithReunion)) { continue }
+            ($name -eq 'Reunion' -and !$WithReunion) -or ($name -eq 'Scouts' -and !$WithScouts)) { continue }
         $addon = Join-Path $stage "BeyondTheWalls.$name"
         Copy-Item -LiteralPath "content/$name" -Destination $addon -Recurse
         $addonMeta = Get-Content -LiteralPath "$addon/manifest.json" -Raw | ConvertFrom-Json
@@ -41,6 +42,11 @@ try {
         $trio = Join-Path $dist "BeyondTheWalls-Trio-$($meta.Version).zip"
         Compress-Archive -LiteralPath "$stage/BeyondTheWalls","$stage/BeyondTheWalls.Base","$stage/BeyondTheWalls.Armin","$stage/BeyondTheWalls.Reunion" -DestinationPath $trio -Force
         Write-Output $trio
+    }
+    if ($WithScouts) {
+        $six = Join-Path $dist "BeyondTheWalls-Six-$($meta.Version).zip"
+        Compress-Archive -LiteralPath "$stage/BeyondTheWalls","$stage/BeyondTheWalls.Base","$stage/BeyondTheWalls.Armin","$stage/BeyondTheWalls.Reunion","$stage/BeyondTheWalls.Scouts" -DestinationPath $six -Force
+        Write-Output $six
     }
     if ($ModsPath) {
         foreach ($folder in Get-ChildItem -LiteralPath $stage -Directory) {
