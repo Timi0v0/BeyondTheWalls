@@ -1,4 +1,12 @@
 {
+  "npc.like": "正好用得上，谢谢你。",
+  "npc.dislike": "这个我不太用得惯。",
+  "npc.hate": "抱歉……下回别带这个来了。",
+  "npc.neutral": "是给我的吗？谢谢。",
+  "npc.story": "有件事想和你说。能留一会儿吗？",
+  "npc.listen": "好，我听着。",
+  "npc.talk": "照常交谈或办理委托",
+  "npc.give": "把手中的一份作为礼物送出",
   "journal.title": "北山任务手册",
   "journal.main": "主线",
   "journal.side": "支线",

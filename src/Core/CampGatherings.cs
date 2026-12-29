@@ -109,7 +109,8 @@ public sealed partial class ModEntry
     private void ClearGathering(bool restore = true)
     {
         if (gatheringActors.Count == 0) return;
-        foreach (var actor in gatheringActors) actor.currentLocation?.characters.Remove(actor);
+        foreach (var actor in gatheringActors)
+            if (!Native(actor)) actor.currentLocation?.characters.Remove(actor);
         gatheringActors.Clear();
         if (visitor != null) visitor.Position = hostPosition;
         if (restore) SyncCompanions();

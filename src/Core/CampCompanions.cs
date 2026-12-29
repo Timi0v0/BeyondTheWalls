@@ -71,6 +71,12 @@ public sealed partial class ModEntry
 
     private NPC SpawnGuest(Guest guest, Point tile)
     {
+        if (people.GetValueOrDefault(guest.Id)?.Actor is NPC existing)
+        {
+            existing.Position=tile.ToVector2()*64;
+            existing.IsInvisible=false;
+            return existing;
+        }
         var member = companions.GetValueOrDefault(guest.Id);
         var path = (member?.Owner ?? pack).ModContent.GetInternalAssetName($"assets/{guest.Sprite}.png").BaseName;
         var actor = new NPC(new AnimatedSprite(path,0,16,32),tile.ToVector2()*64,2,"Timi0v0_BTW_Guest_"+guest.Id) {
@@ -86,13 +92,14 @@ public sealed partial class ModEntry
     {
         foreach (var member in companions.Values)
         {
-            if (member.Actor is NPC actor) actor.currentLocation?.characters.Remove(actor);
+            if (member.Actor is NPC actor && !Native(actor)) actor.currentLocation?.characters.Remove(actor);
             member.Actor = null;
         }
     }
 
     private void SyncCompanions()
     {
+        SyncPeople();
         if (companions.Count == 0 || !PlayingSolo || Game1.currentLocation?.Name != Camp || gatheringActors.Count > 0) return;
         bool open = state!.HasMet(ResidentId) && !Festival(Today);
         foreach (var member in companions.Values)
@@ -102,7 +109,7 @@ public sealed partial class ModEntry
                 member.Actor ??= SpawnGuest(g,member.Tile);
             else if (member.Actor is NPC actor)
             {
-                actor.currentLocation?.characters.Remove(actor);
+                if (!Native(actor)) actor.currentLocation?.characters.Remove(actor);
                 member.Actor = null;
             }
         }

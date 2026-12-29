@@ -190,6 +190,7 @@ public sealed partial class ModEntry
                 if (s.Progress.Depart(s.Data,calendar!,Today,Game1.timeOfDay,Inventory(),RemoveStock,outside))
                 {
                     RemoveCourier();
+                    SyncPeople();
                     Game1.playSound("Ship");
                     Game1.drawObjectDialogue(s.Text(outside ? "outsideSent" : "sent"));
                 }

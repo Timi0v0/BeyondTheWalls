@@ -438,4 +438,5 @@ TableChecks.Run(Check);
 ScoutsChecks.Run(Check);
 SeaChecks.Run(Check);
 GuideChecks.Run(Check);
+PeopleChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

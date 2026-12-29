@@ -4,6 +4,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/Core/People.cs" Link="People.cs" />
     <Compile Include="../../src/Core/TaskGuide.cs" Link="TaskGuide.cs" />
     <Compile Include="../../src/Core/FirstSea.cs" Link="FirstSea.cs" />
     <Compile Include="../../src/Core/SixChairs.cs" Link="SixChairs.cs" />

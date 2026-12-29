@@ -67,18 +67,22 @@ public sealed partial class ModEntry : Mod
             LoadOpening();
             LoadEpisode();
             LoadCompanions();
+            LoadPeople();
             LoadShelves();
             LoadTables();
             LoadSeaside();
         };
         events.Content.AssetRequested += LoadData;
+        events.Content.AssetRequested += PeopleAssets;
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
         events.GameLoop.TimeChanged += (_, _) => { SyncGuest(); SyncCompanions(); };
         events.GameLoop.DayEnding += (_, _) => RemoveVisitor();
-        events.GameLoop.Saving += (_, _) => SaveProgress();
+        events.GameLoop.Saving += (_, _) => { EndPeople(); SaveProgress(); };
         events.GameLoop.ReturnedToTitle += (_, _) => {
             ResetGuide();
+            EndPeople();
+            Helper.GameContent.InvalidateCache(EggDay);
             RemoveVisitor();
             landslide = false;
             stories.Clear();
@@ -212,6 +216,8 @@ public sealed partial class ModEntry : Mod
         state.Settle(Today, routes, Arrived, id => Game1.addMail(id));
         AdvanceStories();
         TableLetters();
+        SyncPeople();
+        Helper.GameContent.InvalidateCache(EggDay);
         seaPrompted=false;
         shelfReminder = shelfArt.Keys.Any(s=>ShelfStatus(s)==GatheringStatus.Ready);
     }
@@ -229,7 +235,7 @@ public sealed partial class ModEntry : Mod
 
     private void RemoveCourier()
     {
-        if (visitor != null) visitor.currentLocation?.characters.Remove(visitor);
+        if (visitor != null && !Native(visitor)) visitor.currentLocation?.characters.Remove(visitor);
         visitor = null;
     }
 
@@ -249,7 +255,9 @@ public sealed partial class ModEntry : Mod
         try
         {
             ApplyLayout(e.NewLocation);
-            if (state!.Present(Progress.Courier,Today))
+            SyncPeople();
+            if (visitor!=null) motion.Begin(ResidentGesture.Wave);
+            if (visitor==null && people.GetValueOrDefault(ResidentId)?.Actor==null && state!.Present(Progress.Courier,Today))
             {
                 var sprite = new AnimatedSprite(ResidentPack.ModContent.GetInternalAssetName("assets/visitor.png").BaseName,
                     0, schedule.FrameWidth, schedule.FrameHeight);
@@ -404,6 +412,7 @@ public sealed partial class ModEntry : Mod
         }
         if (!e.Button.IsActionButton()) return;
         bool Targets(Point tile) => Near(tile, 2) && (Near(tile, 1) || e.Cursor.Tile.ToPoint() == tile);
+        if (Game1.currentLocation.Name!=Camp && !Game1.eventUp && TryVisitTalk(e)) return;
         if (Game1.currentLocation.Name == "Mountain" && Targets(Sign))
         {
             Helper.Input.Suppress(e.Button);
@@ -438,7 +447,7 @@ public sealed partial class ModEntry : Mod
                     || (visitor == null || !Targets(visitor.TilePoint)) && (guestNpc == null || !Targets(guestNpc.TilePoint)))) is Companion member)
             {
                 Helper.Input.Suppress(e.Button);
-                TalkCompanion(member);
+                SocialAction(member.Actor!,()=>TalkCompanion(member));
             }
             else if (guestNpc != null && Targets(guestNpc.TilePoint))
             {
@@ -446,7 +455,7 @@ public sealed partial class ModEntry : Mod
                 if (state.CampEstablished) state.MeetResident("guest." + present!.Id,Today);
                 Game1.drawObjectDialogue(T($"guest.{present!.Id}.talk"));
             }
-            else if (visitor != null && Targets(visitor.TilePoint)) { Helper.Input.Suppress(e.Button); Talk(); }
+            else if (visitor != null && Targets(visitor.TilePoint)) { Helper.Input.Suppress(e.Button); SocialAction(visitor,Talk); }
         }
     }
 

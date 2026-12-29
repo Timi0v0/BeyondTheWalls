@@ -1,0 +1,68 @@
+[
+  {
+    "Id": "Sasha",
+    "Role": "timi0v0.beyondthewalls.scouts.sasha",
+    "Female": true,
+    "Season": 1,
+    "Day": 26,
+    "Love": "192 194",
+    "Like": "216 262",
+    "Thanks": "我可以现在就吃吗？……我已经咬了一口了！",
+    "Chat": "别动。那片草在抖，说不定有兔子。",
+    "Heart": [
+      "这一颗我放了三天，一口都没吃。",
+      "瞧，发芽啦！你说过一颗能长成一窝。今天能教我种吗？"
+    ],
+    "Festival": "彩蛋到底能不能吃？我保证只问这一次。",
+    "Walk": [
+      "Forest",
+      "Town",
+      "Forest",
+      "Beach"
+    ]
+  },
+  {
+    "Id": "Connie",
+    "Role": "timi0v0.beyondthewalls.scouts.connie",
+    "Female": false,
+    "Season": 0,
+    "Day": 2,
+    "Love": "206 222",
+    "Like": "176 188",
+    "Thanks": "嘿！我还想拿这个逗萨莎呢，没想到你先给我了。",
+    "Chat": "河水涨了两指头。我量了三次。",
+    "Heart": [
+      "我闭着眼睛也能把这个结解开。来，拉一下。",
+      "你看，一拉就松。要是我那头没动静，你也能自己脱身。"
+    ],
+    "Festival": "藏蛋的人太狡猾了。我刚才追着一块圆石头跑了半天。",
+    "Walk": [
+      "Beach",
+      "Forest",
+      "Town",
+      "Mountain"
+    ]
+  },
+  {
+    "Id": "Jean",
+    "Role": "timi0v0.beyondthewalls.scouts.jean",
+    "Female": false,
+    "Season": 0,
+    "Day": 7,
+    "Love": "395 196",
+    "Like": "216 348",
+    "Thanks": "正好，记完这页账就能歇一会儿。你也坐。",
+    "Chat": "这段路窄，车得一辆一辆过。",
+    "Heart": [
+      "你上次问我为什么每张送粮单都多画两个轮子。",
+      "我小时候也不认识字。要是只有名字，总有人站在门外不敢问。"
+    ],
+    "Festival": "我在画摊位图。别问了，真没标彩蛋的位置。",
+    "Walk": [
+      "Town",
+      "Town",
+      "Mountain",
+      "Town"
+    ]
+  }
+]

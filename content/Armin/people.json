@@ -1,0 +1,24 @@
+[
+  {
+    "Id": "Armin",
+    "Role": "timi0v0.beyondthewalls.armin",
+    "Female": false,
+    "Season": 2,
+    "Day": 3,
+    "Love": "397 372",
+    "Like": "216 60",
+    "Thanks": "你在哪片海滩找到的？等我拿支笔，我想把它画在地图旁边。",
+    "Chat": "我在给每条路记影子的方向。",
+    "Heart": [
+      "你看，这一小块我没画。",
+      "以前总怕地图有空白。现在我想，等你有空，咱们一起去填它。"
+    ],
+    "Festival": "我数了半天，还是漏了树后面那颗蛋。",
+    "Walk": [
+      "Mountain",
+      "Beach",
+      "Town",
+      "Mountain"
+    ]
+  }
+]
