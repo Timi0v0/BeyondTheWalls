@@ -5,7 +5,7 @@ using StardewValley.Menus;
 
 namespace BeyondTheWalls;
 
-internal abstract class IllustratedMenu : IClickableMenu
+internal abstract class FramedMenu : IClickableMenu
 {
     protected const int W=1040,H=596;
     protected static readonly Rectangle Illustration=new(24,76,672,448), Close=new(974,20,44,42),
@@ -15,17 +15,14 @@ internal abstract class IllustratedMenu : IClickableMenu
         Ivory=new(255,245,208), Pine=new(42,90,69), Leaf=new(79,133,89);
 
     protected readonly Func<string,string> text;
-    private readonly Texture2D art;
-    protected virtual Texture2D IllustrationArt => art;
     private readonly string location;
     private float zoom;
     protected Point hover=new(-1,-1);
     private SpriteBatch b=null!;
 
-    protected IllustratedMenu(Func<string,string> text,Texture2D art,string location) : base(0,0,W,H)
+    protected FramedMenu(Func<string,string> text,string location) : base(0,0,W,H)
     {
         this.text=text;
-        this.art=art;
         this.location=location;
         Layout();
     }
@@ -98,7 +95,7 @@ internal abstract class IllustratedMenu : IClickableMenu
         Label(text(key),rect,Ivory);
     }
 
-    protected abstract void DrawScene(SpriteBatch b);
+    protected abstract void DrawBody(SpriteBatch b);
 
     public override void draw(SpriteBatch b)
     {
@@ -112,14 +109,29 @@ internal abstract class IllustratedMenu : IClickableMenu
         Label(text(location),new(748,20,204,42),Gold);
         Panel(Close,Ink,Close.Contains(hover)?Gold:Brass);
         Label("×",Close,Ink,true);
+        DrawBody(b);
+        Fill(new(24,538,W-48,38),Ink);
+        Label(text("controls"),new(35,538,W-70,38),Paper);
+        drawMouse(b);
+    }
+}
+
+
+internal abstract class IllustratedMenu : FramedMenu
+{
+    private readonly Texture2D art;
+    protected virtual Texture2D IllustrationArt => art;
+    protected IllustratedMenu(Func<string,string> text,Texture2D art,string location) : base(text,location)
+        => this.art=art;
+
+    protected abstract void DrawScene(SpriteBatch b);
+    protected override void DrawBody(SpriteBatch b)
+    {
         Panel(new(20,72,680,456),Ink,Brass,2);
         b.Draw(IllustrationArt,Screen(Illustration),Color.White);
         Panel(new(708,72,308,456),Ink,Brass,4);
         Panel(new(716,80,292,440),Rust,Paper);
         Corners(new(722,86,280,428),Brass);
         DrawScene(b);
-        Fill(new(24,538,W-48,38),Ink);
-        Label(text("controls"),new(35,538,W-70,38),Paper);
-        drawMouse(b);
     }
 }

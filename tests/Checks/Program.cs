@@ -437,4 +437,5 @@ ShelfChecks.Run(Check);
 TableChecks.Run(Check);
 ScoutsChecks.Run(Check);
 SeaChecks.Run(Check);
+GuideChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

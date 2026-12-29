@@ -78,6 +78,7 @@ public sealed partial class ModEntry : Mod
         events.GameLoop.DayEnding += (_, _) => RemoveVisitor();
         events.GameLoop.Saving += (_, _) => SaveProgress();
         events.GameLoop.ReturnedToTitle += (_, _) => {
+            ResetGuide();
             RemoveVisitor();
             landslide = false;
             stories.Clear();
@@ -88,7 +89,14 @@ public sealed partial class ModEntry : Mod
             Helper.GameContent.InvalidateCache("Data/mail");
         };
         events.GameLoop.UpdateTicked += (_, _) => Tick();
+        events.GameLoop.UpdateTicked += RefreshGuide;
+        events.Display.RenderedHud += DrawGuide;
+        events.Display.RenderedActiveMenu += DrawGuideMap;
+        events.Display.MenuChanged += (_, _) => guideDirty=true;
+        events.Player.InventoryChanged += (_, _) => guideDirty=true;
+        events.GameLoop.TimeChanged += (_, _) => guideDirty=true;
         events.Player.Warped += Warped;
+        events.Player.Warped += (_, _) => guideDirty=true;
         events.Display.RenderingStep += DrawSign;
         events.Display.RenderedWorld += Draw;
         events.Input.ButtonPressed += Press;
@@ -375,26 +383,23 @@ public sealed partial class ModEntry : Mod
             var p = Game1.GlobalToLocal(Game1.viewport, new Vector2(board.Center.X * 64, board.Top * 64));
             DrawLabel(e.SpriteBatch, p, T("board"));
         }
-        else if (visitor != null && gatheringActors.Count == 0 && Game1.currentLocation.Name == Camp && state?.Next(jobs) != null)
-        {
-            var p = Game1.GlobalToLocal(Game1.viewport, visitor.Position + new Vector2(21, -113 + 4 * MathF.Sin(Game1.ticks / 15f)));
-            e.SpriteBatch.DrawString(Game1.dialogueFont, "!", p + new Vector2(2, 2), Color.SaddleBrown);
-            e.SpriteBatch.DrawString(Game1.dialogueFont, "!", p, Color.Gold);
-        }
+        DrawTarget(e.SpriteBatch);
     }
 
     private void Press(object? sender, ButtonPressedEventArgs e)
     {
         if (!Context.IsPlayerFree || !PlayingSolo || state == null || pending != null) return;
+        if (GuideClick(e)) return;
         if (e.Button == SButton.F8)
         {
             Helper.Input.Suppress(e.Button);
+            if (Helper.Input.IsDown(SButton.LeftShift) || Helper.Input.IsDown(SButton.RightShift)) { OpenGuide(); return; }
             if (TownDesk) { OpenBoard(true); return; }
             if (AtMemoryFlag()) { InviteOpening(true); return; }
             if (SaloonTable() is Gathering table) { OfferTable(table); return; }
             if (HomeSea() is Gathering sea) { InviteSea(sea); return; }
             if (HomeShelf() is Gathering shelf) OfferShelf(shelf);
-            else ShowProgress();
+            else OpenGuide();
             return;
         }
         if (!e.Button.IsActionButton()) return;
