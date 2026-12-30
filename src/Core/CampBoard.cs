@@ -78,6 +78,7 @@ public sealed partial class ModEntry
     {
         if (state == null || calendar == null) return;
         int current = Array.IndexOf(jobs, state.Next(jobs));
+        if (!town && DeliveryScene()!=null) current=0;
         Game1.activeClickableMenu = new BoardMenu(T, ReadBoard, Texture("Decorations/NoticeBoard"),
             DateLabel(Today), current < 0 ? jobs.Length-1 : current, state.CampEstablished && stories.Count > 0, town);
         Game1.playSound("bigSelect");
@@ -91,6 +92,7 @@ public sealed partial class ModEntry
         if (tab == BoardTab.Crossing) return CrossingPage();
         bool visiting = tab == BoardTab.Guests;
         var rows = visiting ? guests.Select(GuestRow).ToArray() : jobs.Select(JobRow).ToArray();
+        if (!visiting && DeliveryScene() is Gathering scene) rows=rows.Prepend(DeliveryRow(scene)).ToArray();
         var footer = !state!.CampEstablished ? T("board.meet") : visiting ? T("board.rules") : CourierSummary();
         return new BoardPage(T("board.today"), Schedule(Today), T("board.tomorrow"), Schedule(Today+1), footer, rows);
     }

@@ -36,6 +36,7 @@ public sealed partial class ModEntry
                 return;
             }
         if (SaloonTable() is Gathering table) OfferTable(table);
+        else if (Bakery() is Gathering kitchen) OfferBake(kitchen);
     }
 
     private IEnumerable<Stock> DinnerStock() => Inventory().Where(item =>

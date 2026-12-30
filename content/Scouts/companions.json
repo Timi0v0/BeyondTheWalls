@@ -9,6 +9,7 @@
       "UnlockScene": "timi0v0.beyondthewalls.scouts.fire",
       "Expressions": {
         "guest.timi0v0.beyondthewalls.scouts.sasha.rain": 2,
+        "fire.timi0v0.beyondthewalls.scouts.key.delivery.sasha": 2,
         "guest.timi0v0.beyondthewalls.scouts.sasha.trusted": 1,
         "fire.timi0v0.beyondthewalls.scouts.fire.line.6": 2,
         "fire.timi0v0.beyondthewalls.scouts.fire.seed.reply": 1,
@@ -23,6 +24,7 @@
       "UnlockScene": "timi0v0.beyondthewalls.scouts.fire",
       "Expressions": {
         "guest.timi0v0.beyondthewalls.scouts.connie.rain": 2,
+        "fire.timi0v0.beyondthewalls.scouts.key.delivery.connie": 1,
         "guest.timi0v0.beyondthewalls.scouts.connie.trusted": 1,
         "fire.timi0v0.beyondthewalls.scouts.fire.line.3": 1,
         "fire.timi0v0.beyondthewalls.scouts.fire.line.5": 2,
@@ -39,6 +41,8 @@
       "UnlockScene": "timi0v0.beyondthewalls.scouts.fire",
       "Expressions": {
         "guest.timi0v0.beyondthewalls.scouts.jean.rain": 2,
+        "fire.timi0v0.beyondthewalls.scouts.key.delivery.jean": 2,
+        "fire.timi0v0.beyondthewalls.scouts.key.delivery.wait": 1,
         "guest.timi0v0.beyondthewalls.scouts.jean.trusted": 1,
         "fire.timi0v0.beyondthewalls.scouts.fire.line.10": 1,
         "fire.timi0v0.beyondthewalls.scouts.fire.line.12": 2,
@@ -91,6 +95,11 @@
       "RequiresTable": "timi0v0.beyondthewalls.reunion.knife",
       "AfterScene": "timi0v0.beyondthewalls.scouts.fire",
       "PostsNotice": true,
+      "DeliveryCast": [
+        "timi0v0.beyondthewalls.scouts.jean",
+        "timi0v0.beyondthewalls.scouts.sasha",
+        "timi0v0.beyondthewalls.scouts.connie"
+      ],
       "SeaGuests": [
         "timi0v0.beyondthewalls.reunion.mikasa",
         "timi0v0.beyondthewalls.reunion.eren"

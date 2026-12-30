@@ -24,6 +24,9 @@ public sealed partial class ModEntry
         var intro=guide.Intro(AwaitingRescue,episode,AppointmentNow()!=null,episodeDismissed);
         if (intro!=null) yield return intro;
         if (!farm.HasMet(ResidentId)) yield break;
+        if (DeliveryScene() is Gathering delivery)
+            yield return guide.BreadRun(delivery,fireCast,key=>FireText(delivery,"delivery."+key),
+                BreadStock().Sum(i=>i.Count),ItemLabel(Delivery.Bread),DateLabel);
         int vegetables=DinnerStock().Where(i=>i.Quality==0).Sum(i=>i.Count);
         bool sunny=seaArt.Count!=0 && Sunny();
         foreach (var s in gatherings.OrderByDescending(g=>g.RequiresEpisode!=null))

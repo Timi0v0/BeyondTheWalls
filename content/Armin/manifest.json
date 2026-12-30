@@ -1,12 +1,12 @@
 {
   "Name": "Beyond the Walls - 阿尔敏",
   "Author": "Timi0v0",
-  "Version": "0.4.12",
+  "Version": "0.4.13",
   "Description": "北山营地的绘图员。含四向行走、营地动作和十二种对话表情。",
   "UniqueID": "Timi0v0.BeyondTheWalls.Armin",
-  "ContentPackFor": { "UniqueID": "Timi0v0.BeyondTheWalls", "MinimumVersion": "0.4.12" },
+  "ContentPackFor": { "UniqueID": "Timi0v0.BeyondTheWalls", "MinimumVersion": "0.4.13" },
   "Dependencies": [
-    { "UniqueID": "Timi0v0.BeyondTheWalls.Base", "MinimumVersion": "0.4.12" }
+    { "UniqueID": "Timi0v0.BeyondTheWalls.Base", "MinimumVersion": "0.4.13" }
   ],
   "UpdateKeys": []
 }

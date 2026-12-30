@@ -216,6 +216,7 @@ public sealed partial class ModEntry : Mod
         state.Settle(Today, routes, Arrived, id => Game1.addMail(id));
         AdvanceStories();
         TableLetters();
+        Delivery.SendDue(state,Today,SendArchivedLetter);
         SyncPeople();
         Helper.GameContent.InvalidateCache(EggDay);
         seaPrompted=false;
@@ -292,6 +293,7 @@ public sealed partial class ModEntry : Mod
         // Both frames occupy the same solid cells. Set absolute indices on each visit.
         var job = state!.Next(jobs);
         bool posted = job != null && state.Status(job) is Stage.Available or Stage.Accepted;
+        posted |= DeliveryScene()!=null;
         var layer = location.Map.GetLayer("Buildings");
         for (int y = 0; y < board.Height; y++)
             for (int x = 0; x < board.Width; x++)
@@ -405,6 +407,7 @@ public sealed partial class ModEntry : Mod
             if (TownDesk) { OpenBoard(true); return; }
             if (AtMemoryFlag()) { InviteOpening(true); return; }
             if (SaloonTable() is Gathering table) { OfferTable(table); return; }
+            if (Bakery() is Gathering kitchen) { OfferBake(kitchen); return; }
             if (HomeSea() is Gathering sea) { InviteSea(sea); return; }
             if (HomeShelf() is Gathering shelf) OfferShelf(shelf);
             else OpenGuide();

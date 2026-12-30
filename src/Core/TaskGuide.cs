@@ -53,6 +53,28 @@ internal sealed class TaskGuide
         return Clock(start)+"–"+Clock(last);
     }
 
+    internal static string DeliveryHours(Gathering scene,Guest[] cast)
+    {
+        var pair=scene.Couriers(cast);
+        return Window(pair.Max(g=>g.Start),pair.Min(g=>g.End));
+    }
+
+    public Objective BreadRun(Gathering scene,Guest[] cast,Func<string,string> text,int count,
+        string bread,Func<int,string> date)
+    {
+        var run=Farm.Memories[scene.Id].Delivery;
+        string id=scene.Id+"/delivery", title=text("title"), chapter=t("stage2");
+        if (run==null) return new(id,true,chapter,title,Destination.Board,text("notice"),"",text("plan"));
+        if (run.Departed is int sent)
+            return new(id,true,chapter,title,Destination.Mail,text("tomorrow"),date(sent+1),text("road"),Ready:false);
+        if (run is { WantsBake:true, Baked:null })
+            return new(id,true,chapter,title,Destination.Saloon,text("visit"),"",text("kitchen"));
+        bool baked=run.Baked!=null, enough=baked || count>=Delivery.Quantity;
+        bool ready=enough && scene.CanSend(Farm,host,cast,day,time,festival);
+        return new(id,true,chapter,title,Destination.Board,text(enough?"meet":"go"),DeliveryHours(scene,cast),
+            text(!enough?"plan":!ready?"away":"confirm"),baked?text("batch"):$"{bread} {count}/{Delivery.Quantity}",ready);
+    }
+
     public Objective? Intro(bool rescue,ResidentEpisode? episode,bool busy,bool dismissed)
     {
         if (!Farm.HasMet(host))
