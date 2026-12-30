@@ -1,0 +1,19 @@
+{
+  "Regions": ["valley","wild","maria","rose","sina"],
+  "Places": [
+    {"Id":"camp","Region":"valley","X":102,"Y":252},
+    {"Id":"valley","Region":"valley","X":44,"Y":408,"From":"camp"},
+    {"Id":"tunnel","Region":"wild","X":375,"Y":339,"From":"camp"},
+    {"Id":"birch","Region":"wild","X":430,"Y":562,"From":"tunnel","Via":[[392,371],[464,411],[427,450],[487,504]]},
+    {"Id":"mill","Region":"wild","X":367,"Y":704,"From":"birch","Via":[[347,575],[421,621],[461,656]]},
+    {"Id":"forest","Region":"wild","X":144,"Y":82,"From":"tunnel"},
+    {"Id":"shiganshina","Region":"maria","X":999,"Y":884,"From":"birch","Via":[[455,630],[425,699],[493,796],[570,826],[648,778],[807,845]]},
+    {"Id":"village","Region":"maria","X":1246,"Y":743,"From":"shiganshina"},
+    {"Id":"trost","Region":"rose","X":998,"Y":724,"From":"shiganshina"},
+    {"Id":"training","Region":"rose","X":1221,"Y":521,"From":"trost","Via":[[1111,648]]},
+    {"Id":"hq","Region":"rose","X":1198,"Y":327,"From":"training"},
+    {"Id":"capital","Region":"sina","X":1003,"Y":496,"From":"trost"},
+    {"Id":"palace","Region":"sina","X":1003,"Y":387,"From":"capital"},
+    {"Id":"underground","Region":"sina","X":885,"Y":435,"From":"capital"}
+  ]
+}

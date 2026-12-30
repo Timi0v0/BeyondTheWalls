@@ -27,7 +27,7 @@ internal abstract class FramedMenu : IClickableMenu
         Layout();
     }
 
-    private void Layout()
+    internal void Layout()
     {
         zoom=Math.Clamp(Math.Min((Game1.uiViewport.Width-12f)/W,(Game1.uiViewport.Height-12f)/H),0.1f,1f);
         width=(int)(W*zoom);

@@ -8,6 +8,7 @@
     <Compile Include="../../src/Core/TaskGuide.cs" Link="TaskGuide.cs" />
     <Compile Include="../../src/Core/FirstSea.cs" Link="FirstSea.cs" />
     <Compile Include="../../src/Core/FirstDelivery.cs" Link="FirstDelivery.cs" />
+    <Compile Include="../../src/Core/WallAtlas.cs" Link="WallAtlas.cs" />
     <Compile Include="../../src/Core/SixChairs.cs" Link="SixChairs.cs" />
     <Compile Include="../../src/Core/TrailOpening.cs" Link="TrailOpening.cs" />
     <Compile Include="../../src/Core/Residents.cs" Link="Residents.cs" />

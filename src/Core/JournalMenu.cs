@@ -11,6 +11,8 @@ internal sealed class JournalMenu : FramedMenu
     private readonly GuideSelection selection;
     private readonly Func<Objective,string> place;
     private readonly Action changed,overview;
+    private readonly Action<JournalMenu>? atlas;
+    private static readonly Rectangle Atlas=new(426,20,188,42);
     private readonly bool atCamp;
     private Objective? active;
     private bool main;
@@ -23,8 +25,9 @@ internal sealed class JournalMenu : FramedMenu
     private static Rectangle Row(int pos) => new(26,137+82*(pos%PageSize),350,76);
 
     public JournalMenu(Func<string,string> text,Func<Objective,string> place,Objective[] tasks,Objective? active,
-        GuideSelection selection,Action changed,Action overview,bool atCamp) : base(text,"legend")
+        GuideSelection selection,Action changed,Action overview,bool atCamp,Action<JournalMenu>? atlas) : base(text,"legend")
     {
+        this.atlas=atlas;
         this.place=place;
         this.tasks=tasks;
         this.active=active;
@@ -61,6 +64,7 @@ internal sealed class JournalMenu : FramedMenu
     {
         Point p=Local(x,y);
         if (Close.Contains(p)) exitThisMenu();
+        else if (Atlas.Contains(p)) atlas?.Invoke(this);
         else if (Main.Contains(p) || Side.Contains(p)) Switch(Main.Contains(p));
         else if (Summary.Contains(p)) { exitThisMenu(); overview(); }
         else if (Pin.Contains(p)) Track();
@@ -81,6 +85,7 @@ internal sealed class JournalMenu : FramedMenu
             case Keys.Down: Choose(index+1); break;
             case Keys.Enter: case Keys.Space: Track(); break;
             case Keys.R: exitThisMenu(); overview(); break;
+            case Keys.G: atlas?.Invoke(this); break;
             default: base.receiveKeyPress(key); break;
         }
     }
@@ -94,6 +99,7 @@ internal sealed class JournalMenu : FramedMenu
             case Buttons.A: Track(); break;
             case Buttons.B: exitThisMenu(); break;
             case Buttons.Y: exitThisMenu(); overview(); break;
+            case Buttons.X: atlas?.Invoke(this); break;
             default: base.receiveGamePadButton(button); break;
         }
     }
@@ -116,6 +122,11 @@ internal sealed class JournalMenu : FramedMenu
     protected override void DrawBody(SpriteBatch b)
     {
         Tab(Main,true);
+        if (atlas!=null)
+        {
+            Panel(Atlas,Ink,Atlas.Contains(hover)?Gold:Brass);
+            Label(text("atlas")+"  G",Atlas,Ink);
+        }
         Tab(Side,false);
         for (int i=First;i<Math.Min(First+PageSize,rows.Length);i++)
         {

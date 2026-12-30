@@ -71,6 +71,7 @@ public sealed partial class ModEntry : Mod
             LoadShelves();
             LoadTables();
             LoadSeaside();
+            LoadAtlas();
         };
         events.Content.AssetRequested += LoadData;
         events.Content.AssetRequested += PeopleAssets;

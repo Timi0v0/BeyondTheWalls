@@ -113,7 +113,7 @@ public sealed partial class ModEntry
         tracked=selection.Resolve(tasks);
         Game1.activeClickableMenu=new JournalMenu(J,Place,tasks,tracked,selection,()=> {
             guideDirty=true;
-        },ShowProgress,Game1.currentLocation.Name==Camp);
+        },ShowProgress,Game1.currentLocation.Name==Camp,atlas==null?null:OpenAtlas);
         Game1.playSound("bigSelect");
     }
 }
