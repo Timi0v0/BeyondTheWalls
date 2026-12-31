@@ -1,11 +1,11 @@
 namespace BeyondTheWalls;
 
-internal enum Destination { None, Resident, Fire, Board, Guest, Home, Mail, Saloon, Town }
+internal enum Destination { None, Resident, Fire, Board, Guest, Home, Mail, Saloon, Town, Pass, Tunnel, Birch }
 
 internal record Objective(string Id, bool Main, string Chapter, string Title, Destination Target,
     string Action, string Hours, string Detail, string Materials="", bool Ready=true)
 {
-    public bool InCamp => Target is Destination.Resident or Destination.Fire or Destination.Board or Destination.Guest;
+    public bool InCamp => Target is Destination.Resident or Destination.Fire or Destination.Board or Destination.Guest or Destination.Pass;
 }
 
 // Only the chosen id lives between snapshots. Never write to the farm from the guide.

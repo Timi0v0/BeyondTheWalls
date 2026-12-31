@@ -11,7 +11,7 @@ namespace BeyondTheWalls;
 
 public sealed partial class ModEntry : Mod
 {
-    internal const string Camp = "Timi0v0_BTW_Camp";
+    internal const string Camp = Frontier.Camp;
     private const string Welcome = "Timi0v0.BTW.Trail";
     private const string SaveKey = "progress";
     private static readonly Point Sign = new(18, 28);
@@ -61,6 +61,7 @@ public sealed partial class ModEntry : Mod
             return;
         }
         var events = Helper.Events;
+        PrepareFrontier();
         events.GameLoop.GameLaunched += (_, _) => {
             sign = Texture("sign");
             LoadResident();
@@ -72,6 +73,7 @@ public sealed partial class ModEntry : Mod
             LoadTables();
             LoadSeaside();
             LoadAtlas();
+            LoadTrailArt();
         };
         events.Content.AssetRequested += LoadData;
         events.Content.AssetRequested += PeopleAssets;
@@ -103,12 +105,14 @@ public sealed partial class ModEntry : Mod
         events.Player.Warped += Warped;
         events.Player.Warped += (_, _) => guideDirty=true;
         events.Display.RenderingStep += DrawSign;
+        events.Display.RenderingStep += DrawFrontier;
         events.Display.RenderedWorld += Draw;
         events.Input.ButtonPressed += Press;
         Helper.ConsoleCommands.Add("btw_status", "Show saved camp and request progress.", (_, _) =>
             Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} migration={migrationStatus} writable={writable} story.camp_established={state.CampEstablished} resident={ResidentId} met={state.HasMet(ResidentId)} "
                 + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")) + " " + TripSummary()
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
+                + $" trail={Frontier.Status(state,TrailReady,"birch")} visits={string.Join(",",state.TrailVisits.Keys)} clues={state.TrailInspections.Count}"
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}"))
                 + string.Concat(state.Episodes.Select(e => $" {e.Key}={e.Value.Choice}@{e.Value.Day}"))
                 + string.Concat(state.Memories.Where(m=>m.Value.Sea!=null).Select(m=>
@@ -118,8 +122,8 @@ public sealed partial class ModEntry : Mod
                 + string.Concat(state.Memories.Where(m=>m.Value.Dinner!=null).Select(m =>
                     $" {m.Key}.dinner={m.Value.Dinner!.Food}/{m.Value.Dinner.Introduction}@{m.Value.Dinner.Day}"))
                 + string.Concat(state.Memories.Select(m => $" {m.Key}={m.Value.Choice}@{m.Value.Day}:{m.Value.Trusted}")), LogLevel.Info));
-        Helper.ConsoleCommands.Add("btw_return", "Return from camp to the mountain.", (_, _) => {
-            if (Context.IsWorldReady && Game1.currentLocation.Name == Camp && !Game1.eventUp) Return();
+        Helper.ConsoleCommands.Add("btw_return", "Return from camp or the mountain trail.", (_, _) => {
+            if (Context.IsPlayerFree && (Game1.currentLocation.Name == Camp || Frontier.Find(Game1.currentLocation.Name)!=null)) Return();
         });
         Monitor.Log($"Mountain Camp ready. Requests: {jobs.Length}", LogLevel.Info);
     }
@@ -138,6 +142,8 @@ public sealed partial class ModEntry : Mod
                 CanHaveGreenRainSpawns = false,
                 CreateOnLoad = new CreateLocationData { MapPath = pack.ModContent.GetInternalAssetName("assets/camp.tmx").BaseName }
             });
+        if (e.NameWithoutLocale.IsEquivalentTo("Data/Locations") && trailInstalled)
+            e.Edit(asset => RegisterTrail(asset.AsDictionary<string, LocationData>().Data));
         if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
             e.Edit(asset => {
                 var mail = asset.AsDictionary<string, string>().Data;
@@ -248,6 +254,7 @@ public sealed partial class ModEntry : Mod
     {
         if (!e.IsLocalPlayer) return;
         RemoveVisitor();
+        if (ArriveOnTrail(e.NewLocation)) return;
         if (PlayingSolo && TownDesk) Game1.showGlobalMessage(T("world.townEntry"));
         if (PlayingSolo && e.NewLocation.Name=="Saloon") pending = PickUpDinner;
         if (PlayingSolo && e.OldLocation?.Name=="FarmHouse" && e.NewLocation.Name=="Farm")
@@ -316,6 +323,7 @@ public sealed partial class ModEntry : Mod
             run();
             return;
         }
+        if (PlayingSolo && WalkTrail()) return;
         if (landslide && PlayingSolo && !Game1.eventUp)
         {
             landslide = false;
@@ -374,6 +382,7 @@ public sealed partial class ModEntry : Mod
     {
         if (!Context.IsWorldReady || Game1.eventUp || !PlayingSolo) return;
         if (Game1.currentLocation.Name == Camp) DrawBasket(e.SpriteBatch);
+        DrawTrailPrompt(e.SpriteBatch);
         if (Game1.currentLocation.Name == "Mountain")
         {
             if (Near(Sign, 2) && Context.IsPlayerFree)
@@ -415,6 +424,7 @@ public sealed partial class ModEntry : Mod
             return;
         }
         if (!e.Button.IsActionButton()) return;
+        if (TrailAction()) { Helper.Input.Suppress(e.Button); return; }
         bool Targets(Point tile) => Near(tile, 2) && (Near(tile, 1) || e.Cursor.Tile.ToPoint() == tile);
         if (Game1.currentLocation.Name!=Camp && !Game1.eventUp && TryVisitTalk(e)) return;
         if (Game1.currentLocation.Name == "Mountain" && Targets(Sign))

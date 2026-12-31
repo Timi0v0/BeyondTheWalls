@@ -27,6 +27,8 @@ public static class SaveMigration
                 || e.Value.Day < 0 || string.IsNullOrWhiteSpace(e.Value.Choice))
             || farm.Memories == null || farm.Memories.Any(m => string.IsNullOrWhiteSpace(m.Key) || m.Value?.Valid() != true)
             || farm.Visits == null || farm.Visits.Values.Any(d => d < 0)
+            || farm.TrailVisits == null || farm.TrailVisits.Any(p=>string.IsNullOrWhiteSpace(p.Key) || p.Value<0)
+            || farm.TrailInspections==null || farm.TrailInspections.Any(string.IsNullOrWhiteSpace)
             || farm.Expeditions == null || farm.Expeditions.Any(t => !ValidTrip(t.Value) || t.Key != t.Value.RouteId)
             || farm.Expeditions.Values.Count(t => t.Settled == null) > 1
             || farm.LetterArchive == null || farm.LetterArchive.Values.Any(string.IsNullOrWhiteSpace)

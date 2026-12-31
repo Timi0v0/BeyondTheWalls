@@ -1,25 +1,25 @@
 {
   "Name": "Beyond the Walls - 北山新伙伴",
   "Author": "Timi0v0",
-  "Version": "0.4.14",
+  "Version": "0.4.15",
   "Description": "萨莎、康尼和让抵达北山。六人围炉，决定谁保管粮仓钥匙。",
   "UniqueID": "Timi0v0.BeyondTheWalls.Scouts",
   "ContentPackFor": {
     "UniqueID": "Timi0v0.BeyondTheWalls",
-    "MinimumVersion": "0.4.14"
+    "MinimumVersion": "0.4.15"
   },
   "Dependencies": [
     {
       "UniqueID": "Timi0v0.BeyondTheWalls.Base",
-      "MinimumVersion": "0.4.14"
+      "MinimumVersion": "0.4.15"
     },
     {
       "UniqueID": "Timi0v0.BeyondTheWalls.Armin",
-      "MinimumVersion": "0.4.14"
+      "MinimumVersion": "0.4.15"
     },
     {
       "UniqueID": "Timi0v0.BeyondTheWalls.Reunion",
-      "MinimumVersion": "0.4.14"
+      "MinimumVersion": "0.4.15"
     }
   ],
   "UpdateKeys": []

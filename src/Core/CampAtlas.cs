@@ -30,10 +30,10 @@ public sealed partial class ModEntry
     private void OpenAtlas(JournalMenu journal)
     {
         if (!PlayingSolo || state==null || atlas==null) return;
-        string here=Game1.currentLocation.Name==Camp?"camp":"valley";
+        string here=Frontier.Find(Game1.currentLocation.Name)?.Id ?? (Game1.currentLocation.Name==Camp?"camp":"valley");
         var delivery=state.Memories.Values.Select(m=>m.Delivery).FirstOrDefault(d=>d?.Departed!=null);
         Game1.activeClickableMenu=new AtlasMenu(key=>T("atlas."+key),atlas,atlasArt,here,
-            WallAtlas.Passage(state),delivery,journal);
+            WallAtlas.Passage(state),delivery,journal,id=>Frontier.Status(state,TrailReady,id));
         Game1.playSound("bigSelect");
     }
 }

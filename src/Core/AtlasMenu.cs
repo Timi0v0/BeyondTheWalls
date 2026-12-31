@@ -13,13 +13,15 @@ internal sealed class AtlasMenu : FramedMenu
     private readonly JournalMenu journal;
     private readonly string here,passage;
     private readonly Delivery? delivery;
+    private readonly Func<string,string> status;
     private static readonly Rectangle Map=new(29,129,594,396), Return=new(859,466,136,44);
     private static Rectangle Tab(int i) => new(24+i*199,74,195,46);
     private static Rectangle Row(int i) => new(655+i%2*174,185+i/2*42,170,38);
 
     public AtlasMenu(Func<string,string> text,WallAtlas atlas,Texture2D art,string here,
-        string passage,Delivery? delivery,JournalMenu journal) : base(text,"legend")
+        string passage,Delivery? delivery,JournalMenu journal,Func<string,string> status) : base(text,"legend")
     {
+        this.status=status;
         this.atlas=atlas;
         this.art=art;
         this.here=here;
@@ -160,10 +162,12 @@ internal sealed class AtlasMenu : FramedMenu
         Panel(new(636,124,380,406),Ink,Brass);
         Panel(new(643,131,366,392),Wood,Paper);
         Label(text("status."+current.Region),new(660,139,167,39),Wood,true,false);
-        bool live=current.Id is "camp" or "valley";
+        string access=current.Id is "camp" or "valley"?"open":
+            Frontier.Sites.Any(s=>s.Id==current.Id)?status(current.Id):"planned";
+        bool live=access is "open" or "available" or "visited";
         var badge=new Rectangle(862,141,134,36);
         Panel(badge,Ink,live?Pine:Rust,2);
-        Label(text(!live?"planned":here==current.Id?"here":"open"),badge,Ivory);
+        Label(text(here==current.Id?"here":access),badge,Ivory);
         int first=Array.IndexOf(selection.Group,current)/4*4;
         for (int i=first;i<Math.Min(first+4,selection.Group.Length);i++)
         {
@@ -180,7 +184,7 @@ internal sealed class AtlasMenu : FramedMenu
             int step=Math.Min(31,100/lines.Length);
             Label(lines[i],new(658,330+i*step,336,step),Wood,false,false);
         }
-        if (!live) Label(text("note"),new(658,427,336,30),Rust,false,false);
+        if (access!="open") Label(text(access=="planned"?"note":"hint."+access),new(658,427,336,30),live?Pine:Rust,false,false);
         Label(selection.Path.Length<2?text("start"):text("prev")+" "+NameOf(selection.Path[^2]),
             new(658,469,190,36),Pine,false,false);
         Button(Return,"back");

@@ -439,6 +439,7 @@ ScoutsChecks.Run(Check);
 SeaChecks.Run(Check);
 DeliveryChecks.Run(Check);
 AtlasChecks.Run(Check);
+FrontierChecks.Run(Check);
 GuideChecks.Run(Check);
 PeopleChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

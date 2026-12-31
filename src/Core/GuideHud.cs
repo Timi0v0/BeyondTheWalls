@@ -106,8 +106,13 @@ public sealed partial class ModEntry
                 Destination.Guest when tracked.Ready && guestNpc!=null=>guestNpc.Position+new Vector2(30,-90),
                 Destination.Board when !AtBoard() || Game1.player.FacingDirection!=0=>new Vector2(board.Center.X*64,board.Top*64-16),
                 Destination.Fire when !AtFire()=>new Vector2(18.5f*64,13.5f*64),
+                Destination.Pass when !Near(new Point(18,6),2)=>new Vector2(18.5f*64,5*64),
                 _=>null
             },
+            _ when loc==Frontier.Tunnel.Name && tracked.Target==Destination.Tunnel && tracked.Ready
+                && !Near(new Point(24,5),2)=>new Vector2(24*64,4*64),
+            _ when loc==Frontier.Birch.Name && tracked.Target==Destination.Birch
+                && !Near(new Point(24,9),2)=>new Vector2(24*64,8*64),
             _=>null
         };
         if (position is Vector2 world) Pin(b,Game1.GlobalToLocal(Game1.viewport,world).ToPoint(),tracked.Ready);
@@ -115,7 +120,8 @@ public sealed partial class ModEntry
 
     private void DrawGuideMap(object? sender,RenderedActiveMenuEventArgs e)
     {
-        if (!PlayingSolo || !Context.IsWorldReady || tracked==null) return;
+        if (!PlayingSolo || !Context.IsWorldReady || tracked==null ||
+            tracked.Target is Destination.Tunnel or Destination.Birch) return;
         var menu=Game1.activeClickableMenu;
         if (menu is GameMenu book) menu=book.GetCurrentPage();
         if (menu is not MapPage map) return;

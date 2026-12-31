@@ -14,6 +14,7 @@ public sealed partial class ModEntry
     private string Place(Objective task) => J(task.Target switch {
         Destination.Resident=>"camp", Destination.Guest=>"guest", Destination.Fire=>"fire",
         Destination.Board=>"board", Destination.Home=>"home", Destination.Mail=>"mail",
+        Destination.Pass=>"camp", Destination.Tunnel=>"atlas.place.tunnel", Destination.Birch=>"atlas.place.birch",
         Destination.Saloon=>"saloon", Destination.Town=>"town", _=>"noMap"
     });
 
@@ -24,6 +25,15 @@ public sealed partial class ModEntry
         var intro=guide.Intro(AwaitingRescue,episode,AppointmentNow()!=null,episodeDismissed);
         if (intro!=null) yield return intro;
         if (!farm.HasMet(ResidentId)) yield break;
+        if (TrailReady && Frontier.Unlocked(farm) && !farm.TrailInspections.Contains("birch/door"))
+        {
+            string? place=Frontier.Find(Game1.currentLocation.Name)?.Id;
+            bool closed=!Frontier.CanEnter(farm);
+            string step=closed?"closed":place??"camp";
+            yield return new("frontier",true,J("stage2"),FieldText("title"),
+                place=="birch"?Destination.Birch:place=="tunnel"?Destination.Tunnel:Destination.Pass,
+                FieldText("step."+step),"",FieldText("guide."+step),place==null?"":FieldText("return"),!closed);
+        }
         if (DeliveryScene() is Gathering delivery)
             yield return guide.BreadRun(delivery,fireCast,key=>FireText(delivery,"delivery."+key),
                 BreadStock().Sum(i=>i.Count),ItemLabel(Delivery.Bread),DateLabel);
