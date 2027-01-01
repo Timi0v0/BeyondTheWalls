@@ -17,18 +17,27 @@ internal record TrailGate(string From,int X,int Y,int Radius,string To,TrailPoin
 {
     public bool On(int x,int y) => y==Y && Math.Abs(x-X)<=Radius;
     public bool Near(int x,int y) => Math.Abs(x-X)<=Radius+1 && Math.Abs(y-Y)<=1;
+    public IEnumerable<TrailPoint> Approach()
+    {
+        for (int x=X-Radius;x<=X+Radius;x++)
+            for (int y=Y;y<=Y+1;y++) yield return new(x,y);
+    }
 }
 
 internal static class Frontier
 {
     public const string Camp="Timi0v0_BTW_Camp";
+    public const string Mountain="Mountain";
+    public static readonly TrailGate Stairs=new(Mountain,25,27,1,Camp,new(18,18),0,true);
+    public static readonly TrailGate Downhill=new(Camp,18,22,1,Mountain,new(25,30),2,false);
     public static readonly FieldSite Tunnel=new("tunnel","Tunnel",new(24,27),new(23,27),new TrailClue[]{
         new(9,11,"tools"),new(8,15,"cart"),new(32,14,"spring")});
     public static readonly FieldSite Birch=new("birch","Birch",new(24,27),new(23,27),new TrailClue[]{
         new(24,9,"door"),new(40,10,"print"),new(8,8,"wagon"),new(11,23,"ashes")});
     public static readonly FieldSite[] Sites={Tunnel,Birch};
+    public static readonly TrailGate Mouth=new(Camp,18,5,1,Tunnel.Name,Tunnel.Entry,0,true);
     public static readonly TrailGate[] Gates={
-        new(Camp,18,6,1,Tunnel.Name,Tunnel.Entry,0,true),
+        Stairs, Downhill, Mouth,
         new(Tunnel.Name,24,30,8,Camp,new(18,9),2,false),
         new(Tunnel.Name,24,5,2,Birch.Name,Birch.Entry,0,true),
         new(Birch.Name,24,30,5,Tunnel.Name,new(24,8),2,false)
@@ -37,6 +46,11 @@ internal static class Frontier
     public static FieldSite? Find(string name) => Array.Find(Sites,s=>s.Name==name);
     public static bool Unlocked(Progress farm) => farm.CanWrite() && farm.Memories.Values.Any(m=>m.Delivery?.Returned!=null);
     public static bool CanEnter(Progress farm) => Unlocked(farm) && farm.Crossing!=CrossingState.Sealed;
+    public static TrailGate? Entrance(string location,Progress farm,bool loaded) => location switch {
+        Mountain=>Stairs,
+        Camp when loaded && CanEnter(farm)=>Mouth,
+        _=>null
+    };
     public static string Status(Progress farm,bool loaded,string id)
     {
         if (!loaded) return "missing";

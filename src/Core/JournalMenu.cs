@@ -160,7 +160,8 @@ internal sealed class JournalMenu : FramedMenu
         Label(item.Action,new(425,208,553,38),Pine,true,false);
         if (item.Materials.Length!=0) Lines(item.Materials,251,52,Rust);
         Lines(item.Detail,307,70,Ink);
-        if (item.InCamp) Lines(text(!atCamp?"path":item.Target==Destination.Board?"boardHint":"inside"),378,66,Wood);
+        if (item.InCamp && (!atCamp || item.Target!=Destination.Pass))
+            Lines(text(!atCamp?"path":item.Target==Destination.Board?"boardHint":"inside"),378,66,Wood);
         Button(Pin,selection.Pinned==item.Id?"auto":"pin",item==active);
     }
 }

@@ -41,6 +41,20 @@ internal static class FrontierChecks
             check(!Frontier.Gates.Any(r=>r.From==g.To && r.On(g.Landing.X,g.Landing.Y)),"no map bounce");
         }
         var farm=JsonSerializer.Deserialize<Progress>("{}")!;
+        check(Frontier.Entrance("Mountain",farm,false)==Frontier.Stairs &&
+            Frontier.Entrance(Frontier.Camp,farm,true)==null,"camp always accessible, tunnel initially closed");
+        var camp=XDocument.Load(root+"assets/camp.tmx").Root!;
+        var walls=camp.Elements("layer").Single(e=>(string?)e.Attribute("name")=="Buildings")
+            .Element("data")!.Value.Split(',').Select(int.Parse).ToArray();
+        bool Solid(int x,int y) => walls[y*(int)camp.Attribute("width")!+x]!=0;
+        foreach (var p in Frontier.Mouth.Approach())
+            check(Solid(p.X,p.Y) && !Solid(p.X,7) && !Solid(p.X,8) && !Solid(p.X,9),"closed cliff with clear approach");
+        check(Frontier.Stairs.Approach().Count()==6 && Frontier.Stairs.Approach().All(p=>p.Y<29)
+            && !Frontier.Stairs.On(25,29),"keep the east-west Mountain road clear");
+        foreach (var art in new[]{"MountainSteps","TunnelMouth"})
+            check(File.Exists(root+"assets/"+art+".png"),"entrance sprite "+art);
+        check(labels["journal.path"].Contains("石阶") && labels["frontier.step.camp"].Contains("洞口")
+            && !labels["frontier.step.camp"].Contains("互动"),"walk-in directions");
         check(!SaveMigration.Upgrade(farm,()=>throw new Exception()) && farm.TrailVisits.Count==0 &&
             farm.TrailInspections.Count==0 && !Frontier.Unlocked(farm),"old saves default locked");
         var trip=new Delivery { Accepted=3,Departed=4,Letter="Pending" };
@@ -48,6 +62,8 @@ internal static class FrontierChecks
             Participants=new[]{"a","guest.a","guest.b"},Delivery=trip });
         check(!Frontier.CanEnter(farm) && !Frontier.Visit(farm,Frontier.Tunnel,4),"outbound is not returned");
         Delivery.SendDue(farm,5,(k,v)=>farm.LetterArchive[k]=v);
+        check(Frontier.Entrance(Frontier.Camp,farm,true)==Frontier.Mouth &&
+            Frontier.Entrance(Frontier.Camp,farm,false)==null,"opening needs both the return and the maps");
         check(Frontier.CanEnter(farm) && Frontier.Status(farm,true,"tunnel")=="available","reply grants access");
         check(Frontier.Visit(farm,Frontier.Tunnel,5) && !Frontier.Visit(farm,Frontier.Tunnel,6)
             && !farm.TrailVisits.ContainsKey("birch"),"partial trip and retry");
@@ -61,6 +77,8 @@ internal static class FrontierChecks
         farm.BeginWorldDay(8);
         check(Frontier.Visit(farm,Frontier.Birch,8) && Frontier.Status(farm,false,"birch")=="missing","reopened and missing assets");
         farm.SealCrossing(9);
+        check(Frontier.Entrance(Frontier.Camp,farm,true)==null &&
+            Frontier.Entrance("Mountain",farm,true)==Frontier.Stairs,"sealing only closes north exit");
         check(!Frontier.CanEnter(farm) && farm.TrailVisits.Count==2,"seal preserves records");
         farm.TrailVisits["bad"]=-1;
         bool bad=false;

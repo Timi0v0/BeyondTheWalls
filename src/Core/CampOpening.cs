@@ -44,7 +44,7 @@ public sealed partial class ModEntry
     }
 
     private bool AtMemoryFlag() => trailArt!=null && state!.HasMet(ResidentId)
-        && Game1.currentLocation.Name=="Mountain" && Near(Sign,2) && !Game1.eventUp;
+        && Game1.currentLocation.Name==Frontier.Mountain && Near(Steps,2) && !Game1.eventUp;
 
     private void InviteOpening(bool replay)
     {

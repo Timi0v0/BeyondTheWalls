@@ -100,17 +100,13 @@ public sealed partial class ModEntry
         if (!GuideFree || tracked==null) return;
         var loc=Game1.currentLocation.Name;
         Vector2? position=loc switch {
-            "Mountain" when tracked.InCamp && !Near(Sign,2)=>Sign.ToVector2()*64+new Vector2(32,-67),
             Camp=>tracked.Target switch {
                 Destination.Resident when tracked.Ready && visitor!=null=>visitor.Position+new Vector2(28,-98),
                 Destination.Guest when tracked.Ready && guestNpc!=null=>guestNpc.Position+new Vector2(30,-90),
                 Destination.Board when !AtBoard() || Game1.player.FacingDirection!=0=>new Vector2(board.Center.X*64,board.Top*64-16),
                 Destination.Fire when !AtFire()=>new Vector2(18.5f*64,13.5f*64),
-                Destination.Pass when !Near(new Point(18,6),2)=>new Vector2(18.5f*64,5*64),
                 _=>null
             },
-            _ when loc==Frontier.Tunnel.Name && tracked.Target==Destination.Tunnel && tracked.Ready
-                && !Near(new Point(24,5),2)=>new Vector2(24*64,4*64),
             _ when loc==Frontier.Birch.Name && tracked.Target==Destination.Birch
                 && !Near(new Point(24,9),2)=>new Vector2(24*64,8*64),
             _=>null
@@ -129,7 +125,7 @@ public sealed partial class ModEntry
             Destination.Home or Destination.Mail=>("Farm",Game1.getFarm().GetMainFarmHouseEntry()),
             Destination.Saloon=>("Saloon",new Point(10,18)),
             Destination.Town=>("Town",new Point(43,55)),
-            _=>("Mountain",Sign)
+            _=>("Mountain",Steps)
         };
         var location=Game1.getLocationFromName(name);
         if (location==null || WorldMapManager.GetPositionData(location,tile) is not { } pos

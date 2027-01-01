@@ -41,6 +41,7 @@ public sealed partial class ModEntry
                 if (!open) farm.OpenCrossing(routes);
                 else if (farm.Repair(Today))
                 {
+                    if (Game1.currentLocation.Name==Camp) ClearEntrance();
                     calendar!.BeginDay(Today);
                     SyncGuest();
                 }

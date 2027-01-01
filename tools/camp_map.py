@@ -37,7 +37,7 @@ def build():
     props = ET.SubElement(doc, "properties")
     ET.SubElement(props, "property", name="Outdoors", value="T")
     ET.SubElement(props, "property", name="Warp",
-                  value=" ".join(f"{x} 22 Mountain 18 29" for x in range(17, 20)))
+                  value=" ".join(f"{x} 22 Mountain 25 30" for x in range(17, 20)))
     for key, bounds in (("Board",BOARD), ("WestBoard",WEST_BOARD), ("Table",TABLE),
                         ("Kitchen",KITCHEN), ("Guest",(25,12)), ("WestGuest",(11,12))):
         ET.SubElement(props, "property", name="BTW"+key, value=" ".join(map(str, bounds)))
@@ -102,13 +102,18 @@ def build():
             else:
                 put("Edges", x, y, mask, (1,1))
 
+    # Extend the dirt path to the north opening without rerolling any existing decorations.
+    for y in range(6, 9):
+        for x in range(17, 20):
+            stacks[y*W+x] = [sheets["Ground"][0]+(x+2*y)%4]
+
     for y in range(-5, H, 2):
         for x in range(-2, W, 2):
             if y <= -1 or x <= 2 or x >= 30 or (y >= 19 and (x <= 12 or x >= 20)):
                 put("Trees", x, y, rng.choice([0,0,0,1,1,2]), (4,5))
     for x, y in ((6,5),(27,5),(6,16),(27,16)):
         put("Boulder", x, y)
-    for x, y, kind in ((8,7,1),(16,6,2),(19,7,1),(27,7,2),(9,16,2),
+    for x, y, kind in ((8,7,1),(16,6,2),(27,7,2),(9,16,2),
                        (10,17,1),(13,18,0),(26,17,1),(27,18,2)):
         put("Meadow", x, y, kind, (1,1))
     for x, y, count in ((5,3,12), (4,19,6), (21,19,5)):

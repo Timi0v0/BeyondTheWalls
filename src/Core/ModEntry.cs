@@ -14,13 +14,12 @@ public sealed partial class ModEntry : Mod
     internal const string Camp = Frontier.Camp;
     private const string Welcome = "Timi0v0.BTW.Trail";
     private const string SaveKey = "progress";
-    private static readonly Point Sign = new(18, 28);
-    private static readonly Point Exit = new(20, 20);
+    private static readonly Point Steps = new(Frontier.Stairs.X,Frontier.Stairs.Y+1);
     private IContentPack pack = null!;
     private Supply[] jobs = Array.Empty<Supply>();
     private Progress? state;
     private NPC? visitor;
-    private Texture2D sign = null!;
+    private Texture2D stepsArt = null!, mouthArt = null!;
     private Action? pending;
     private bool writable;
     private bool readAttempted;
@@ -48,7 +47,7 @@ public sealed partial class ModEntry : Mod
             var map = XDocument.Load(Path.Combine(pack.DirectoryPath, "assets", "camp.tmx"));
             var images = map.Descendants("tileset").Select(s => (string?)s.Element("image")?.Attribute("source"));
             foreach (var file in images.Concat(guests.Select(g => g.Sprite+".png"))
-                .Concat(new[] { "visitor.png", "portrait.png", "sign.png" }))
+                .Concat(new[] { "visitor.png", "portrait.png", "MountainSteps.png" }))
                 if (string.IsNullOrEmpty(file) || !pack.HasFile("assets/" + file))
                     throw new InvalidDataException($"Missing camp image: {file}");
             kitchen = pack.ReadJsonFile<KitchenPlan>("kitchen.json") ?? throw new InvalidDataException("Missing kitchen plan");
@@ -63,7 +62,7 @@ public sealed partial class ModEntry : Mod
         var events = Helper.Events;
         PrepareFrontier();
         events.GameLoop.GameLaunched += (_, _) => {
-            sign = Texture("sign");
+            stepsArt = Texture("MountainSteps");
             LoadResident();
             LoadOpening();
             LoadEpisode();
@@ -83,6 +82,7 @@ public sealed partial class ModEntry : Mod
         events.GameLoop.DayEnding += (_, _) => RemoveVisitor();
         events.GameLoop.Saving += (_, _) => { EndPeople(); SaveProgress(); };
         events.GameLoop.ReturnedToTitle += (_, _) => {
+            ClearEntrance();
             ResetGuide();
             EndPeople();
             Helper.GameContent.InvalidateCache(EggDay);
@@ -104,7 +104,6 @@ public sealed partial class ModEntry : Mod
         events.GameLoop.TimeChanged += (_, _) => guideDirty=true;
         events.Player.Warped += Warped;
         events.Player.Warped += (_, _) => guideDirty=true;
-        events.Display.RenderingStep += DrawSign;
         events.Display.RenderingStep += DrawFrontier;
         events.Display.RenderedWorld += Draw;
         events.Input.ButtonPressed += Press;
@@ -253,7 +252,9 @@ public sealed partial class ModEntry : Mod
     private void Warped(object? sender, WarpedEventArgs e)
     {
         if (!e.IsLocalPlayer) return;
+        ClearEntrance();
         RemoveVisitor();
+        if (PlayingSolo) OpenEntrance(e.NewLocation);
         if (ArriveOnTrail(e.NewLocation)) return;
         if (PlayingSolo && TownDesk) Game1.showGlobalMessage(T("world.townEntry"));
         if (PlayingSolo && e.NewLocation.Name=="Saloon") pending = PickUpDinner;
@@ -356,18 +357,6 @@ public sealed partial class ModEntry : Mod
     private static bool Near(Point target, int distance) =>
         Math.Abs(Game1.player.TilePoint.X - target.X) <= distance && Math.Abs(Game1.player.TilePoint.Y - target.Y) <= distance;
 
-    private static Vector2 SignPosition() =>
-        Game1.GlobalToLocal(Game1.viewport, Sign.ToVector2() * 64 - new Vector2(0, 64));
-
-    private void DrawSign(object? sender, RenderingStepEventArgs e)
-    {
-        if (e.Step != RenderSteps.World_Sorted || !Context.IsWorldReady || !PlayingSolo
-            || Game1.eventUp || Game1.currentLocation.Name != "Mountain") return;
-        // Draw at the post's base so the farmer can walk in front of it.
-        e.SpriteBatch.Draw(sign, SignPosition(), null, Color.White, 0, Vector2.Zero, 4,
-            SpriteEffects.None, (Sign.Y * 64 + 32) / 10000f);
-    }
-
     private static void DrawLabel(SpriteBatch batch, Vector2 position, string label)
     {
         var size = Game1.smallFont.MeasureString(label);
@@ -383,12 +372,7 @@ public sealed partial class ModEntry : Mod
         if (!Context.IsWorldReady || Game1.eventUp || !PlayingSolo) return;
         if (Game1.currentLocation.Name == Camp) DrawBasket(e.SpriteBatch);
         DrawTrailPrompt(e.SpriteBatch);
-        if (Game1.currentLocation.Name == "Mountain")
-        {
-            if (Near(Sign, 2) && Context.IsPlayerFree)
-                DrawLabel(e.SpriteBatch, SignPosition() + new Vector2(32, 0), T("trail"));
-        }
-        else if (Game1.currentLocation.Name == Camp && Context.IsPlayerFree && AtFire() && FirePrompt() is string label)
+        if (Game1.currentLocation.Name == Camp && Context.IsPlayerFree && AtFire() && FirePrompt() is string label)
         {
             DrawLabel(e.SpriteBatch, Game1.GlobalToLocal(Game1.viewport, new Vector2(18.5f*64,14*64)), label);
         }
@@ -427,16 +411,9 @@ public sealed partial class ModEntry : Mod
         if (TrailAction()) { Helper.Input.Suppress(e.Button); return; }
         bool Targets(Point tile) => Near(tile, 2) && (Near(tile, 1) || e.Cursor.Tile.ToPoint() == tile);
         if (Game1.currentLocation.Name!=Camp && !Game1.eventUp && TryVisitTalk(e)) return;
-        if (Game1.currentLocation.Name == "Mountain" && Targets(Sign))
+        if (Game1.currentLocation.Name == Camp)
         {
-            Helper.Input.Suppress(e.Button);
-            if (Game1.getLocationFromName(Camp) != null) Game1.warpFarmer(Camp, 18, 18, 0);
-            else Game1.drawObjectDialogue(T("missing"));
-        }
-        else if (Game1.currentLocation.Name == Camp)
-        {
-            if (Targets(Exit)) { Helper.Input.Suppress(e.Button); Return(); }
-            else if (AtFire() && FirePrompt() != null)
+            if (AtFire() && FirePrompt() != null)
             {
                 Helper.Input.Suppress(e.Button);
                 OpenFire();
@@ -473,7 +450,8 @@ public sealed partial class ModEntry : Mod
         }
     }
 
-    private static void Return() => Game1.warpFarmer("Mountain", Sign.X, Sign.Y + 1, 2);
+    private static void Return() => Game1.warpFarmer(Frontier.Mountain,
+        Frontier.Downhill.Landing.X,Frontier.Downhill.Landing.Y,2);
 
     private string Summary()
     {

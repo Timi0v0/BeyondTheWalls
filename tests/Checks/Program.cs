@@ -84,7 +84,9 @@ Check(!reachable.Contains((18,14)) && !reachable.Contains((13,9)), "fire and ten
 Check(width == 36 && height == 24 && layers["Back"].All(gid => gid > 0), "complete ground");
 var props = map.Element("properties")!.Elements("property")
     .ToDictionary(p => (string)p.Attribute("name")!, p => (string)p.Attribute("value")!);
-Check(props["Warp"] == "17 22 Mountain 18 29 18 22 Mountain 18 29 19 22 Mountain 18 29", "south warps");
+var downhill=Frontier.Downhill;
+Check(props["Warp"] == string.Join(" ",Enumerable.Range(17,3).Select(x=>
+    $"{x} {downhill.Y} {downhill.To} {downhill.Landing.X} {downhill.Landing.Y}")), "south warps to foot of stairs");
 var sheets = map.Elements("tileset").ToDictionary(s => (string)s.Attribute("name")!);
 Check(sheets.Values.All(s => File.Exists(root + "assets/" + (string)s.Element("image")!.Attribute("source")!)),
     "all tilesheets exist");

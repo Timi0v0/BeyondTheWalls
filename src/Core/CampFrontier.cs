@@ -35,6 +35,7 @@ public sealed partial class ModEntry
         if (!trailInstalled) return;
         try
         {
+            mouthArt=Texture("TunnelMouth");
             foreach (var site in Frontier.Sites)
             {
                 var art=Texture(site.File);
@@ -115,8 +116,11 @@ public sealed partial class ModEntry
     {
         var p=Game1.player.TilePoint;
         string loc=Game1.currentLocation.Name;
-        return Array.Find(Frontier.Gates,g=>g.From==loc && g.Near(p.X,p.Y)
-            && (loc!=Camp || Frontier.Unlocked(state!)));
+        return Array.Find(Frontier.Gates,g=>g.From==loc &&
+            (g==Frontier.Stairs || g==Frontier.Mouth
+                ? entranceLocation==Game1.currentLocation && Game1.player.FacingDirection==0
+                    && Math.Abs(p.X-g.X)<=g.Radius && p.Y>=g.Y && p.Y<=g.Y+2
+                : g.Near(p.X,p.Y)));
     }
 
     private static TrailClue? NearbyClue() => Frontier.Find(Game1.currentLocation.Name)?.Clues
@@ -124,11 +128,6 @@ public sealed partial class ModEntry
 
     private bool TrailAction()
     {
-        if (NearbyGate() is TrailGate g)
-        {
-            TakeGate(g);
-            return true;
-        }
         if (NearbyClue() is not TrailClue c) return false;
         var site=Frontier.Find(Game1.currentLocation.Name)!;
         state!.TrailInspections.Add(site.Id+"/"+c.Key);
@@ -142,9 +141,11 @@ public sealed partial class ModEntry
         if (!Context.IsPlayerFree) return;
         if (NearbyGate() is TrailGate g)
         {
-            string label=FieldText(g.To==Camp?"back":g.To==Frontier.Birch.Name?"forward":"pass");
+            string label=g==Frontier.Stairs?T("trail"):FieldText(g==Frontier.Downhill?"down":
+                g.To==Camp?"back":g.To==Frontier.Birch.Name?"forward":"pass");
             var p=Game1.GlobalToLocal(Game1.viewport,new Vector2(g.X*64+32,g.Y*64-4));
-            if (g.From==Camp) p.Y-=64;
+            if (g==Frontier.Stairs || g==Frontier.Mouth) p.Y-=96;
+            else if (g==Frontier.Downhill) p.Y-=64;
             DrawLabel(b,p,label);
         }
         else if (NearbyClue() is TrailClue clue)
@@ -156,12 +157,7 @@ public sealed partial class ModEntry
         if (e.Step!=RenderSteps.World_Sorted || !Context.IsWorldReady) return;
         var loc=Game1.currentLocation;
         var b=e.SpriteBatch;
-        if (loc.Name==Camp && PlayingSolo && state!=null && Frontier.Unlocked(state))
-        {
-            b.Draw(sign,Game1.GlobalToLocal(Game1.viewport,new Vector2(18,5)*64),null,Color.White,
-                0,Vector2.Zero,4,SpriteEffects.None,0.04f);
-            return;
-        }
+        if (PlayingSolo && !Game1.eventUp) DrawEntrance(b,loc);
         if (!trailArtByLocation.TryGetValue(loc.Name,out var art)) return;
         // One textured plane beneath the sorted actors. TMX owns the walkable cells.
         var origin=Game1.GlobalToLocal(Game1.viewport,Vector2.Zero);
