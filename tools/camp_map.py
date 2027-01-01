@@ -17,6 +17,8 @@ MAP = ASSETS / "camp.tmx"
 
 
 def blocked(x, y):
+    if 4 <= x <= 5 and 12 <= y <= 14:
+        return False
     bx, by, bw, bh = BOARD
     return (x < 6 or x >= 30 or y < 7 or (y >= 20 and not 17 <= x <= 19)
             or (y <= 10 and (x <= 16 or x >= 20))  # supply stacks and tents
@@ -116,6 +118,10 @@ def build():
     for x, y, kind in ((8,7,1),(16,6,2),(27,7,2),(9,16,2),
                        (10,17,1),(13,18,0),(26,17,1),(27,18,2)):
         put("Meadow", x, y, kind, (1,1))
+    # West trail between the supply crates and boulders.
+    for y in range(12, 15):
+        for x in range(3, 8):
+            stacks[y*W+x] = [sheets["Ground"][0]+(x+2*y)%4]
     for x, y, count in ((5,3,12), (4,19,6), (21,19,5)):
         for i in range(count):
             put("Fence", x+2*i, y)

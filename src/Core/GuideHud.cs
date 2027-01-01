@@ -10,7 +10,7 @@ namespace BeyondTheWalls;
 
 public sealed partial class ModEntry
 {
-    private bool GuideFree => PlayingSolo && state!=null && calendar!=null && Context.IsPlayerFree
+    private bool GuideFree => flight==null && PlayingSolo && state!=null && calendar!=null && Context.IsPlayerFree
         && pending==null && Game1.displayHUD && !Game1.eventUp && !Game1.game1.takingMapScreenshot;
     private static readonly Color GuideInk=new(60,32,24),GuideGold=new(255,210,114),
         GuidePaper=new(255,234,185),GuidePine=new(38,87,65);

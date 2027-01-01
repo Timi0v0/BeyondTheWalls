@@ -312,6 +312,8 @@ Place("Table",0);
 Place("Kitchen",1);
 Place("WestBoard",1);
 var after = Walkable(upgraded);
+Check(Enumerable.Range(12,3).All(y=>reachable.Contains((4,y)) && after.Contains((4,y))) &&
+    reachable.Contains((8,14)) && after.Contains((8,14)), "west gate and landing in both layouts");
 var fireTiles = new[] { (16,13),(18,12),(20,13),(17,16),(18,16),(19,16) };
 Check(fireTiles.All(reachable.Contains) && fireTiles.All(after.Contains),"all campfire actors and approaches in both layouts");
 var places = CompanionPack.Positions.Select(x=>(x,13)).ToArray();
@@ -442,6 +444,7 @@ SeaChecks.Run(Check);
 DeliveryChecks.Run(Check);
 AtlasChecks.Run(Check);
 FrontierChecks.Run(Check);
+TrainingChecks.Run(Check);
 TestModeChecks.Run(Check,story);
 GuideChecks.Run(Check);
 PeopleChecks.Run(Check);

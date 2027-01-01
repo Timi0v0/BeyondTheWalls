@@ -62,6 +62,7 @@ public sealed partial class ModEntry : Mod
         }
         var events = Helper.Events;
         PrepareFrontier();
+        PrepareTraining();
         events.GameLoop.GameLaunched += (_, _) => {
             stepsArt = Texture("MountainSteps");
             LoadResident();
@@ -80,9 +81,10 @@ public sealed partial class ModEntry : Mod
         events.GameLoop.SaveLoaded += (_, _) => Read();
         events.GameLoop.DayStarted += (_, _) => DayStarted();
         events.GameLoop.TimeChanged += (_, _) => { SyncGuest(); SyncCompanions(); };
-        events.GameLoop.DayEnding += (_, _) => RemoveVisitor();
+        events.GameLoop.DayEnding += (_, _) => { EndTraining(); RemoveVisitor(); };
         events.GameLoop.Saving += (_, _) => { EndPeople(); SaveProgress(); };
         events.GameLoop.ReturnedToTitle += (_, _) => {
+            EndTraining();
             ClearEntrance();
             ResetGuide();
             EndPeople();
@@ -106,6 +108,10 @@ public sealed partial class ModEntry : Mod
         events.Player.Warped += Warped;
         events.Player.Warped += (_, _) => guideDirty=true;
         events.Display.RenderingStep += DrawFrontier;
+        events.Display.RenderingStep += LiftFarmer;
+        events.Display.RenderedStep += RestoreFarmer;
+        events.Display.RenderedHud += DrawTrainingHud;
+        events.Input.ButtonReleased += (_,e) => ReleaseTrainingButton(e.Button);
         events.Display.RenderedWorld += Draw;
         events.Input.ButtonPressed += Press;
         Helper.ConsoleCommands.Add("btw_status", "Show saved camp and request progress.", (_, _) =>
@@ -123,7 +129,7 @@ public sealed partial class ModEntry : Mod
                     $" {m.Key}.dinner={m.Value.Dinner!.Food}/{m.Value.Dinner.Introduction}@{m.Value.Dinner.Day}"))
                 + string.Concat(state.Memories.Select(m => $" {m.Key}={m.Value.Choice}@{m.Value.Day}:{m.Value.Trusted}")), LogLevel.Info));
         Helper.ConsoleCommands.Add("btw_return", "Return from camp or the mountain trail.", (_, _) => {
-            if (Context.IsPlayerFree && (Game1.currentLocation.Name == Camp || Frontier.Find(Game1.currentLocation.Name)!=null)) Return();
+            if (Context.IsPlayerFree && (Game1.currentLocation.Name is Camp or TrainingFlight.Location || Frontier.Find(Game1.currentLocation.Name)!=null)) Return();
         });
         Monitor.Log($"Mountain Camp ready. Requests: {jobs.Length}", LogLevel.Info);
     }
@@ -144,6 +150,11 @@ public sealed partial class ModEntry : Mod
             });
         if (e.NameWithoutLocale.IsEquivalentTo("Data/Locations") && trailInstalled)
             e.Edit(asset => RegisterTrail(asset.AsDictionary<string, LocationData>().Data));
+        if (e.NameWithoutLocale.IsEquivalentTo("Data/Locations") && trainingReady)
+            e.Edit(asset => asset.AsDictionary<string, LocationData>().Data[TrainingFlight.Location]=new LocationData {
+                DisplayName=T("flight.name"), ExcludeFromNpcPathfinding=true, CanHaveGreenRainSpawns=false,
+                CreateOnLoad=new CreateLocationData { MapPath=pack.ModContent.GetInternalAssetName("assets/Training.tmx").BaseName }
+            });
         if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
             e.Edit(asset => {
                 var mail = asset.AsDictionary<string, string>().Data;
@@ -253,9 +264,16 @@ public sealed partial class ModEntry : Mod
     private void Warped(object? sender, WarpedEventArgs e)
     {
         if (!e.IsLocalPlayer) return;
+        EndTraining();
         ClearEntrance();
         RemoveVisitor();
         if (PlayingSolo) OpenEntrance(e.NewLocation);
+        if (e.NewLocation.Name==TrainingFlight.Location)
+        {
+            if (!PlayingSolo || !trainingReady) pending=Return;
+            else BeginTraining();
+            return;
+        }
         if (ArriveOnTrail(e.NewLocation)) return;
         if (PlayingSolo && TownDesk) Game1.showGlobalMessage(T("world.townEntry"));
         if (PlayingSolo && e.NewLocation.Name=="Saloon") pending = PickUpDinner;
@@ -316,6 +334,7 @@ public sealed partial class ModEntry : Mod
 
     private void Tick()
     {
+        if (flight!=null) { UpdateTraining(); return; }
         if (!Context.IsPlayerFree) return;
         RemoveSeaVisitor();
         if (pending != null)
@@ -325,7 +344,7 @@ public sealed partial class ModEntry : Mod
             run();
             return;
         }
-        if (PlayingSolo && WalkTrail()) return;
+        if (PlayingSolo && (WalkToTraining() || WalkTrail())) return;
         if (landslide && PlayingSolo && !Game1.eventUp)
         {
             landslide = false;
@@ -371,6 +390,8 @@ public sealed partial class ModEntry : Mod
     private void Draw(object? sender, RenderedWorldEventArgs e)
     {
         if (!Context.IsWorldReady || Game1.eventUp || !PlayingSolo) return;
+        if (flight!=null) { DrawFlight(e.SpriteBatch); return; }
+        if (Game1.currentLocation.Name==Camp && trainingReady) DrawTrainingGate(e.SpriteBatch);
         if (Game1.currentLocation.Name == Camp) DrawBasket(e.SpriteBatch);
         DrawTrailPrompt(e.SpriteBatch);
         if (Game1.currentLocation.Name == Camp && Context.IsPlayerFree && AtFire() && FirePrompt() is string label)
@@ -394,6 +415,11 @@ public sealed partial class ModEntry : Mod
     private void Press(object? sender, ButtonPressedEventArgs e)
     {
         if (!Context.IsPlayerFree || !PlayingSolo || state == null || pending != null) return;
+        if (flight!=null && (TrainingPanelClick(e) || TrainingButton(e.Button,e.Cursor.AbsolutePixels)))
+        {
+            Helper.Input.Suppress(e.Button);
+            return;
+        }
         if (GuideClick(e)) return;
         if (e.Button == SButton.F8)
         {
