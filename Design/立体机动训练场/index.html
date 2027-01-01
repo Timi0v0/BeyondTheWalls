@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北山训练场 · 立体机动练习</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 36% 30%,#284840,#102822 70%,#0a1c1a);color:#fff0c3;font:15px/1.55 "Microsoft YaHei",sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(96vw,1320px,calc(142vh + 170px));padding:18px 0 24px}
+header,.bar,.actions,.row,.stats,.tools{display:flex;align-items:center;gap:12px}
+header,.bar,.row{justify-content:space-between}
+header{margin-bottom:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.2vw,33px);font-family:SimSun,serif;letter-spacing:3px;text-shadow:0 3px #101916}
+h1 span{color:#f6bf61;font-size:.6em;letter-spacing:2px;margin-left:14px}
+small{font:bold 11px monospace;color:#9cc6ac;letter-spacing:3px}
+button{cursor:pointer;border:2px solid #0e1c16;border-radius:5px;background:#365d51;color:#fff2ce;font:inherit;font-weight:bold;box-shadow:inset 0 2px #628073,0 3px #0e1c16;padding:7px 14px;white-space:nowrap;touch-action:manipulation}
+button.primary{background:#edb654;color:#422412;box-shadow:inset 0 2px #ffe192,0 3px #0e1c16}
+button:hover{filter:brightness(115%)}button:active,button.held{transform:translateY(2px);box-shadow:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(245px,23vw,300px);gap:16px}
+.frame{border:3px solid #271811;box-shadow:inset 0 0 0 2px #ffce78,inset 0 0 0 5px #9a5129,0 6px #0b1b17;background:#824529;padding:6px;border-radius:6px;overflow:hidden}
+.play{position:relative;display:grid;align-content:center;background:#17332b}
+canvas{width:100%;aspect-ratio:5/3;display:block;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+#notice{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;text-align:center;background:#17291ff0;border:2px solid #e2af64;padding:6px 18px;border-radius:4px;pointer-events:none;font-weight:bold;letter-spacing:1px}
+#notice:empty{display:none}
+.bar{padding:11px 16px;background:#1d342e;border-top:3px solid #3b2519;flex-wrap:wrap;font-size:14px}
+.stats{gap:20px}
+#gasBar{width:clamp(72px,12vw,175px);height:14px;background:#0a1f1a;border:2px solid #081a15;position:relative}
+#gasBar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#112e27 calc(10% - 2px) 10%)}
+#fill{height:100%;background:#83dfae}
+output{font:bold 16px monospace;color:#fff4ce}
+#link{color:#a0e7c5}
+aside{display:flex;flex-direction:column}
+.paper{flex:1;background:repeating-linear-gradient(0deg,#9f502507 0px 2px,transparent 2px 5px),linear-gradient(110deg,#ffe8b7,#f8da9d);padding:clamp(12px,1.4vw,23px);color:#4b2c1e;display:flex;flex-direction:column;justify-content:space-between;gap:12px;border:2px solid #66371d}
+.meta{font-weight:bold;color:#935122;letter-spacing:2px;font-size:13px}
+h2{font-size:clamp(19px,1.55vw,24px);margin:6px 0}
+p{font-size:14px;line-height:1.8}
+ol{list-style:none;padding:0;margin:0;border-top:2px solid #af733c85}
+li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px dashed #af733c99}
+li b{display:grid;place-items:center;width:29px;height:29px;border:2px solid #ae7c50;font: bold 16px monospace;color:#815837}
+li.active b{background:#9f3925;color:#fff5c4;border-color:#74281b}
+li.done b{background:#347157;color:#ffefb6;border-color:#204536}
+li span{flex:1}li i{font:13px 'Microsoft YaHei';color:#865a34}
+.tip{background:#f3c881;border-left:4px solid #aa5b31;padding:12px;min-height:92px}
+.tip strong{font-size:15px;color:#873817}
+.tools{justify-content:space-between;flex-wrap:wrap;color:#dfebd0;padding:16px 4px 0;gap:10px;font-size:14px}
+kbd{display:inline-block;background:#324e44;font: bold 13px monospace;padding:4px 7px;border:1px solid #829b7a;box-shadow:0 2px #0b1913;border-radius:4px;margin-right:4px;color:#ffe4a6}
+.touch{display:none}
+@media(max-width:930px){.grid{grid-template-columns:1fr}main{width:96vw}.paper{display:grid;grid-template-columns:1fr 1fr}ol{grid-column:2;grid-row:1/3}li{padding:8px 0}.bar,.stats{gap:8px}.bar{padding:8px}.tools{justify-content:center}header{flex-wrap:wrap}button{font-size:13px}#notice{font-size:12px}h1 span{display:none}}
+@media(pointer:coarse){.touch{display:flex;gap:6px;justify-content:center;padding:12px 0 4px;background:#19342e;user-select:none}.touch button{touch-action:none}}
+@media(max-width:560px){.paper{display:flex}.bar{font-size:12px}.bar output{font-size:13px}.actions{gap:6px}.actions button{padding:5px 10px}header{gap:6px;margin-bottom:10px}small{display:none}.tip{min-height:0}}
+</style>
+<main>
+<header>
+<div><small>BEYOND THE WALLS &nbsp; / &nbsp; 01</small><h1>北山训练场<span>立体机动装置</span></h1></div>
+<div class="actions"><button id="demo" class="primary">▶ 观看示范</button><button id="reset">重新训练</button><button id="pause">暂停</button></div>
+</header>
+<section class="grid">
+<div class="frame">
+<div class="play">
+<canvas id="field" width="480" height="288" aria-label="北山林间训练场，南侧起点，北、东、西三座木台"></canvas>
+<div id="notice" aria-live="polite"></div>
+</div>
+<div class="bar">
+<div class="stats"><b>瓦斯</b><div id="gasBar"><div id="fill"></div></div><output id="gas">100%</output></div>
+<div class="stats"><b>高度 <output id="alt">0.0</output> 格</b><b id="link">未挂索</b></div>
+</div>
+<div class="touch"><button data-key="KeyQ">左索 Q</button><button data-key="KeyE">右索 E</button><button data-key="Space">喷射</button><button data-key="ShiftLeft">制动</button></div>
+</div>
+<aside class="frame"><div class="paper">
+<div><div class="row meta"><span id="mode">基础训练</span><span id="count">0 / 3</span></div>
+<h2 id="title">双索起飞</h2>
+<p id="instructions">从南门起飞，依次在三座木台上着陆。</p></div>
+<ol id="list"></ol>
+<div class="tip"><strong id="hintTitle">动作提示</strong><p id="hint"></p></div>
+<p>也可以用鼠标对准铜环，分别按住左键、右键手动挂索。落地后自动补气。</p>
+</div></aside>
+</section>
+<div class="tools"><span><kbd>Q</kbd><kbd>E</kbd> 左右索</span><span><kbd>W A S D</kbd> 移动</span><span><kbd>Space</kbd> 喷射</span><span><kbd>Shift</kbd> 制动</span><span><kbd>R</kbd> 重练</span><span><kbd>Esc</kbd> 暂停</span></div>
+</main>
+<script src="yard.js"></script>
+<script src="flight.js"></script>
+</html>
