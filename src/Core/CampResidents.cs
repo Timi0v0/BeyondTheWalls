@@ -83,7 +83,7 @@ public sealed partial class ModEntry
 
     private void ExplainJob(Supply job)
     {
-        string text = JobText(job,"need");
+        string text = TestMode?T("test.job"):JobText(job,"need");
         if (schedule.PortraitCount > 1) Say(job.Id+".need",text);
         else Game1.drawObjectDialogue(text);
     }

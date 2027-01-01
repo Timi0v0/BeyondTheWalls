@@ -37,9 +37,8 @@ public sealed partial class ModEntry
                 T(returned ? "trip.back" : "trip.away"));
         }
 
-        int Count(Cargo c) => Inventory().Where(i => i.Id == c.ItemId).Sum(i => i.Count);
-        string SupplyLabel(Cargo c) => $"{ItemRegistry.GetDataOrErrorItem(c.ItemId).DisplayName} ×{c.Quantity}（{T("board.bag")} {Count(c)}）";
-        bool enough = route.Supplies.All(c => Count(c) >= c.Quantity);
+        var supply=Supplies(route.Supplies);
+        bool enough = route.Supplies.All(c => supply.Count(c.ItemId) >= c.Quantity);
         bool available = state.CanDepart(route);
         bool offer = available && enough;
         string title = name + "　·　" + pack.Translation.Get("trip.nights", new { nights = route.Nights });
@@ -48,10 +47,10 @@ public sealed partial class ModEntry
             : pack.Translation.Get("trip.locked", new { job = T(route.Requires + ".title") }).ToString();
         string status = !state.Unlocked(route) ? "board.pending" : !available ? "trip.busy" : enough ? "trip.available" : "trip.short";
         return new BoardRow(item.GetTexture(), item.GetSourceRect(), title,
-            string.Join("  ", route.Supplies.Select(SupplyLabel)), hint, T(status),
+            string.Join("  ", route.Supplies.Select(CargoLabel)), hint, T(status),
             offer ? T("trip.prepare") : null, offer ? () => {
-                if (PlayingSolo && state.Depart(route, Today, Inventory(), RemoveStock))
+                if (PlayingSolo && state.Depart(route, Today, supply.Items, supply.Remove))
                     UpdateBoard(Game1.currentLocation);
-            } : null, T("trip.confirm"));
+            } : null, T(TestMode?"test.trip":"trip.confirm"));
     }
 }

@@ -30,18 +30,19 @@ internal sealed class TaskGuide
 {
     private readonly VisitCalendar visits;
     private readonly int day,time;
-    private readonly bool festival;
+    private readonly bool festival,testMode;
     private readonly string host;
     private readonly Func<string,string> t;
     private Progress Farm => visits.Farm;
     private bool HostHere => Farm.Present(Progress.Courier,day) && Farm.Present(host,day);
 
-    public TaskGuide(VisitCalendar visits,int day,int time,bool festival,string host,Func<string,string> text)
+    public TaskGuide(VisitCalendar visits,int day,int time,bool festival,string host,Func<string,string> text,bool testMode=false)
     {
         this.visits=visits;
         this.day=day;
         this.time=time;
         this.festival=festival;
+        this.testMode=testMode;
         this.host=host;
         t=text;
     }
@@ -69,10 +70,10 @@ internal sealed class TaskGuide
             return new(id,true,chapter,title,Destination.Mail,text("tomorrow"),date(sent+1),text("road"),Ready:false);
         if (run is { WantsBake:true, Baked:null })
             return new(id,true,chapter,title,Destination.Saloon,text("visit"),"",text("kitchen"));
-        bool baked=run.Baked!=null, enough=baked || count>=Delivery.Quantity;
+        bool baked=run.Baked!=null, enough=baked || testMode || count>=Delivery.Quantity;
         bool ready=enough && scene.CanSend(Farm,host,cast,day,time,festival);
         return new(id,true,chapter,title,Destination.Board,text(enough?"meet":"go"),DeliveryHours(scene,cast),
-            text(!enough?"plan":!ready?"away":"confirm"),baked?text("batch"):$"{bread} {count}/{Delivery.Quantity}",ready);
+            text(!enough?"plan":!ready?"away":"confirm"),baked?text("batch"):testMode?t("test.free"):$"{bread} {count}/{Delivery.Quantity}",ready);
     }
 
     public Objective? Intro(bool rescue,ResidentEpisode? episode,bool busy,bool dismissed)
@@ -94,9 +95,10 @@ internal sealed class TaskGuide
         if (stage==Stage.Sent)
             return new(id,false,t("supply"),title,Destination.Mail,t("read"),"",t("board.wait"),Ready:false);
         bool accept=stage==Stage.Available;
-        string action=accept?"accept":count<job.Quantity?"collect":HostHere?"give":"away";
+        bool enough=testMode || count>=job.Quantity;
+        string action=accept?"accept":!enough?"collect":HostHere?"give":"away";
         return new(id,false,t("supply"),title,accept?Destination.Board:Destination.Resident,t(action),t("any"),
-            t("jobHint"),$"{name}  {count} / {job.Quantity}",accept || count>=job.Quantity && HostHere);
+            t("jobHint"),testMode?t("test.free"):$"{name}  {count} / {job.Quantity}",accept || enough && HostHere);
     }
 
     private string Reason(GatheringStatus status,string action,bool tomorrow=false) => status switch {
@@ -131,7 +133,7 @@ internal sealed class TaskGuide
             bool cooked=meal?.Prepared==true;
             return new(id+"/meal",true,chapter,text("dinner.title"),Destination.Fire,
                 Reason(status,cooked?"serve":"sit"),Hours(scene.DinnerAt),cooked?t("fireDetail"):t("cookHint"),
-                cooked?t("cooking"):$"{t("cook")}  {vegetables} / 3",status==GatheringStatus.Ready);
+                cooked?t("cooking"):testMode?t("test.free"):$"{t("cook")}  {vegetables} / 3",status==GatheringStatus.Ready);
         }
         if (shelf)
         {

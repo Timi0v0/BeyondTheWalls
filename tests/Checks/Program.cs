@@ -442,6 +442,7 @@ SeaChecks.Run(Check);
 DeliveryChecks.Run(Check);
 AtlasChecks.Run(Check);
 FrontierChecks.Run(Check);
+TestModeChecks.Run(Check,story);
 GuideChecks.Run(Check);
 PeopleChecks.Run(Check);
 Console.WriteLine($"{checks} checks passed.");

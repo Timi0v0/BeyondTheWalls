@@ -35,6 +35,7 @@ public sealed partial class ModEntry : Mod
             return;
         }
         pack = content;
+        ConfigureTesting();
         jobs = pack.ReadJsonFile<Supply[]>("requests.json") ?? Array.Empty<Supply>();
         Supply.Validate(jobs);
         routes = pack.ReadJsonFile<Route[]>("routes.json") ?? Array.Empty<Route>();
@@ -111,7 +112,7 @@ public sealed partial class ModEntry : Mod
             Monitor.Log(!writable || state == null ? "No writable farm loaded" : $"v{state.Version} migration={migrationStatus} writable={writable} story.camp_established={state.CampEstablished} resident={ResidentId} met={state.HasMet(ResidentId)} "
                 + string.Join(", ", jobs.Select(j => $"{j.Id}={state.Status(j)}")) + " " + TripSummary()
                 + " " + BuildSummary() + " " + WorldSummary() + " " + CourierSummary()
-                + $" trail={Frontier.Status(state,TrailReady,"birch")} visits={string.Join(",",state.TrailVisits.Keys)} clues={state.TrailInspections.Count}"
+                + $" testMode={TestMode} trail={Frontier.Status(state,TrailReady,"birch")} visits={string.Join(",",state.TrailVisits.Keys)} clues={state.TrailInspections.Count}"
                 + string.Concat(stories.Select(s => $" {s.Key}={s.Progress.Stage}"))
                 + string.Concat(state.Episodes.Select(e => $" {e.Key}={e.Value.Choice}@{e.Value.Day}"))
                 + string.Concat(state.Memories.Where(m=>m.Value.Sea!=null).Select(m=>
@@ -460,7 +461,7 @@ public sealed partial class ModEntry : Mod
         var job = state.Next(jobs);
         if (job == null) return AwaitingRescue ? directions : T("finished");
         return state.Status(job) switch {
-            Stage.Accepted => JobText(job, "need") + " " + directions,
+            Stage.Accepted => (TestMode?T("test.job"):JobText(job, "need")) + " " + directions,
             Stage.Sent => T("board.wait"),
             _ => directions
         };
@@ -539,15 +540,16 @@ public sealed partial class ModEntry : Mod
                 });
                 break;
             case Stage.Accepted:
-                if (Inventory().Where(i => i.Id == job.ItemId).Sum(i => i.Count) < job.Quantity)
+                var supply=Supplies(new Cargo(job.ItemId,job.Quantity));
+                if (supply.Count(job.ItemId) < job.Quantity)
                 {
                     ExplainJob(job);
                     return;
                 }
                 SetExpression(job.Id+".confirm");
-                Ask(JobText(job, "confirm"), "give", "later", confirm => {
+                Ask(TestMode?T("test.confirm"):JobText(job, "confirm"), "give", "later", confirm => {
                     if (!confirm) return;
-                    bool sent = state.Deliver(job, Inventory(), RemoveStock, id => {
+                    bool sent = state.Deliver(job, supply.Items, supply.Remove, id => {
                         state.LetterArchive.TryAdd(id,T(job.Id+".letter"));
                         Game1.addMailForTomorrow(id);
                     });

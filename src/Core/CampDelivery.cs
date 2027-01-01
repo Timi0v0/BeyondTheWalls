@@ -7,8 +7,9 @@ public sealed partial class ModEntry
     private Gathering? DeliveryScene() => state==null ? null :
         gatherings.FirstOrDefault(s=>s.OffersDelivery(state,ResidentId,Today));
 
-    private IEnumerable<Stock> BreadStock() => Inventory().Where(i=>i.Id==Delivery.Bread
-        && Game1.player.Items[i.Slot] is StardewValley.Object item && !item.questItem.Value);
+    private TaskSupplies BreadStock() => new(TestMode,Inventory().Where(i=>i.Id==Delivery.Bread
+        && Game1.player.Items[i.Slot] is StardewValley.Object item && !item.questItem.Value),
+        RemoveStock,new Cargo(Delivery.Bread,Delivery.Quantity));
 
     private string DeliveryHours(Gathering scene) => TaskGuide.DeliveryHours(scene,fireCast);
 
@@ -21,9 +22,9 @@ public sealed partial class ModEntry
         var item=ItemRegistry.GetDataOrErrorItem(Delivery.Bread);
         var memory=state!.Memories[scene.Id];
         var run=memory.Delivery;
-        int count=BreadStock().Sum(i=>i.Count);
+        int count=BreadStock().Count(Delivery.Bread);
         bool enough=run?.Baked!=null || count>=Delivery.Quantity, sent=run?.Departed!=null;
-        string detail=run?.Baked!=null?D("batch"):$"{item.DisplayName} × {Delivery.Quantity}　·　{T("board.bag")} {count}";
+        string detail=run?.Baked!=null?D("batch"):$"{item.DisplayName} × {Delivery.Quantity}　·　{StockLabel(count)}";
         string hint=sent?D("tomorrow"):run==null?FireText(scene,memory.Choice+".board"):
             run.WantsBake && run.Baked==null?D("visit"):DeliveryHours(scene)+"　"+D(enough?"meet":"go");
         return new BoardRow(item.GetTexture(),item.GetSourceRect(),D("title"),detail,hint,
@@ -61,10 +62,11 @@ public sealed partial class ModEntry
         {
             if (!CanSendNow(scene)) { Game1.drawObjectDialogue(DeliveryHours(scene)+"　"+D("away")); return; }
             bool baked=state!.Memories[scene.Id].Delivery!.Baked!=null;
-            Ask(D("confirm")+"　"+D(baked?"batch":"cost"),new[]{"give","later"},answer=>{
+            Ask(D("confirm")+"　"+(TestMode&&!baked?T("test.confirm"):D(baked?"batch":"cost")),new[]{"give","later"},answer=>{
                 if (answer!="give") { Say(0,"wait"); return; }
                 if (!CanSendNow(scene)) { Game1.drawObjectDialogue(D("away")); return; }
-                if (!scene.SendBread(state!,ResidentId,fireCast,Today,Game1.timeOfDay,Festival(Today),BreadStock(),RemoveStock,D("mail")))
+                var bread=BreadStock();
+                if (!scene.SendBread(state!,ResidentId,fireCast,Today,Game1.timeOfDay,Festival(Today),bread.Items,bread.Remove,D("mail")))
                 { Say(0,"short"); return; }
                 SyncCompanions();
                 UpdateBoard(Game1.currentLocation);
@@ -81,7 +83,7 @@ public sealed partial class ModEntry
             Ask(D("prepare"),new[]{"own","help","later"},answer=>{
                 if (answer=="help" && scene.PrepareBread(state!,ResidentId,Today,false)) Game1.drawObjectDialogue(D("kitchen"));
                 if (answer!="own") return;
-                if (BreadStock().Sum(i=>i.Count)<Delivery.Quantity) Say(0,"short");
+                if (BreadStock().Count(Delivery.Bread)<Delivery.Quantity) Say(0,"short");
                 else Confirm();
             });
         }

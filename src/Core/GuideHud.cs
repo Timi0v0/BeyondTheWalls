@@ -53,7 +53,7 @@ public sealed partial class ModEntry
         Stripe(b,new(x+3,y+3,w-6,box.Height-6),GuideGold);
         Stripe(b,new(x+5,y+5,w-10,30),GuidePine);
         bool expanded=!folded && tracked!=null;
-        TextLine(b,"F8  "+(expanded?tracked!.Title:J("hud")),new(x+12,y+5,w-55,30),Color.White);
+        TextLine(b,"F8  "+(TestMode?T("test.tag"):"")+(expanded?tracked!.Title:J("hud")),new(x+12,y+5,w-55,30),Color.White);
         if (tracked==null) return;
         Stripe(b,new(box.Right-36,y+5,31,30),new Color(154,68,36));
         Stripe(b,new(box.Right-29,y+18,17,4),GuidePaper);

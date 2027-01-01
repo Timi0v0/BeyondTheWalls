@@ -45,8 +45,19 @@ try {
     }
     if ($WithScouts) {
         $six = Join-Path $dist "BeyondTheWalls-Six-$($meta.Version).zip"
-        Compress-Archive -LiteralPath "$stage/BeyondTheWalls","$stage/BeyondTheWalls.Base","$stage/BeyondTheWalls.Armin","$stage/BeyondTheWalls.Reunion","$stage/BeyondTheWalls.Scouts" -DestinationPath $six -Force
+        $sixFolders = @("$stage/BeyondTheWalls","$stage/BeyondTheWalls.Base","$stage/BeyondTheWalls.Armin","$stage/BeyondTheWalls.Reunion","$stage/BeyondTheWalls.Scouts")
+        Compress-Archive -LiteralPath $sixFolders -DestinationPath $six -Force
         Write-Output $six
+        # Only the opt-in test archive gets a config. Never deploy it via -ModsPath.
+        $testing = Join-Path $dist "BeyondTheWalls-Six-Test-$($meta.Version).zip"
+        $testConfig = Join-Path $core.FullName "config.json"
+        try {
+            Set-Content -LiteralPath $testConfig -Encoding Ascii -Value '{"TestMode":true}'
+            Compress-Archive -LiteralPath $sixFolders -DestinationPath $testing -Force
+            Write-Output $testing
+        } finally {
+            if (Test-Path -LiteralPath $testConfig) { Remove-Item -LiteralPath $testConfig }
+        }
     }
     if ($ModsPath) {
         foreach ($folder in Get-ChildItem -LiteralPath $stage -Directory) {

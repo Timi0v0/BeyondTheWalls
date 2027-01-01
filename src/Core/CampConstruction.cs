@@ -94,18 +94,19 @@ public sealed partial class ModEntry
     {
         var item = ItemRegistry.GetDataOrErrorItem(cost.ItemId);
         int left = state!.Needed(cost);
-        int count = Inventory().Where(i => i.Id==cost.ItemId).Sum(i=>i.Count);
+        var supply=Supplies(cost with { Quantity=left });
+        int count = supply.Count(cost.ItemId);
         int take = Math.Min(left,count);
         bool offer = state.CanBuild(kitchen) && take>0;
         string status = left==0 ? "build.enough" : !state.CanBuild(kitchen) ? "board.pending"
             : offer ? "build.ready" : "build.short";
-        string hint = offer ? pack.Translation.Get("build.take",new { count=take, item=item.DisplayName }).ToString()
+        string hint = offer ? pack.Translation.Get(TestMode?"test.take":"build.take",new { count=take, item=item.DisplayName }).ToString()
             : T(left==0 ? "build.thanks" : "build.partial");
         return new BoardRow(item.GetTexture(),item.GetSourceRect(),item.DisplayName,
-            $"{T("build.given")} {cost.Quantity-left} / {cost.Quantity}　·　{T("board.bag")} {count}",hint,T(status),
+            $"{T("build.given")} {cost.Quantity-left} / {cost.Quantity}　·　{StockLabel(count)}",hint,T(status),
             offer ? T("build.donate") : null,offer ? () => {
-                if (PlayingSolo) state.Donate(kitchen,Today,new Cargo(cost.ItemId,take),Inventory(),RemoveStock);
-            } : null,T("build.confirm"),T("build.approve"));
+                if (PlayingSolo) state.Donate(kitchen,Today,new Cargo(cost.ItemId,take),supply.Items,supply.Remove);
+            } : null,T(TestMode?"test.confirm":"build.confirm"),T("build.approve"));
     }
 
     private void ServeSoup()

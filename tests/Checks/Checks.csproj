@@ -6,6 +6,7 @@
   <ItemGroup>
     <Compile Include="../../src/Core/People.cs" Link="People.cs" />
     <Compile Include="../../src/Core/TaskGuide.cs" Link="TaskGuide.cs" />
+    <Compile Include="../../src/Core/TaskSupplies.cs" Link="TaskSupplies.cs" />
     <Compile Include="../../src/Core/FirstSea.cs" Link="FirstSea.cs" />
     <Compile Include="../../src/Core/FirstDelivery.cs" Link="FirstDelivery.cs" />
     <Compile Include="../../src/Core/WallAtlas.cs" Link="WallAtlas.cs" />

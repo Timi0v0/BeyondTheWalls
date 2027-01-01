@@ -101,7 +101,7 @@ public sealed partial class ModEntry
     {
         var item = ItemRegistry.GetDataOrErrorItem(job.ItemId);
         var stage = state!.Status(job);
-        var count = Inventory().Where(i => i.Id == job.ItemId).Sum(i => i.Count);
+        var count = Supplies(new Cargo(job.ItemId,job.Quantity)).Count(job.ItemId);
         bool canAccept = state.CanAccept(job, jobs);
         string status = stage switch {
             Stage.Accepted => count >= job.Quantity ? "ready" : "accepted",
@@ -118,7 +118,7 @@ public sealed partial class ModEntry
         };
         var title = pack.Translation.Get(job.Id+".title");
         return new BoardRow(item.GetTexture(), item.GetSourceRect(), title.HasValue() ? title.ToString() : item.DisplayName,
-            $"{item.DisplayName} × {job.Quantity}　·　{T("board.bag")} {count}", T(hint), T("board."+status),
+            $"{item.DisplayName} × {job.Quantity}　·　{StockLabel(count)}", T(hint), T("board."+status),
             canAccept ? T("board.accept") : null, canAccept ? () => state.Accept(job,jobs) : null);
     }
 

@@ -21,7 +21,7 @@ public sealed partial class ModEntry
     private IEnumerable<Objective> Objectives()
     {
         var farm=state!;
-        var guide=new TaskGuide(calendar!,Today,Game1.timeOfDay,Festival(Today),ResidentId,J);
+        var guide=new TaskGuide(calendar!,Today,Game1.timeOfDay,Festival(Today),ResidentId,J,TestMode);
         var intro=guide.Intro(AwaitingRescue,episode,AppointmentNow()!=null,episodeDismissed);
         if (intro!=null) yield return intro;
         if (!farm.HasMet(ResidentId)) yield break;
@@ -36,8 +36,8 @@ public sealed partial class ModEntry
         }
         if (DeliveryScene() is Gathering delivery)
             yield return guide.BreadRun(delivery,fireCast,key=>FireText(delivery,"delivery."+key),
-                BreadStock().Sum(i=>i.Count),ItemLabel(Delivery.Bread),DateLabel);
-        int vegetables=DinnerStock().Where(i=>i.Quality==0).Sum(i=>i.Count);
+                BreadStock().Count(Delivery.Bread),ItemLabel(Delivery.Bread),DateLabel);
+        int vegetables=DinnerStock().Items.Where(i=>i.Quality==0).Sum(i=>i.Count);
         bool sunny=seaArt.Count!=0 && Sunny();
         foreach (var s in gatherings.OrderByDescending(g=>g.RequiresEpisode!=null))
         {
@@ -45,8 +45,8 @@ public sealed partial class ModEntry
                 tableArt.ContainsKey(s),seaArt.ContainsKey(s),sunny,vegetables);
             if (task!=null) yield return task;
         }
-        var bag=Inventory().GroupBy(i=>i.Id).ToDictionary(g=>g.Key,g=>g.Sum(i=>i.Count));
-        string Costs(IEnumerable<Cargo> supplies) => string.Join("　",supplies.Select(c=>
+        var bag=TestMode?new Dictionary<string,int>():Inventory().GroupBy(i=>i.Id).ToDictionary(g=>g.Key,g=>g.Sum(i=>i.Count));
+        string Costs(IEnumerable<Cargo> supplies) => TestMode?T("test.free"):string.Join("　",supplies.Select(c=>
             $"{ItemLabel(c.ItemId)} {bag.GetValueOrDefault(c.ItemId)}/{c.Quantity}"));
         if (farm.Next(jobs) is Supply job)
         {
@@ -101,7 +101,7 @@ public sealed partial class ModEntry
                 Destination.Mail,J("return"),DateLabel(trip.Due),T("trip.mail"),Ready:false);
         else foreach (var route in routes.Where(farm.CanDepart))
         {
-            bool enough=route.Supplies.All(c=>bag.GetValueOrDefault(c.ItemId)>=c.Quantity);
+            bool enough=TestMode || route.Supplies.All(c=>bag.GetValueOrDefault(c.ItemId)>=c.Quantity);
             yield return new("trip/"+route.Id,false,T("board.trips"),T("trip."+route.Id+".name"),
                 Destination.Board,J(enough?"trip":"need"),"",T("trip.rules"),Costs(route.Supplies),enough);
         }

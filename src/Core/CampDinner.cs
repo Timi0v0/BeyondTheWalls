@@ -39,10 +39,10 @@ public sealed partial class ModEntry
         else if (Bakery() is Gathering kitchen) OfferBake(kitchen);
     }
 
-    private IEnumerable<Stock> DinnerStock() => Inventory().Where(item =>
+    private TaskSupplies DinnerStock() => new(TestMode,Inventory().Where(item =>
         Game1.player.Items[item.Slot] is StardewValley.Object vegetable
         && vegetable.Category==StardewValley.Object.VegetableCategory && vegetable.Edibility>0
-        && !vegetable.questItem.Value);
+        && !vegetable.questItem.Value),RemoveStock,new Cargo("(O)24",3));
 
     private void BeginDinner(Gathering scene)
     {
@@ -92,12 +92,13 @@ public sealed partial class ModEntry
                 Line(Gathering.Narration,"ordered",Leave);
                 return;
             }
-            var plan = Gathering.Vegetables(DinnerStock());
+            var vegetables=DinnerStock();
+            var plan = Gathering.Vegetables(vegetables.Items);
             if (plan.Length==0) { Line(Gathering.Narration,"missing",Leave); return; }
-            string list = string.Join("、",plan.Select(i=>Game1.player.Items[i.Slot].DisplayName+" × "+i.Count));
+            string list = TestMode?T("test.dinner"):string.Join("、",plan.Select(i=>Game1.player.Items[i.Slot].DisplayName+" × "+i.Count));
             Choose(Text("confirm")+list,new[]{"give","later"},key => {
                 if (key!="give") { Leave(); return; }
-                if (scene.Cook(state!,plan,DinnerStock(),RemoveStock)) Serve();
+                if (scene.Cook(state!,plan,vegetables.Items,vegetables.Remove)) Serve();
                 else Line(Gathering.Narration,"missing",Leave);
             });
         }

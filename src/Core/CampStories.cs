@@ -89,8 +89,7 @@ public sealed partial class ModEntry
         return stories.FirstOrDefault(s => s.Data.Appointment == guest && s.Progress.Stage == StoryStage.Preparing);
     }
 
-    private string StoryCosts(Story s) => string.Join("　",s.Data.Supplies.Select(c =>
-        $"{ItemRegistry.GetDataOrErrorItem(c.ItemId).DisplayName} ×{c.Quantity}（{T("board.bag")} {Inventory().Where(i=>i.Id==c.ItemId).Sum(i=>i.Count)}）"));
+    private string StoryCosts(Story s) => string.Join("　",s.Data.Supplies.Select(CargoLabel));
 
     private string AppointmentLabel(Story s)
     {
@@ -178,7 +177,8 @@ public sealed partial class ModEntry
             bool outside = answer == "Outside";
             if (outside && !s.Data.CanGoOutside(state!)) { TalkStory(s); return; }
             string cost = StoryCosts(s);
-            if (s.Data.Supplies.Any(c => Inventory().Where(i => i.Id == c.ItemId).Sum(i => i.Count) < c.Quantity))
+            var supply=Supplies(s.Data.Supplies);
+            if (s.Data.Supplies.Any(c => supply.Count(c.ItemId) < c.Quantity))
             {
                 Game1.drawObjectDialogue(T("story.short")+"^"+cost);
                 return;
@@ -187,7 +187,7 @@ public sealed partial class ModEntry
             Ask(s.Text(outside ? "outsideConfirm" : "confirm")+"^"+cost,"story.depart","story.later",yes => {
                 if (!yes || !PlayingSolo) return;
                 if (outside && !s.Data.CanGoOutside(state!)) { TalkStory(s); return; }
-                if (s.Progress.Depart(s.Data,calendar!,Today,Game1.timeOfDay,Inventory(),RemoveStock,outside))
+                if (s.Progress.Depart(s.Data,calendar!,Today,Game1.timeOfDay,supply.Items,supply.Remove,outside))
                 {
                     RemoveCourier();
                     SyncPeople();
